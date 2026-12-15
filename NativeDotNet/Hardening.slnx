@@ -5,6 +5,8 @@
     <Project Path="src/Hardening.Windows/Hardening.Windows.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/Hardening.Benchmarks/Hardening.Benchmarks.csproj" />
+    <Project Path="tests/Hardening.Concurrency/Hardening.Concurrency.csproj" />
     <Project Path="tests/Hardening.Domain.Checks/Hardening.Domain.Checks.csproj" />
     <Project Path="tests/Hardening.Qualification/Hardening.Qualification.csproj" />
     <Project Path="tests/Hardening.Windows.Checks/Hardening.Windows.Checks.csproj" />

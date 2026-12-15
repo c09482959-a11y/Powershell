@@ -1,6 +1,7 @@
 # Public repository: deny by default, allow reviewed native source only.
 /*
 !/.gitignore
+!/.gitattributes
 !/.github/
 !/.github/**
 !/NativeDotNet/
@@ -27,3 +28,5 @@
 **/qualification-results/
 **/.ci-tools/
 **/StrykerOutput/
+
+**/BenchmarkDotNet.Artifacts/

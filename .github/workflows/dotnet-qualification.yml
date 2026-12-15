@@ -312,6 +312,7 @@ jobs:
 
   architecture:
     name: 14 Architecture properties IL API concurrency performance
+    timeout-minutes: 45
     runs-on: windows-latest
     defaults:
       run:

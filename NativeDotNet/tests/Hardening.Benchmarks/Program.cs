@@ -1,0 +1,20 @@
+using BenchmarkDotNet.Attributes;
+using BenchmarkDotNet.Running;
+using Hardening.Domain;
+
+BenchmarkSwitcher.FromAssembly(typeof(NativeBenchmarks).Assembly).Run(args);
+
+/// <summary>Measures catalog integrity verification and preset calculation without policy writes.</summary>
+[MemoryDiagnoser]
+public class NativeBenchmarks
+{
+    private readonly IReadOnlyList<CatalogEntry> records = Catalog.LoadEmbedded();
+
+    /// <summary>Measures embedded catalog hash validation and parsing.</summary>
+    [Benchmark]
+    public IReadOnlyList<CatalogEntry> LoadCatalog() => Catalog.LoadEmbedded();
+
+    /// <summary>Measures maximal preset calculation over the admitted catalog.</summary>
+    [Benchmark]
+    public IReadOnlySet<string> SelectMaximal() => Selection.ForPreset(records, Preset.Maximal, 26300);
+}
