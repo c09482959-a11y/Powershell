@@ -5,6 +5,7 @@
 !/.github/**
 !/NativeDotNet/
 /NativeDotNet/*
+!/NativeDotNet/Hardening.slnx
 !/NativeDotNet/global.json
 !/NativeDotNet/Directory.Build.props
 !/NativeDotNet/src/
@@ -22,3 +23,7 @@
 **/.env*
 **/appsettings.*.json
 **/secrets.json
+
+**/qualification-results/
+**/.ci-tools/
+**/StrykerOutput/

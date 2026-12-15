@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Hardening.Desktop/Hardening.Desktop.csproj" />
+    <Project Path="src/Hardening.Domain/Hardening.Domain.csproj" />
+    <Project Path="src/Hardening.Windows/Hardening.Windows.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Hardening.Domain.Checks/Hardening.Domain.Checks.csproj" />
+    <Project Path="tests/Hardening.Qualification/Hardening.Qualification.csproj" />
+    <Project Path="tests/Hardening.Windows.Checks/Hardening.Windows.Checks.csproj" />
+  </Folder>
+</Solution>

@@ -7,6 +7,7 @@ updates:
       - "/NativeDotNet/src/Hardening.Windows"
       - "/NativeDotNet/tests/Hardening.Domain.Checks"
       - "/NativeDotNet/tests/Hardening.Windows.Checks"
+      - "/NativeDotNet/tests/Hardening.Qualification"
     schedule:
       interval: "weekly"
   - package-ecosystem: "github-actions"
