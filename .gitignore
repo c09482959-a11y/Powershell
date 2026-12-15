@@ -1,0 +1,24 @@
+# Public repository: deny by default, allow reviewed native source only.
+/*
+!/.gitignore
+!/.github/
+!/.github/**
+!/NativeDotNet/
+/NativeDotNet/*
+!/NativeDotNet/global.json
+!/NativeDotNet/Directory.Build.props
+!/NativeDotNet/src/
+!/NativeDotNet/tests/
+**/bin/
+**/obj/
+**/.vs/
+**/TestResults/
+**/*.user
+**/*.suo
+**/*.pfx
+**/*.snk
+**/*.pem
+**/*.key
+**/.env*
+**/appsettings.*.json
+**/secrets.json
