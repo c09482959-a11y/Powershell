@@ -1,0 +1,15 @@
+version: 2
+updates:
+  - package-ecosystem: "nuget"
+    directories:
+      - "/NativeDotNet/src/Hardening.Desktop"
+      - "/NativeDotNet/src/Hardening.Domain"
+      - "/NativeDotNet/src/Hardening.Windows"
+      - "/NativeDotNet/tests/Hardening.Domain.Checks"
+      - "/NativeDotNet/tests/Hardening.Windows.Checks"
+    schedule:
+      interval: "weekly"
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
