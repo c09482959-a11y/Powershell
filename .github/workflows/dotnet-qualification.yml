@@ -157,7 +157,7 @@ jobs:
           python-version: '3.13'
       - name: Audit all locked dependency graphs
         run: python .github/ci/qualify.py audit
-      - uses: actions/dependency-review-action@2031cfc080254a8a887f58cffee85186f0e49e48
+      - uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec
         if: github.event_name == 'pull_request'
         with:
           fail-on-severity: low
