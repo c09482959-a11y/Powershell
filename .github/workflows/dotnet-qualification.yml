@@ -1,0 +1,61 @@
+name: Native .NET qualification
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  qualify:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: NativeDotNet
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Check native source availability
+        id: source
+        working-directory: .
+        run: |
+          $present = (Test-Path NativeDotNet/global.json).ToString().ToLowerInvariant()
+          "present=$present" >> $env:GITHUB_OUTPUT
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73
+        if: steps.source.outputs.present == 'true'
+        with:
+          global-json-file: NativeDotNet/global.json
+      - name: Restore, strict Roslyn analysis and NuGet audit
+        if: steps.source.outputs.present == 'true'
+        run: |
+          $projects = @(Get-ChildItem src,tests -Recurse -Filter *.csproj)
+          if ($projects.Count -eq 0) { throw 'No native projects found' }
+          foreach ($project in $projects) {
+            dotnet restore $project.FullName --locked-mode -p:NuGetAudit=true -p:NuGetAuditMode=all -p:NuGetAuditLevel=low
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            dotnet build $project.FullName --no-restore -c Release -warnaserror -p:EnableNETAnalyzers=true -p:AnalysisLevel=10.0-all -p:EnforceCodeStyleInBuild=true
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+      - name: Native read-only qualification checks
+        if: steps.source.outputs.present == 'true'
+        run: |
+          dotnet run --project tests/Hardening.Domain.Checks --configuration Release --no-build
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          dotnet run --project tests/Hardening.Windows.Checks --configuration Release --no-build
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Formatting verification
+        if: steps.source.outputs.present == 'true'
+        run: |
+          foreach ($project in Get-ChildItem src,tests -Recurse -Filter *.csproj) {
+            dotnet format $project.FullName --verify-no-changes --no-restore
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+      - name: Report unpublished source
+        if: steps.source.outputs.present != 'true'
+        working-directory: .
+        run: |
+          Write-Warning 'Native source has not been published; no .NET qualification was performed.'
+          exit 1
