@@ -1,0 +1,20 @@
+{
+  "scope": "Exact shared catalog and preset source subset; not full candidate build. Both verified engineering frontiers have identical workload source bytes.",
+  "baseline": "REV003-W139-TASK-ARRAY-A",
+  "candidate": "REV003-W139-REGISTRY-HEADER-A",
+  "source_manifest_baseline_sha256": "812f4f9ee6810979d3362af951028ca4e7932d4dac8adfa5f34240ac3710dfda",
+  "source_manifest_candidate_sha256": "619c860487724a16c1b38abc031db9c99211d76d7ee5a4a380816cfa85a7f37b",
+  "files": {
+    "source/Catalog.cs": "e4798744bb878feb9ad8143fd3403ba6459915959212cd644afaf8923ee8aa21",
+    "source/CatalogEntry.cs": "2936fcca64fad1ecf66138eadba069838d51ed9f6775946d6b07f0a59b740b93",
+    "source/Selection.cs": "06d9f2ade6825e0cb8910a8c8ffffc243b26ff101169dd21736705d42e0012df",
+    "source/Preset.cs": "36d984a6f5d43a260371192f9a84a534e7fb1eb0b820fafb46a1fb6631604a69",
+    "global.json": "a27cd4b347238e946565f27e3ebffd1ebc8f7ecbf35a38feab1dae1e8a7ef7d2",
+    "packages.lock.json": "9da61bbd18c65fe8e687e230bf557a972ee649b8d2e5552be2cfc5c221a47d9b",
+    "Program.cs": "cb82ddd44815256c11bc7c2877d2e38d2b49cf0172435e68e5cb38bf985e527f",
+    "Harness.csproj": "dfdd5233abd669b674f775e8a3cbc151ee8cd16b4d2c260fecb98e7acc508687",
+    "catalog.json": "2072a5b4a00838d8cdafcaa5694edb03925450e13f284ceadcf4742e832cfe88"
+  },
+  "public_catalog_git_blob": "7aba4776470d1bd6cd504fcf18867267aabe55fe",
+  "release_ready": false
+}
