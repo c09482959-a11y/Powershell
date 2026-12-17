@@ -112,106 +112,124 @@ internal static class JournalProcessChecks
     /// <returns>The number of completed checks.</returns>
     public static int Run()
     {
-        int count = 0;
         var catalog = Catalog.LoadEmbedded();
-        void Check(bool ok, string label)
+        return RunScenario("intent", catalog) + RunScenario("pending", catalog);
+    }
+
+    /// <summary>Executes one crash-window scenario with an isolated temporary journal.</summary>
+    private static int RunScenario(string mode, IReadOnlyList<CatalogEntry> catalog)
+    {
+        int count = 0;
+        var directory = Directory.CreateTempSubdirectory("HardeningProcessFixture-").FullName;
+        try
         {
-            if (!ok)
+            using (var store = new JournalFileStore(directory))
             {
-                throw new InvalidOperationException(label);
+                var anchor = store.InitializeAnchored(Capture(), Key);
+                _ = store.StoreOriginalSnapshot(Original, anchor, Key, PolicyKey, catalog);
             }
 
-            count++;
-            Console.WriteLine("PASS " + label);
-        }
-
-        void Kill(Process process)
-        {
-            if (!process.HasExited)
+            using (var child = Start(mode, directory))
             {
-                process.Kill();
-                if (!process.WaitForExit(5000))
+                try
                 {
-                    throw new InvalidOperationException("Child did not terminate.");
-                }
-            }
-        }
+                    var signal = child.StandardOutput.ReadLineAsync().WaitAsync(TimeSpan.FromSeconds(15)).GetAwaiter().GetResult();
+                    count += Check(string.Equals(signal, "READY", StringComparison.Ordinal), "child reached durable " + mode);
 
-        foreach (var mode in new[] { "intent", "pending" })
-        {
-            var dir = Directory.CreateTempSubdirectory("HardeningProcessFixture-").FullName;
-            try
-            {
-                using (var store = new JournalFileStore(dir))
-                {
-                    var anchor = store.InitializeAnchored(Capture(), Key);
-                    _ = store.StoreOriginalSnapshot(
-                        Original, anchor, Key, PolicyKey, catalog);
-                }
-
-                using (var child = Start(mode, dir))
-                {
+                    using var contender = Start("contend", directory);
                     try
                     {
-                        var signal = child.StandardOutput.ReadLineAsync().WaitAsync(TimeSpan.FromSeconds(15)).GetAwaiter().GetResult();
-                        Check(string.Equals(signal, "READY", StringComparison.Ordinal), "child reached durable " + mode);
-                        using var contender = Start("contend", dir);
-                        try
-                        {
-                            Check(contender.WaitForExit(10000) && contender.ExitCode == 17, "cross-process exclusive lock " + mode);
-                        }
-                        finally
-                        {
-                            Kill(contender);
-                        }
+                        count += Check(contender.WaitForExit(10000) && contender.ExitCode == 17, "cross-process exclusive lock " + mode);
                     }
                     finally
                     {
-                        Kill(child);
+                        Kill(contender);
                     }
-
-                    Check(child.HasExited, "forced termination " + mode);
                 }
-
-                using var reopened = new JournalFileStore(dir);
-                if (string.Equals(mode, "intent", StringComparison.Ordinal))
+                finally
                 {
-                    Check(reopened.Load(Id, 2, Key, catalog).RequiresReconciliation, "intent survives forced termination");
-                    try
-                    {
-                        reopened.Load(Id, 1, Key, catalog);
-                        throw new NotSupportedException("Stale accepted");
-                    }
-                    catch (InvalidDataException)
-                    {
-                        Check(ok: true, "stale generation after termination");
-                    }
+                    Kill(child);
                 }
-                else
-                {
-                    var staged = File.ReadAllBytes(Path.Combine(dir, "journal.pending"));
-                    try
-                    {
-                        reopened.Load(Id, 1, Key, catalog);
-                        throw new NotSupportedException("Interrupted replace accepted");
-                    }
-                    catch (InvalidDataException)
-                    {
-                        Check(ok: true, "staged replacement blocks restart");
-                    }
 
-                    Check(staged.SequenceEqual(File.ReadAllBytes(Path.Combine(dir, "journal.pending"))), "staged evidence unchanged");
-                    Check(
-                        AuthenticatedJournal.Open(File.ReadAllBytes(Path.Combine(dir, "journal.bin")), Id, 1, Key, catalog).Steps[0].Phase == StepPhase.Captured,
-                        "previous durable generation intact");
-                }
+                count += Check(child.HasExited, "forced termination " + mode);
             }
-            finally
-            {
-                Directory.Delete(dir, recursive: true);
-            }
+
+            using var reopened = new JournalFileStore(directory);
+            count += VerifyAfterRestart(mode, directory, reopened, catalog);
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
         }
 
         return count;
+    }
+
+    /// <summary>Checks durable intent or interrupted-replacement evidence after child termination.</summary>
+    private static int VerifyAfterRestart(
+        string mode,
+        string directory,
+        JournalFileStore reopened,
+        IReadOnlyList<CatalogEntry> catalog)
+    {
+        int count = 0;
+        if (string.Equals(mode, "intent", StringComparison.Ordinal))
+        {
+            count += Check(reopened.Load(Id, 2, Key, catalog).RequiresReconciliation, "intent survives forced termination");
+            try
+            {
+                reopened.Load(Id, 1, Key, catalog);
+                throw new NotSupportedException("Stale accepted");
+            }
+            catch (InvalidDataException)
+            {
+                count += Check(ok: true, "stale generation after termination");
+            }
+        }
+        else
+        {
+            var staged = File.ReadAllBytes(Path.Combine(directory, "journal.pending"));
+            try
+            {
+                reopened.Load(Id, 1, Key, catalog);
+                throw new NotSupportedException("Interrupted replace accepted");
+            }
+            catch (InvalidDataException)
+            {
+                count += Check(ok: true, "staged replacement blocks restart");
+            }
+
+            count += Check(staged.SequenceEqual(File.ReadAllBytes(Path.Combine(directory, "journal.pending"))), "staged evidence unchanged");
+            count += Check(
+                AuthenticatedJournal.Open(File.ReadAllBytes(Path.Combine(directory, "journal.bin")), Id, 1, Key, catalog).Steps[0].Phase == StepPhase.Captured,
+                "previous durable generation intact");
+        }
+
+        return count;
+    }
+
+    /// <summary>Stops a fixture process and confirms termination before cleanup.</summary>
+    private static void Kill(Process process)
+    {
+        if (!process.HasExited)
+        {
+            process.Kill();
+            if (!process.WaitForExit(5000))
+            {
+                throw new InvalidOperationException("Child did not terminate.");
+            }
+        }
+    }
+
+    /// <summary>Records a passing fixture invariant.</summary>
+    private static int Check(bool ok, string label)
+    {
+        if (!ok)
+        {
+            throw new InvalidOperationException(label);
+        }
+
+        Console.WriteLine("PASS " + label);
+        return 1;
     }
 }
