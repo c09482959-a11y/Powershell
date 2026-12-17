@@ -16,6 +16,7 @@ RESULTS = ROOT / "qualification-results"
 TOOLS = ROOT / ".ci-tools"
 SOLUTION = "Hardening.slnx"
 TEST = "tests/Hardening.Qualification/Hardening.Qualification.csproj"
+FRAMEWORK_TEST = "tests/Hardening.Framework.Tests/Hardening.Framework.Tests.csproj"
 DOMAIN = "src/Hardening.Domain/Hardening.Domain.csproj"
 DESKTOP = "src/Hardening.Desktop/Hardening.Desktop.csproj"
 os.chdir(ROOT)
@@ -94,29 +95,48 @@ def audit():
 def tests():
     restore()
     build()
-    for name in ("Hardening.Domain.Checks", "Hardening.Windows.Checks"):
+    for name in ("Hardening.Domain.Checks", "Hardening.Windows.Checks", "Hardening.Persistence.Checks"):
         run("dotnet", "run", "--project", f"tests/{name}", "-c", "Release", "--no-build")
-    run("dotnet", "test", TEST, "-c", "Release", "--no-build", "--logger", "trx", "--collect", "XPlat Code Coverage", "--results-directory", RESULTS)
-    trx = list(RESULTS.rglob("*.trx"))
-    coverage = list(RESULTS.rglob("coverage.cobertura.xml"))
-    if not trx or not coverage:
-        raise RuntimeError("No test or Coverlet report")
-    for p in trx:
-        root = ET.parse(p).getroot()
-        counters = root.find(".//{*}Counters")
-        if counters is None or int(counters.get("total", "0")) < 6 or int(counters.get("failed", "1")):
-            raise RuntimeError("Missing or failed tests")
-    for p in coverage:
-        root = ET.parse(p).getroot()
-        if int(root.get("lines-covered", "0")) <= 0 or int(root.get("branches-covered", "0")) <= 0:
-            raise RuntimeError("Empty line or branch coverage")
-        print("Coverlet line rate:", root.get("line-rate"), "branch rate:", root.get("branch-rate"))
+    # Both independent test assemblies are mandatory. Do not replace the
+    # 943 functional/security contracts with only six architecture contracts.
+    for project, label, minimum in ((TEST, "architecture", 6),
+                                    (FRAMEWORK_TEST, "framework", 943)):
+        suite_results = RESULTS / ("coverage-" + label)
+        suite_results.mkdir(parents=True, exist_ok=True)
+        run("dotnet", "test", project, "-c", "Release", "--no-build",
+            "--logger", "trx", "--collect", "XPlat Code Coverage",
+            "--results-directory", suite_results)
+        trx = sorted(suite_results.rglob("*.trx"))
+        coverage = sorted(suite_results.rglob("coverage.cobertura.xml"))
+        if not trx or not coverage:
+            raise RuntimeError("Missing test TRX or Coverlet coverage for " + label)
+        test_total = 0
+        for path in trx:
+            document = ET.parse(path).getroot()
+            counters = document.find(".//{*}Counters")
+            if counters is None:
+                raise RuntimeError("Missing TRX test counters for " + label)
+            count = int(counters.get("total", "0"))
+            failed = int(counters.get("failed", "1"))
+            if failed or count < minimum:
+                raise RuntimeError(f"Insufficient or failed {label} tests: total={count} failed={failed} required={minimum}")
+            test_total += count
+        for path in coverage:
+            document = ET.parse(path).getroot()
+            if int(document.get("lines-covered", "0")) <= 0 or int(document.get("branches-covered", "0")) <= 0:
+                raise RuntimeError("Empty line or branch coverage for " + label)
+            print("Coverlet", label, "line rate:", document.get("line-rate"),
+                  "branch rate:", document.get("branch-rate"))
+        print("Verified required", label, "test total:", test_total)
+
 
 def mutation():
     restore()
     stryker = tool("dotnet-stryker", "5.2.0", "dotnet-stryker")
-    run(stryker, "--project", "Hardening.Domain.csproj", "--reporter", "json", "--reporter", "html", "--break-at", "60", "--break-on-initial-test-failure", cwd=ROOT / "tests/Hardening.Qualification")
-    reports = list((ROOT / "tests/Hardening.Qualification/StrykerOutput").rglob("mutation-report.json"))
+    # Mutate Domain against the complete 943-test functional/security suite,
+    # not the six architecture tests that leave most domain paths uncovered.
+    run(stryker, "--project", "Hardening.Domain.csproj", "--reporter", "json", "--reporter", "html", "--break-at", "60", "--break-on-initial-test-failure", cwd=ROOT / "tests/Hardening.Framework.Tests")
+    reports = list((ROOT / "tests/Hardening.Framework.Tests/StrykerOutput").rglob("mutation-report.json"))
     if not reports:
         raise RuntimeError("No mutation report")
     report = json.loads(reports[-1].read_text(encoding="utf-8-sig"))
