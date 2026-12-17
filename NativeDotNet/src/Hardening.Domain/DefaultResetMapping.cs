@@ -4,12 +4,14 @@
 
 namespace Hardening.Domain;
 
+using System.Collections.Frozen;
+
 /// <summary>Fail-closed REV008 reset eligibility without guessing any machine-specific Windows default.</summary>
 public static class DefaultResetMapping
 {
     private static readonly IReadOnlyList<CatalogEntry> Original = Catalog.LoadEmbedded();
-    private static readonly IReadOnlyDictionary<string, CatalogEntry> OriginalById =
-        Original.ToDictionary(row => row.Id, StringComparer.Ordinal);
+    private static readonly FrozenDictionary<string, CatalogEntry> OriginalById =
+        Original.ToFrozenDictionary(row => row.Id, StringComparer.Ordinal);
 
     /// <summary>Inspects the immutable original control; no Windows default or reset operation is admitted yet.</summary>
     /// <param name="row">The candidate original policy record.</param>
