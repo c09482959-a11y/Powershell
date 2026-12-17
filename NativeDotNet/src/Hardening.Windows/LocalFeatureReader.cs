@@ -11,40 +11,7 @@ using System.Runtime.InteropServices;
 /// <summary>Provides read-only observations of supported local feature and adapter states.</summary>
 public static class LocalFeatureReader
 {
-    private static PolicyObservation Unknown(string reason) => new("Unknown - " + reason, Known: false);
-
     private static readonly System.Threading.Lock DismLock = new();
-
-    [StructLayout(LayoutKind.Sequential)]
-    private struct DismFeature
-    {
-        public nint Name;
-        public int State;
-    }
-
-    [DllImport("DismApi.dll", ExactSpelling = true, CharSet = CharSet.Unicode)]
-    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
-    private static extern int DismInitialize(int logLevel, string? logFile, string? scratchDirectory);
-
-    [DllImport("DismApi.dll", ExactSpelling = true, CharSet = CharSet.Unicode)]
-    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
-    private static extern int DismOpenSession(string imagePath, string? windowsDirectory, string? systemDrive, out uint session);
-
-    [DllImport("DismApi.dll", ExactSpelling = true, CharSet = CharSet.Unicode)]
-    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
-    private static extern int DismGetFeatureInfo(uint session, string featureName, string? identifier, int packageIdentifier, out nint features);
-
-    [DllImport("DismApi.dll", ExactSpelling = true)]
-    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
-    private static extern int DismDelete(nint structure);
-
-    [DllImport("DismApi.dll", ExactSpelling = true)]
-    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
-    private static extern int DismCloseSession(uint session);
-
-    [DllImport("DismApi.dll", ExactSpelling = true)]
-    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
-    private static extern int DismShutdown();
 
     /// <summary>Interprets a reported feature state.</summary>
     /// <param name="state">The reported feature state code.</param>
@@ -185,5 +152,38 @@ public static class LocalFeatureReader
         {
             return Unknown("adapter query unavailable");
         }
+    }
+
+    private static PolicyObservation Unknown(string reason) => new("Unknown - " + reason, Known: false);
+
+    [DllImport("DismApi.dll", ExactSpelling = true, CharSet = CharSet.Unicode)]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    private static extern int DismInitialize(int logLevel, string? logFile, string? scratchDirectory);
+
+    [DllImport("DismApi.dll", ExactSpelling = true, CharSet = CharSet.Unicode)]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    private static extern int DismOpenSession(string imagePath, string? windowsDirectory, string? systemDrive, out uint session);
+
+    [DllImport("DismApi.dll", ExactSpelling = true, CharSet = CharSet.Unicode)]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    private static extern int DismGetFeatureInfo(uint session, string featureName, string? identifier, int packageIdentifier, out nint features);
+
+    [DllImport("DismApi.dll", ExactSpelling = true)]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    private static extern int DismDelete(nint structure);
+
+    [DllImport("DismApi.dll", ExactSpelling = true)]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    private static extern int DismCloseSession(uint session);
+
+    [DllImport("DismApi.dll", ExactSpelling = true)]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    private static extern int DismShutdown();
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct DismFeature
+    {
+        public nint Name;
+        public int State;
     }
 }
