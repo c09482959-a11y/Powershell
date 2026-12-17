@@ -43,7 +43,7 @@ def extra_analyzers(packages):
         for name, version in packages) + "</ItemGroup></Project>", encoding="utf-8")
     try:
         run("dotnet", "restore", SOLUTION, "--force-evaluate", "-p:RestoreLockedMode=false")
-        build("-warnaserror")
+        build("-warnaserror", "-p:GenerateDocumentationFile=true")
     finally:
         targets.unlink()
 
