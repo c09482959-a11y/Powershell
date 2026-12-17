@@ -48,7 +48,7 @@ internal static class HandleFileChecks
         count += Check(
             originalEvidence.Volume == repeatedEvidence.Volume && originalEvidence.FileIndex == repeatedEvidence.FileIndex,
             "stable handle identity");
-        count += Check(originalEvidence.Links == 1 && originalEvidence.Length == 3, "handle link count and length");
+        count += Check(originalEvidence is { Links: 1, Length: 3 }, "handle link count and length");
 
         var otherEvidence = HandleFileInspection.Inspect(otherPath);
         count += Check(

@@ -49,7 +49,7 @@ internal static class JournalChecks
         var security = new CapturedStep("S001", a, c, StepPhase.Captured);
         RecoveryJournal Create(params CapturedStep[] steps) => RecoveryJournal.Capture(Guid.NewGuid(), Catalog.ExpectedHash, steps, catalog);
         var journal = Create(registry, security);
-        Check(!journal.RequiresReconciliation && !journal.Committed, "captured journal not committed");
+        Check(journal is { RequiresReconciliation: false, Committed: false }, "captured journal not committed");
         Reject(() => Create(security, registry), "unsafe mutation ordering");
         Reject(() => Create(registry, registry), "duplicate capture");
         Reject(() => Create(registry with { Id = "R999" }), "unknown capture");
@@ -67,7 +67,7 @@ internal static class JournalChecks
         Check(verified.RequiresReconciliation, "verified partial transaction remains pending");
         Reject(() => verified.Commit(), "partial commit blocked");
         var done = verified.RecordIntent("S001", a).RecordVerification("S001", c).Commit();
-        Check(done.Committed && !done.RequiresReconciliation, "verified full commit");
+        Check(done is { Committed: true, RequiresReconciliation: false }, "verified full commit");
         Reject(() => done.RecordIntent("R001", a), "committed journal immutable");
         CheckAlteredCatalog(catalog, a, b, Reject);
 
