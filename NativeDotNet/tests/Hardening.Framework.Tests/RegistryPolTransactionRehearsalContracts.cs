@@ -54,11 +54,11 @@ public sealed class RegistryPolTransactionRehearsalContracts
         var snapshot = RegistryPolTransactionRehearsal.Create(EmptyPolicy(), [Machine[0]], "Computer", Guid.NewGuid());
         var captured = snapshot.CapturedJournal;
         var step = Assert.Single(captured.Steps);
-        Assert.Throws<InvalidOperationException>(() => captured.Commit());
+        Assert.Throws<InvalidOperationException>(captured.Commit);
         Assert.Throws<InvalidOperationException>(() => captured.RecordIntent(step.Id, step.DesiredDigest));
         var intended = captured.RecordIntent(step.Id, step.BeforeDigest);
         Assert.True(intended.RequiresReconciliation);
-        Assert.Throws<InvalidOperationException>(() => intended.Commit());
+        Assert.Throws<InvalidOperationException>(intended.Commit);
         Assert.Throws<InvalidOperationException>(() => intended.RecordVerification(step.Id, step.BeforeDigest));
         Assert.False(snapshot.ExecutionAuthorized);
     }
@@ -72,7 +72,7 @@ public sealed class RegistryPolTransactionRehearsalContracts
         var second = rehearsal.CapturedJournal.Steps[1];
         var intent = rehearsal.CapturedJournal.RecordIntent(first.Id, first.BeforeDigest);
         var observed = intent.RecordVerification(first.Id, first.DesiredDigest);
-        Assert.Throws<InvalidOperationException>(() => observed.Commit());
+        Assert.Throws<InvalidOperationException>(observed.Commit);
         var secondIntent = observed.RecordIntent(second.Id, second.BeforeDigest);
         Assert.True(secondIntent.RequiresReconciliation);
         var verified = secondIntent.RecordVerification(second.Id, second.DesiredDigest);
@@ -266,7 +266,7 @@ public sealed class RegistryPolTransactionRehearsalContracts
         var capture = rehearsal.CapturedJournal;
         Assert.All(capture.Steps, step => Assert.Equal(StepPhase.Captured, step.Phase));
         Assert.False(rehearsal.ExecutionAuthorized);
-        Assert.Throws<InvalidOperationException>(() => capture.Commit());
+        Assert.Throws<InvalidOperationException>(capture.Commit);
     }
 
     /// <summary>Classification does not mutate caller-owned observed policy buffers.</summary>

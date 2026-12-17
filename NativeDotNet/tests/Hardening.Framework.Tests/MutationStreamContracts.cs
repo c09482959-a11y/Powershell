@@ -53,7 +53,8 @@ public sealed class MutationStreamContracts
     [Fact]
     public async Task FragmentedReadPreservesExactIntent()
     {
-        using var source = new FragmentedReadStream(Valid("Apply"));
+        var source = new FragmentedReadStream(Valid("Apply"));
+        await using var disposeSource = source.ConfigureAwait(false);
         var parsed = await MutationEnvelopeWireParser.ParseAsync(source, CancellationToken.None);
         Assert.Equal(ExampleIds, parsed.ControlIds);
         Assert.Equal(source.Length, source.Position);
@@ -101,7 +102,8 @@ public sealed class MutationStreamContracts
     [Fact]
     public async Task TruncatedStreamCannotAuthorize()
     {
-        using var source = new FragmentedReadStream(Encoding.UTF8.GetBytes("{\"Action\":"));
+        var source = new FragmentedReadStream(Encoding.UTF8.GetBytes("{\"Action\":"));
+        await using var disposeSource = source.ConfigureAwait(false);
         await Assert.ThrowsAsync<InvalidDataException>(
             () => MutationEnvelopeWireParser.ParseAsync(source, CancellationToken.None));
     }
@@ -140,7 +142,8 @@ public sealed class MutationStreamContracts
     public async Task NonCooperativeReadAfterCancellationFailsClosed()
     {
         using var stop = new CancellationTokenSource();
-        using var source = new CancelAfterReadStream(Valid("Apply"), stop);
+        var source = new CancelAfterReadStream(Valid("Apply"), stop);
+        await using var disposeSource = source.ConfigureAwait(false);
         await Assert.ThrowsAnyAsync<OperationCanceledException>(
             () => MutationEnvelopeWireParser.ParseAsync(source, stop.Token));
         Assert.True(source.CanRead);
@@ -226,7 +229,8 @@ public sealed class MutationStreamContracts
     [InlineData(8194)]
     public async Task InvalidStreamByteCountFailsClosed(int count)
     {
-        using var source = new InvalidCountReadStream(count);
+        var source = new InvalidCountReadStream(count);
+        await using var disposeSource = source.ConfigureAwait(false);
         await Assert.ThrowsAsync<InvalidDataException>(
             () => MutationEnvelopeWireParser.ParseAsync(source, CancellationToken.None));
         Assert.True(source.CanRead);

@@ -67,7 +67,7 @@ public sealed class OriginalPolicySnapshotStoreContracts
         WithFixture(fixture =>
         {
             _ = fixture.Save();
-            Assert.Throws<InvalidOperationException>(() => fixture.Save());
+            Assert.Throws<InvalidOperationException>(fixture.Save);
         });
     }
 
@@ -711,7 +711,7 @@ public sealed class OriginalPolicySnapshotStoreContracts
         {
             _ = fixture.Save();
             File.Delete(Path.Combine(fixture.Directory, "original.snapshot"));
-            Assert.Throws<InvalidOperationException>(() => fixture.Save());
+            Assert.Throws<InvalidOperationException>(fixture.Save);
         });
     }
 

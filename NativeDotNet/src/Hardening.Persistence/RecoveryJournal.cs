@@ -132,7 +132,7 @@ public sealed record RecoveryJournal
         return new(this.OperationId, this.CatalogHash, this.Steps, committed: true);
     }
 
-    private static bool Digest(string value) => value.Length == 64 && value.All(c => char.IsAsciiHexDigit(c));
+    private static bool Digest(string value) => value.Length == 64 && value.All(char.IsAsciiHexDigit);
 
     private static int Order(CatalogEntry row) => row.Kind switch { "Registry" => 0, "Security" => 1, "Audit" => 2, "Local" => 3, _ => throw new InvalidDataException("Unknown control kind.") };
 

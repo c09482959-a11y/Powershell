@@ -30,7 +30,7 @@ internal sealed partial class App : Application
             {
                 var a = new string('a', 64);
                 var b = new string('b', 64);
-                var journal = RecoveryJournal.Capture(Guid.NewGuid(), Catalog.ExpectedHash, new[] { new CapturedStep("R001", a, b, StepPhase.Captured) }, records).RecordIntent("R001", a);
+                var journal = RecoveryJournal.Capture(Guid.NewGuid(), Catalog.ExpectedHash, [new CapturedStep("R001", a, b, StepPhase.Captured)], records).RecordIntent("R001", a);
                 var restored = JournalCodec.Decode(JournalCodec.Encode(journal), records);
                 this.Shutdown(restored.RequiresReconciliation ? 0 : 1);
                 return;

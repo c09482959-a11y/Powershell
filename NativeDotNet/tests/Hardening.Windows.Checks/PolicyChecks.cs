@@ -132,7 +132,7 @@ internal static class PolicyChecks
     {
         var inf = SecurityInf.Parse("[System Access]\nMaximumPasswordAge=365");
         int count = 0;
-        foreach (var (section, name, label) in new (string?, string?, string)[]
+        foreach (var (section, name, label) in new[]
         {
             ("System\u202E Access", "MaximumPasswordAge", "INF lookup bidi section"),
             ("System Access", "Maximum\u0000PasswordAge", "INF lookup NUL name"),

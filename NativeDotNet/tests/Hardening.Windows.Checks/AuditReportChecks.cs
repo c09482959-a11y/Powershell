@@ -87,7 +87,7 @@ internal static class AuditReportChecks
     private static int CheckMalformedAuditIdentities(string header, string guid)
     {
         int count = 0;
-        foreach (var (machine, subcategory, label) in new (string, string, string)[]
+        foreach (var (machine, subcategory, label) in new[]
         {
             ("HOST\u0000", "Audit", "audit CSV machine NUL"),
             ("HOST\u202E", "Audit", "audit CSV machine bidi"),

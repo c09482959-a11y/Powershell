@@ -14,7 +14,7 @@ try
     {
         var a = new string('a', 64);
         var b = new string('b', 64);
-        var j = RecoveryJournal.Capture(Guid.NewGuid(), Catalog.ExpectedHash, new[] { new CapturedStep("R001", a, b, StepPhase.Captured) }, catalog).RecordIntent("R001", a);
+        var j = RecoveryJournal.Capture(Guid.NewGuid(), Catalog.ExpectedHash, [new CapturedStep("R001", a, b, StepPhase.Captured)], catalog).RecordIntent("R001", a);
         var restored = JournalCodec.Decode(JournalCodec.Encode(j), catalog);
         if (!restored.RequiresReconciliation)
         {

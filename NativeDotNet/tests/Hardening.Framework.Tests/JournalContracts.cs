@@ -41,12 +41,12 @@ public sealed class JournalContracts
     public void CommitRequiresIntentAndVerification()
     {
         var captured = Capture();
-        Assert.Throws<InvalidOperationException>(() => captured.Commit());
+        Assert.Throws<InvalidOperationException>(captured.Commit);
         Assert.Throws<InvalidOperationException>(() => captured.RecordVerification("R001", Desired));
         var intent = captured.RecordIntent("R001", Before);
         Assert.True(intent.RequiresReconciliation);
         Assert.Throws<InvalidOperationException>(() => intent.RecordIntent("R001", Before));
-        Assert.Throws<InvalidOperationException>(() => intent.Commit());
+        Assert.Throws<InvalidOperationException>(intent.Commit);
         var committed = intent.RecordVerification("R001", Desired).Commit();
         Assert.True(committed.Committed);
         Assert.False(committed.RequiresReconciliation);

@@ -142,6 +142,7 @@ public sealed class ReadOnlyScanContracts
     public async Task CancellationDuringFinalNonCooperativeObservationInvalidatesCompleteReport()
     {
         using var stop = new CancellationTokenSource();
+        Func<Task> cancelFinalObservation = stop.CancelAsync;
         int visited = 0;
         await Assert.ThrowsAnyAsync<OperationCanceledException>(
             () => ReadOnlyScanCoordinator.ScanAsync(
@@ -150,7 +151,7 @@ public sealed class ReadOnlyScanContracts
                 {
                     if (Interlocked.Increment(ref visited) == 342)
                     {
-                        await stop.CancelAsync().ConfigureAwait(true);
+                        await cancelFinalObservation().ConfigureAwait(true);
                     }
 
                     return (new PolicyObservation("Configured", Known: true), new RegistryObservation("Live", Known: true));
