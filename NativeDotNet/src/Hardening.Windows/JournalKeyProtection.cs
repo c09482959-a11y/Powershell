@@ -14,27 +14,6 @@ using System.Security.Cryptography;
 /// <summary>Provides a user-bound protection primitive; does not constitute an installed privileged key store.</summary>
 public static class JournalKeyProtection
 {
-    [StructLayout(LayoutKind.Sequential)]
-    private struct Blob
-    {
-        public int Size;
-        public nint Data;
-    }
-
-    [DllImport("crypt32.dll", CharSet = CharSet.Unicode, ExactSpelling = true, SetLastError = true)]
-    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    private static extern bool CryptProtectData(ref Blob input, string description, ref Blob entropy, nint reserved, nint prompt, uint flags, out Blob output);
-
-    [DllImport("crypt32.dll", ExactSpelling = true, SetLastError = true)]
-    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    private static extern bool CryptUnprotectData(ref Blob input, nint description, ref Blob entropy, nint reserved, nint prompt, uint flags, out Blob output);
-
-    [DllImport("kernel32.dll", ExactSpelling = true)]
-    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
-    private static extern nint LocalFree(nint memory);
-
     /// <summary>Protects the supplied key in the supplied operation context.</summary>
     /// <param name="key">The supplied key bytes.</param>
     /// <param name="operation">The operation identifier.</param>
@@ -125,4 +104,25 @@ public static class JournalKeyProtection
             }
         }
     }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct Blob
+    {
+        public int Size;
+        public nint Data;
+    }
+
+    [DllImport("crypt32.dll", CharSet = CharSet.Unicode, ExactSpelling = true, SetLastError = true)]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool CryptProtectData(ref Blob input, string description, ref Blob entropy, nint reserved, nint prompt, uint flags, out Blob output);
+
+    [DllImport("crypt32.dll", ExactSpelling = true, SetLastError = true)]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool CryptUnprotectData(ref Blob input, nint description, ref Blob entropy, nint reserved, nint prompt, uint flags, out Blob output);
+
+    [DllImport("kernel32.dll", ExactSpelling = true)]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    private static extern nint LocalFree(nint memory);
 }
