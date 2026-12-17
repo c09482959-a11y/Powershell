@@ -4,9 +4,6 @@
 
 namespace Hardening.Windows;
 
-using System.Security.AccessControl;
-using System.Security.Principal;
-
 /// <summary>Represents an access-control inspection outcome.</summary>
 /// <param name="Accepted">Whether the inspected access-control information meets the assessment criteria.</param>
 /// <param name="Reason">The reason reported by the assessment.</param>

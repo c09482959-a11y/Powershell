@@ -5,7 +5,6 @@
 namespace Hardening.Privileged;
 
 using System.Text.Json;
-using Hardening.Domain;
 
 /// <summary>Parses a single bounded, exact-schema request without creating execution authority.</summary>
 public static class MutationEnvelopeWireParser

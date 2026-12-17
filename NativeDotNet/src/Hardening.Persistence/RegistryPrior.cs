@@ -4,10 +4,6 @@
 
 namespace Hardening.Persistence;
 
-using System.Xml;
-using System.Xml.Linq;
-using Hardening.Domain;
-
 /// <summary>Represents inspected prior registry policy and live snapshot information.</summary>
 /// <param name="Id">The catalog entry identifier.</param>
 /// <param name="HadPolicy">Whether the prior record indicates a configured policy.</param>

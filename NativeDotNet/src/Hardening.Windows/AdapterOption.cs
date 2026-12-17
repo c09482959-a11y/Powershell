@@ -4,10 +4,6 @@
 
 namespace Hardening.Windows;
 
-using System.Globalization;
-using System.Management;
-using System.Runtime.InteropServices;
-
 /// <summary>Represents an observed adapter identifier and numeric option.</summary>
 /// <param name="Id">The adapter identifier.</param>
 /// <param name="Option">The observed numeric option.</param>

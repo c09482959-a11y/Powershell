@@ -4,9 +4,6 @@
 
 namespace Hardening.Persistence;
 
-using System.Security.Cryptography;
-using Hardening.Domain;
-
 // The anchor must originate from an independently protected source.
 // This contract deliberately cannot establish its own trust from a journal.
 

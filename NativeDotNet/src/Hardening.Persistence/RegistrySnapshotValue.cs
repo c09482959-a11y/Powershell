@@ -4,10 +4,6 @@
 
 namespace Hardening.Persistence;
 
-using System.Globalization;
-using System.Text;
-using System.Xml.Linq;
-
 // Inspection representation; never used as authority to restore a machine.
 
 /// <summary>Represents an inspected registry snapshot value without granting restoration authority.</summary>

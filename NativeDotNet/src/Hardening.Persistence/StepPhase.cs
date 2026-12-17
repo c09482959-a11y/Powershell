@@ -4,9 +4,6 @@
 
 namespace Hardening.Persistence;
 
-using System.Collections.ObjectModel;
-using Hardening.Domain;
-
 /// <summary>Identifies the recorded phase of a journal step.</summary>
 public enum StepPhase
 {

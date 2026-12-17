@@ -4,9 +4,6 @@
 
 namespace Hardening.Persistence;
 
-using System.Collections.ObjectModel;
-using Hardening.Domain;
-
 /// <summary>Represents the recorded digests and phase of a captured journal step.</summary>
 /// <param name="Id">The catalog entry identifier.</param>
 /// <param name="BeforeDigest">The captured prior-state digest.</param>

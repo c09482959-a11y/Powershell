@@ -4,10 +4,6 @@
 
 namespace Hardening.Persistence;
 
-using System.Xml;
-using System.Xml.Linq;
-using Hardening.Domain;
-
 // Inspection only. No executable object deserialization or restoration authority.
 
 /// <summary>Represents inspected legacy state header data without granting restoration authority.</summary>

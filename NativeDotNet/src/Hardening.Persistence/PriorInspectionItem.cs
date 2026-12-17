@@ -4,9 +4,6 @@
 
 namespace Hardening.Persistence;
 
-using System.Security.Cryptography;
-using Hardening.Domain;
-
 /// <summary>Records the inspection outcome for one catalog entry.</summary>
 /// <param name="Id">The catalog entry identifier.</param>
 /// <param name="Inspected">Whether prior data was inspected.</param>

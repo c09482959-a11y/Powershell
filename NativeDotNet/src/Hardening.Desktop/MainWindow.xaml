@@ -75,14 +75,14 @@
        <Grid Margin="0,8,0,0">
         <Grid.ColumnDefinitions><ColumnDefinition Width="115"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
         <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-        <TextBlock Text="Description:" FontWeight="SemiBold"/><StackPanel Grid.Column="1"><TextBlock x:Name="ShortDescription" TextWrapping="Wrap"/><TextBlock><Hyperlink x:Name="MoreInfoLink" Click="MoreInfoClick" IsEnabled="False">(More info)</Hyperlink></TextBlock></StackPanel>
-        <TextBlock Grid.Row="1" Text="Policy path:" FontWeight="SemiBold"/><TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding Entry.Key}" TextWrapping="Wrap"/>
-        <TextBlock Grid.Row="2" Text="Registry / name:" FontWeight="SemiBold"/><TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding Entry.Name}" TextWrapping="Wrap"/>
-        <TextBlock Grid.Row="3" Text="Traceability:" FontWeight="SemiBold"/><TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding Entry.Page}" TextWrapping="Wrap"/>
-        <TextBlock Grid.Row="4" Text="Reference:" FontWeight="SemiBold"/><TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding Entry.Reference,TargetNullValue=Not recorded}" TextWrapping="Wrap"/>
-        <TextBlock Grid.Row="5" Text="Current / live:" FontWeight="SemiBold"/><TextBlock Grid.Row="5" Grid.Column="1" TextWrapping="Wrap"><Run Text="{Binding CurrentPolicy,Mode=OneWay}"/><Run Text=" | "/><Run Text="{Binding Live,Mode=OneWay}"/></TextBlock>
-        <TextBlock Grid.Row="6" Text="Desired:" FontWeight="SemiBold"/><TextBlock Grid.Row="6" Grid.Column="1" Text="{Binding Desired}" TextWrapping="Wrap"/>
-         <TextBlock Grid.Row="7" Text="Qualification:" FontWeight="SemiBold"/><TextBlock Grid.Row="7" Grid.Column="1" Text="{Binding ExclusionReason}" TextWrapping="Wrap"/>
+        <TextBlock Grid.Row="0" Grid.Column="0" Text="Description:" FontWeight="SemiBold"/><StackPanel Grid.Column="1"><TextBlock x:Name="ShortDescription" TextWrapping="Wrap"/><TextBlock><Hyperlink x:Name="MoreInfoLink" Click="MoreInfoClick" IsEnabled="False">(More info)</Hyperlink></TextBlock></StackPanel>
+        <TextBlock Grid.Column="0" Grid.Row="1" Text="Policy path:" FontWeight="SemiBold"/><TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding Entry.Key}" TextWrapping="Wrap"/>
+        <TextBlock Grid.Column="0" Grid.Row="2" Text="Registry / name:" FontWeight="SemiBold"/><TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding Entry.Name}" TextWrapping="Wrap"/>
+        <TextBlock Grid.Column="0" Grid.Row="3" Text="Traceability:" FontWeight="SemiBold"/><TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding Entry.Page}" TextWrapping="Wrap"/>
+        <TextBlock Grid.Column="0" Grid.Row="4" Text="Reference:" FontWeight="SemiBold"/><TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding Entry.Reference,TargetNullValue=Not recorded}" TextWrapping="Wrap"/>
+        <TextBlock Grid.Column="0" Grid.Row="5" Text="Current / live:" FontWeight="SemiBold"/><TextBlock Grid.Row="5" Grid.Column="1" TextWrapping="Wrap"><Run Text="{Binding CurrentPolicy,Mode=OneWay}"/><Run Text=" | "/><Run Text="{Binding Live,Mode=OneWay}"/></TextBlock>
+        <TextBlock Grid.Column="0" Grid.Row="6" Text="Desired:" FontWeight="SemiBold"/><TextBlock Grid.Row="6" Grid.Column="1" Text="{Binding Desired}" TextWrapping="Wrap"/>
+         <TextBlock Grid.Column="0" Grid.Row="7" Text="Qualification:" FontWeight="SemiBold"/><TextBlock Grid.Row="7" Grid.Column="1" Text="{Binding ExclusionReason}" TextWrapping="Wrap"/>
        </Grid>
        <Border Background="#FFF8D6" CornerRadius="3" Padding="8" Margin="0,8,0,0"><TextBlock TextWrapping="Wrap"><Run FontWeight="Bold" Text="Compatibility: "/><Run Text="{Binding Entry.Cons,Mode=OneWay,TargetNullValue=Review prerequisites and recovery before enforcement.}"/></TextBlock></Border>
       </StackPanel>

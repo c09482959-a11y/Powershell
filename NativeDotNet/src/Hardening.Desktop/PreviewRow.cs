@@ -5,13 +5,8 @@
 namespace Hardening.Desktop;
 
 using System.ComponentModel;
-using System.IO;
 using System.Runtime.CompilerServices;
-using System.Windows;
-using System.Windows.Controls;
-using System.Windows.Data;
 using Hardening.Domain;
-using Hardening.Persistence;
 using Hardening.Windows;
 
 /// <summary>Exposes a catalog control and its observations for read-only preview binding.</summary>

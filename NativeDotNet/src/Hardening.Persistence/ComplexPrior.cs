@@ -4,10 +4,6 @@
 
 namespace Hardening.Persistence;
 
-using System.Xml;
-using System.Xml.Linq;
-using Hardening.Domain;
-
 /// <summary>Represents inspected complex prior data associated with a catalog entry.</summary>
 /// <param name="Id">The catalog entry identifier.</param>
 /// <param name="Prior">The recorded prior text.</param>

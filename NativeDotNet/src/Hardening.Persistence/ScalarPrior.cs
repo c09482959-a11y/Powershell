@@ -4,11 +4,6 @@
 
 namespace Hardening.Persistence;
 
-using System.Globalization;
-using System.Xml;
-using System.Xml.Linq;
-using Hardening.Domain;
-
 /// <summary>Represents the inspection result for a scalar prior value.</summary>
 /// <param name="Id">The catalog entry identifier.</param>
 /// <param name="Status">The prior inspection status.</param>

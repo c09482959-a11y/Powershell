@@ -8,7 +8,6 @@ using System.Buffers;
 using System.Buffers.Binary;
 using System.Globalization;
 using System.Text;
-using Hardening.Domain;
 
 /// <summary>Represents inspected registry policy records and their observation status.</summary>
 public sealed class RegistryPolicy

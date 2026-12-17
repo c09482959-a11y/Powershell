@@ -4,9 +4,7 @@
 
 namespace Hardening.Windows;
 
-using System.Buffers.Binary;
 using System.Collections.Frozen;
-using System.Globalization;
 using System.Text;
 using Hardening.Domain;
 

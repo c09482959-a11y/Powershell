@@ -5,7 +5,6 @@
 namespace Hardening.Windows;
 
 using System.Security.AccessControl;
-using System.Security.Principal;
 
 /// <summary>Provides conservative descriptor assessment without establishing trusted path identity.</summary>
 public static class ProtectedAclInspection

@@ -8,7 +8,6 @@ using System.Security.Cryptography;
 using Hardening.Application;
 using Hardening.Domain;
 using Hardening.Persistence;
-using Hardening.Windows;
 using Xunit;
 
 /// <summary>

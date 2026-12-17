@@ -4,11 +4,6 @@
 
 namespace Hardening.Windows;
 
-using System.ComponentModel;
-using System.Runtime.InteropServices;
-using System.Security.AccessControl;
-using Microsoft.Win32.SafeHandles;
-
 /// <summary>Represents file identity, size, link count and access-control evidence obtained from a handle.</summary>
 /// <param name="Volume">The reported volume identifier.</param>
 /// <param name="FileIndex">The reported file index.</param>

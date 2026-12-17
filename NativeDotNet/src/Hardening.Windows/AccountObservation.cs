@@ -4,10 +4,6 @@
 
 namespace Hardening.Windows;
 
-using System.Management;
-using System.Runtime.InteropServices;
-using System.Security.Principal;
-
 /// <summary>Represents an observed account identity and account state.</summary>
 /// <param name="Sid">The account security identifier.</param>
 /// <param name="Domain">The reported account domain.</param>

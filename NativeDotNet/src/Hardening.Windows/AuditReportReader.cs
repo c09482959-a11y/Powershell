@@ -194,7 +194,8 @@ public static class AuditReportReader
             // On a failed read, the enclosing caller will fail closed to native-only observations.
             try
             {
-                await Task.WhenAll(stdout, stderr).ConfigureAwait(false);
+                Task[] readers = [stdout, stderr];
+                await Task.WhenAll(readers).ConfigureAwait(false);
             }
             catch (Exception ex) when (ex is OperationCanceledException or IOException or InvalidDataException or ObjectDisposedException)
             {
