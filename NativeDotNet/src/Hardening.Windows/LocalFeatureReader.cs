@@ -163,7 +163,7 @@ public static class LocalFeatureReader
                 new System.Management.EnumerationOptions { Timeout = TimeSpan.FromSeconds(10), ReturnImmediately = true });
             using var results = searcher.Get();
             var adapters = new List<AdapterOption>();
-            foreach (ManagementObject row in results)
+            foreach (ManagementBaseObject row in results)
             {
                 using (row)
                 {

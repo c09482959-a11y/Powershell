@@ -26,7 +26,7 @@ public static class ReadinessProbes
                 new System.Management.EnumerationOptions { Timeout = TimeSpan.FromSeconds(5), ReturnImmediately = true });
             using var results = search.Get();
             var values = new List<string>();
-            foreach (ManagementObject row in results)
+            foreach (ManagementBaseObject row in results)
             {
                 using (row)
                 {

@@ -183,7 +183,12 @@ public static class SecurityPolicyReader
             }
 
             uint value = unchecked((uint)Marshal.ReadInt32(buffer, index * 4));
-            return level == 0 && index == 1 ? MaximumPasswordAge(value) : unit == 1 ? Numeric(value) : Duration(value, unit, unlimitedMeansZero);
+            if (level == 0 && index == 1)
+            {
+                return MaximumPasswordAge(value);
+            }
+
+            return unit == 1 ? Numeric(value) : Duration(value, unit, unlimitedMeansZero);
         }
         finally
         {

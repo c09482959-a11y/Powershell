@@ -65,7 +65,7 @@ public static class GuestAccountReader
                 new System.Management.EnumerationOptions { Timeout = TimeSpan.FromSeconds(10), ReturnImmediately = true });
             using var results = query.Get();
             var rows = new List<AccountObservation>();
-            foreach (ManagementObject row in results)
+            foreach (ManagementBaseObject row in results)
             {
                 using (row)
                 {

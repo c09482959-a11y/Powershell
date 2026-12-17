@@ -49,8 +49,14 @@ public static class RecoveryAssessment
             var known = observed?.Length == 64 && observed.All(char.IsAsciiHexDigit);
             bool before = known && string.Equals(observed, step.BeforeDigest, StringComparison.OrdinalIgnoreCase);
             bool desired = known && string.Equals(observed, step.DesiredDigest, StringComparison.OrdinalIgnoreCase);
-            var result = !known ? RecoveryDisposition.Unknown : before && desired ? RecoveryDisposition.Both :
-                before ? RecoveryDisposition.MatchesCaptured : desired ? RecoveryDisposition.MatchesDesired : RecoveryDisposition.Diverged;
+            var result = (known, before, desired) switch
+            {
+                (false, _, _) => RecoveryDisposition.Unknown,
+                (true, true, true) => RecoveryDisposition.Both,
+                (true, true, false) => RecoveryDisposition.MatchesCaptured,
+                (true, false, true) => RecoveryDisposition.MatchesDesired,
+                _ => RecoveryDisposition.Diverged,
+            };
             rows.Add(new(step.Id, step.Phase, result));
         }
 

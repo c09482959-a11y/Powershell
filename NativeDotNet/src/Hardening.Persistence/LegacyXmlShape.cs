@@ -33,13 +33,10 @@ internal static class LegacyXmlShape
         const int maximumDepth = 64;
         foreach (var element in document.Descendants())
         {
-            int depth = 1;
-            for (var parent = element.Parent; parent is not null; parent = parent.Parent)
+            // Ancestors excludes the element; inspecting at most the limit preserves bounded validation.
+            if (element.Ancestors().Skip(maximumDepth - 1).Any())
             {
-                if (++depth > maximumDepth)
-                {
-                    throw new InvalidDataException("State XML nesting exceeds the supported limit.");
-                }
+                throw new InvalidDataException("State XML nesting exceeds the supported limit.");
             }
         }
     }
