@@ -58,7 +58,7 @@ void Reject(string xml, string name)
 }
 
 var h = Inspect(fixture);
-Check(h.Pending && h.DesiredCount == 1 && h.ManagedCount == 1 && string.Equals(h.Mode, "Custom", StringComparison.Ordinal), "pending metadata preserved");
+Check(h is { Pending: true, DesiredCount: 1, ManagedCount: 1, Mode: "Custom" }, "pending metadata preserved");
 foreach (string alteredField in new[] { "Key", "Value", "Label" })
 {
     var forged = catalog.ToArray();

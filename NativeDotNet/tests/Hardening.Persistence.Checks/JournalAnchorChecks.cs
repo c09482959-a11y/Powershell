@@ -54,7 +54,7 @@ internal static class JournalAnchorChecks
             Check(JournalAnchorValidation.Open(original, anchor, key, catalog).Steps[0].Phase == StepPhase.Captured, "independent anchor matches");
             var observed = new Dictionary<string, string?>(StringComparer.Ordinal) { ["R001"] = b };
             var assessment = RecoveryAssessment.AssessAnchored(original, anchor, key, catalog, observed);
-            Check(assessment.Count == 1 && assessment[0].Disposition == RecoveryDisposition.MatchesDesired && assessment[0].Phase == StepPhase.Captured, "anchored assessment reports evidence without advancing journal");
+            Check(assessment is [{ Disposition: RecoveryDisposition.MatchesDesired, Phase: StepPhase.Captured }], "anchored assessment reports evidence without advancing journal");
             var alternate = AuthenticatedJournal.Seal(j.RecordIntent("R001", a), 1, key);
             Reject(() => JournalAnchorValidation.Open(alternate, anchor, key, catalog), "same generation different authenticated journal rejected");
             Reject(() => RecoveryAssessment.AssessAnchored(alternate, anchor, key, catalog, observed), "anchored recovery assessment rejects alternate authenticated journal");
