@@ -1,0 +1,75 @@
+// <copyright file="DefaultResetMapping.cs" company="Windows Security Hardening">
+// Copyright (c) Windows Security Hardening. All rights reserved.
+// </copyright>
+
+namespace Hardening.Domain;
+
+/// <summary>Fail-closed REV008 reset eligibility without guessing any machine-specific Windows default.</summary>
+public static class DefaultResetMapping
+{
+    private static readonly IReadOnlyList<CatalogEntry> Original = Catalog.LoadEmbedded();
+    private static readonly IReadOnlyDictionary<string, CatalogEntry> OriginalById =
+        Original.ToDictionary(row => row.Id, StringComparer.Ordinal);
+
+    /// <summary>Inspects the immutable original control; no Windows default or reset operation is admitted yet.</summary>
+    /// <param name="row">The candidate original policy record.</param>
+    /// <returns>Pending or unadmitted evidence, never an executable reset authorization.</returns>
+    public static DefaultResetDisposition Inspect(CatalogEntry row)
+    {
+        ArgumentNullException.ThrowIfNull(row);
+        if (string.IsNullOrEmpty(row.Id) || !OriginalById.TryGetValue(row.Id, out var original) || !Equals(row, original))
+        {
+            return new(
+                row,
+                "Unadmitted control identity",
+                "The supplied control is not an exact canonical catalog record.",
+                VerifiedDefaultPolicyState: null,
+                VerifiedDefaultEffectiveState: null,
+                CanReset: false);
+        }
+
+        return new(
+            row,
+            "Default reset pending independent review",
+            "No independently documented and Windows-verified policy-specific reset mapping has been admitted.",
+            VerifiedDefaultPolicyState: null,
+            VerifiedDefaultEffectiveState: null,
+            CanReset: false);
+    }
+
+    /// <summary>Returns all original control identities with explicit pending reset dispositions.</summary>
+    /// <param name="catalog">The entire original unmodified catalog.</param>
+    /// <returns>Exactly one disposition for each original policy, with unchanged object identity.</returns>
+    public static IReadOnlyList<DefaultResetDisposition> ForCatalog(IReadOnlyList<CatalogEntry> catalog)
+    {
+        ValidateOriginal(catalog);
+        return Array.AsReadOnly(catalog.Select(Inspect).ToArray());
+    }
+
+    /// <summary>Limits reset consideration to known managed policy identities; grants no reset authority.</summary>
+    /// <param name="catalog">The exact original catalog.</param>
+    /// <param name="managedIds">Explicitly known managed policy IDs, never an implicit catalog-wide scope.</param>
+    /// <returns>Only the known managed records, each still unqualified for reset.</returns>
+    public static IReadOnlyList<DefaultResetDisposition> ForManaged(
+        IReadOnlyList<CatalogEntry> catalog,
+        IReadOnlySet<string> managedIds)
+    {
+        ValidateOriginal(catalog);
+        ArgumentNullException.ThrowIfNull(managedIds);
+        if (managedIds.Any(id => !OriginalById.ContainsKey(id)))
+        {
+            throw new InvalidDataException("Reset scope includes a noncanonical managed policy identity.");
+        }
+
+        return Array.AsReadOnly(catalog.Where(row => managedIds.Contains(row.Id)).Select(Inspect).ToArray());
+    }
+
+    private static void ValidateOriginal(IReadOnlyList<CatalogEntry> catalog)
+    {
+        ArgumentNullException.ThrowIfNull(catalog);
+        if (catalog.Count != Original.Count || !catalog.SequenceEqual(Original))
+        {
+            throw new InvalidDataException("Reset mapping requires the exact immutable original catalog.");
+        }
+    }
+}

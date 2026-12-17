@@ -1,0 +1,5 @@
+root = true
+
+[*.cs]
+# Project identity for existing StyleCop copyright headers; no analyzer rules are disabled.
+stylecop.documentation.companyName = Windows Security Hardening

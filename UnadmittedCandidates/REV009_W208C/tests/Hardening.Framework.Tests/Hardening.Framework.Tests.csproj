@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.5" PrivateAssets="all" />
+    <PackageReference Include="coverlet.collector" Version="10.1.1" PrivateAssets="all" />
+    <ProjectReference Include="../../src/Hardening.Domain/Hardening.Domain.csproj" />
+    <ProjectReference Include="../../src/Hardening.Application/Hardening.Application.csproj" />
+    <ProjectReference Include="../../src/Hardening.Privileged/Hardening.Privileged.csproj" />
+    <ProjectReference Include="../../src/Hardening.Persistence/Hardening.Persistence.csproj" />
+    <ProjectReference Include="../../src/Hardening.Windows/Hardening.Windows.csproj" />
+  </ItemGroup>
+</Project>
