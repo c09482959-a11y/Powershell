@@ -39,56 +39,6 @@ public sealed class JournalFileStore : IDisposable
     private string OriginalPending => Path.Combine(this.directory, "original.pending");
     private string OriginalRequirement => Path.Combine(this.directory, "original.required");
 
-    private static void CheckPath(string path, bool directoryExpected)
-    {
-        var attributes = File.GetAttributes(path);
-        if (attributes.HasFlag(FileAttributes.ReparsePoint) || attributes.HasFlag(FileAttributes.Directory) != directoryExpected)
-        {
-            throw new InvalidDataException("Unexpected storage object.");
-        }
-
-        for (var parent = Directory.GetParent(path); parent is not null; parent = parent.Parent)
-        {
-            if (parent.Attributes.HasFlag(FileAttributes.ReparsePoint))
-            {
-                throw new InvalidDataException("Reparse ancestor.");
-            }
-        }
-    }
-
-    private void Ready()
-    {
-        ObjectDisposedException.ThrowIf(this.disposed, this);
-        CheckPath(this.directory, directoryExpected: true);
-
-        // Do not silently delete a leftover interrupted replacement.
-        if (File.Exists(this.Pending) || Directory.Exists(this.Pending) ||
-            File.Exists(this.OriginalPending) || Directory.Exists(this.OriginalPending))
-        {
-            throw new InvalidDataException("Interrupted replacement needs review.");
-        }
-    }
-
-    private byte[] ReadEnvelope()
-    {
-        this.Ready();
-        CheckPath(this.Target, directoryExpected: false);
-        using var stream = new FileStream(this.Target, FileMode.Open, FileAccess.Read, FileShare.Read);
-        if (stream.Length is < 64 or > 500064)
-        {
-            throw new InvalidDataException("Invalid journal file length.");
-        }
-
-        var bytes = new byte[(int)stream.Length];
-        stream.ReadExactly(bytes);
-        if (stream.ReadByte() != -1)
-        {
-            throw new InvalidDataException("Journal length changed.");
-        }
-
-        return bytes;
-    }
-
     /// <summary>Loads the journal against the supplied operation and generation expectations.</summary>
     /// <param name="operation">The expected operation identifier.</param>
     /// <param name="generation">The expected generation.</param>
@@ -115,9 +65,6 @@ public sealed class JournalFileStore : IDisposable
             return JournalAnchorValidation.Open(this.ReadEnvelope(), expected, key, catalog);
         }
     }
-
-    private static JournalAnchor Anchor(RecoveryJournal journal, ulong generation, byte[] bytes)
-        => new(journal.OperationId, generation, Convert.ToHexString(SHA256.HashData(bytes)));
 
     /// <summary>Initializes the journal storage representation.</summary>
     /// <param name="journal">The initial journal.</param>
@@ -183,68 +130,6 @@ public sealed class JournalFileStore : IDisposable
             this.Ready();
             throw new InvalidOperationException(
                 "Unbacked journal advancement is prohibited; verify the immutable original.");
-        }
-    }
-
-    private JournalAnchor AdvanceCore(RecoveryJournal old, RecoveryJournal proposed, ulong currentGeneration, ReadOnlySpan<byte> key, IReadOnlyList<CatalogEntry> catalog)
-    {
-        if (old.Committed || !string.Equals(old.CatalogHash, proposed.CatalogHash, StringComparison.Ordinal) || old.Steps.Count != proposed.Steps.Count)
-        {
-            throw new InvalidDataException("Invalid transition identity.");
-        }
-
-        int changes = 0;
-        for (int i = 0; i < old.Steps.Count; i++)
-        {
-            var a = old.Steps[i];
-            var b = proposed.Steps[i];
-            if (!string.Equals(a.Id, b.Id, StringComparison.Ordinal) || !string.Equals(a.BeforeDigest, b.BeforeDigest, StringComparison.Ordinal) || !string.Equals(a.DesiredDigest, b.DesiredDigest, StringComparison.Ordinal))
-            {
-                throw new InvalidDataException("Captured data changed.");
-            }
-
-            if (a.Phase == b.Phase)
-            {
-                continue;
-            }
-
-            if ((a.Phase, b.Phase) is not ((StepPhase.Captured, StepPhase.IntentRecorded) or (StepPhase.IntentRecorded, StepPhase.Verified)))
-            {
-                throw new InvalidDataException("Invalid phase transition.");
-            }
-
-            changes++;
-        }
-
-        if (proposed.Committed ? changes != 0 || old.Steps.Any(s => s.Phase != StepPhase.Verified) : changes != 1)
-        {
-            throw new InvalidDataException("Exactly one durable transition required.");
-        }
-
-        var bytes = AuthenticatedJournal.Seal(proposed, checked(currentGeneration + 1), key);
-
-        // Reconstruct the proposed state to validate ordering and phase coherence.
-        _ = AuthenticatedJournal.Open(bytes, proposed.OperationId, currentGeneration + 1, key, catalog);
-        this.Persist(bytes, replace: true);
-        return Anchor(proposed, currentGeneration + 1, bytes);
-    }
-
-    private void Persist(byte[] bytes, bool replace)
-    {
-        using (var stream = new FileStream(this.Pending, FileMode.CreateNew, FileAccess.Write, FileShare.None, 4096, FileOptions.WriteThrough))
-        {
-            stream.Write(bytes);
-            stream.Flush(flushToDisk: true);
-        }
-
-        if (replace)
-        {
-            CheckPath(this.Target, directoryExpected: false);
-            File.Replace(this.Pending, this.Target, destinationBackupFileName: null);
-        }
-        else
-        {
-            File.Move(this.Pending, this.Target);
         }
     }
 
@@ -400,6 +285,41 @@ public sealed class JournalFileStore : IDisposable
         }
     }
 
+    /// <summary>Releases the held storage resources.</summary>
+    public void Dispose()
+    {
+        lock (this.gate)
+        {
+            if (this.disposed)
+            {
+                return;
+            }
+
+            this.disposed = true;
+            this.writer.Dispose();
+        }
+    }
+
+    private static void CheckPath(string path, bool directoryExpected)
+    {
+        var attributes = File.GetAttributes(path);
+        if (attributes.HasFlag(FileAttributes.ReparsePoint) || attributes.HasFlag(FileAttributes.Directory) != directoryExpected)
+        {
+            throw new InvalidDataException("Unexpected storage object.");
+        }
+
+        for (var parent = Directory.GetParent(path); parent is not null; parent = parent.Parent)
+        {
+            if (parent.Attributes.HasFlag(FileAttributes.ReparsePoint))
+            {
+                throw new InvalidDataException("Reparse ancestor.");
+            }
+        }
+    }
+
+    private static JournalAnchor Anchor(RecoveryJournal journal, ulong generation, byte[] bytes)
+        => new(journal.OperationId, generation, Convert.ToHexString(SHA256.HashData(bytes)));
+
     private static void VerifyOriginalDigest(byte[] original, RecoveryJournal journal)
     {
         var expected = Convert.FromHexString(journal.Steps[0].BeforeDigest);
@@ -423,6 +343,101 @@ public sealed class JournalFileStore : IDisposable
         if (!CryptographicOperations.FixedTimeEquals(digest, SHA256.HashData(bytes)))
         {
             throw new InvalidDataException("Stored original envelope differs from expected receipt.");
+        }
+    }
+
+    private void Ready()
+    {
+        ObjectDisposedException.ThrowIf(this.disposed, this);
+        CheckPath(this.directory, directoryExpected: true);
+
+        // Do not silently delete a leftover interrupted replacement.
+        if (File.Exists(this.Pending) || Directory.Exists(this.Pending) ||
+            File.Exists(this.OriginalPending) || Directory.Exists(this.OriginalPending))
+        {
+            throw new InvalidDataException("Interrupted replacement needs review.");
+        }
+    }
+
+    private byte[] ReadEnvelope()
+    {
+        this.Ready();
+        CheckPath(this.Target, directoryExpected: false);
+        using var stream = new FileStream(this.Target, FileMode.Open, FileAccess.Read, FileShare.Read);
+        if (stream.Length is < 64 or > 500064)
+        {
+            throw new InvalidDataException("Invalid journal file length.");
+        }
+
+        var bytes = new byte[(int)stream.Length];
+        stream.ReadExactly(bytes);
+        if (stream.ReadByte() != -1)
+        {
+            throw new InvalidDataException("Journal length changed.");
+        }
+
+        return bytes;
+    }
+
+    private JournalAnchor AdvanceCore(RecoveryJournal old, RecoveryJournal proposed, ulong currentGeneration, ReadOnlySpan<byte> key, IReadOnlyList<CatalogEntry> catalog)
+    {
+        if (old.Committed || !string.Equals(old.CatalogHash, proposed.CatalogHash, StringComparison.Ordinal) || old.Steps.Count != proposed.Steps.Count)
+        {
+            throw new InvalidDataException("Invalid transition identity.");
+        }
+
+        int changes = 0;
+        for (int i = 0; i < old.Steps.Count; i++)
+        {
+            var a = old.Steps[i];
+            var b = proposed.Steps[i];
+            if (!string.Equals(a.Id, b.Id, StringComparison.Ordinal) || !string.Equals(a.BeforeDigest, b.BeforeDigest, StringComparison.Ordinal) || !string.Equals(a.DesiredDigest, b.DesiredDigest, StringComparison.Ordinal))
+            {
+                throw new InvalidDataException("Captured data changed.");
+            }
+
+            if (a.Phase == b.Phase)
+            {
+                continue;
+            }
+
+            if ((a.Phase, b.Phase) is not ((StepPhase.Captured, StepPhase.IntentRecorded) or (StepPhase.IntentRecorded, StepPhase.Verified)))
+            {
+                throw new InvalidDataException("Invalid phase transition.");
+            }
+
+            changes++;
+        }
+
+        if (proposed.Committed ? changes != 0 || old.Steps.Any(s => s.Phase != StepPhase.Verified) : changes != 1)
+        {
+            throw new InvalidDataException("Exactly one durable transition required.");
+        }
+
+        var bytes = AuthenticatedJournal.Seal(proposed, checked(currentGeneration + 1), key);
+
+        // Reconstruct the proposed state to validate ordering and phase coherence.
+        _ = AuthenticatedJournal.Open(bytes, proposed.OperationId, currentGeneration + 1, key, catalog);
+        this.Persist(bytes, replace: true);
+        return Anchor(proposed, currentGeneration + 1, bytes);
+    }
+
+    private void Persist(byte[] bytes, bool replace)
+    {
+        using (var stream = new FileStream(this.Pending, FileMode.CreateNew, FileAccess.Write, FileShare.None, 4096, FileOptions.WriteThrough))
+        {
+            stream.Write(bytes);
+            stream.Flush(flushToDisk: true);
+        }
+
+        if (replace)
+        {
+            CheckPath(this.Target, directoryExpected: false);
+            File.Replace(this.Pending, this.Target, destinationBackupFileName: null);
+        }
+        else
+        {
+            File.Move(this.Pending, this.Target);
         }
     }
 
@@ -458,20 +473,5 @@ public sealed class JournalFileStore : IDisposable
         // Atomic same-directory rename, with no overwrite, after flushing content.
         // Host crash, metadata durability and protected ACL semantics still require VM qualification.
         File.Move(this.OriginalPending, this.OriginalTarget);
-    }
-
-    /// <summary>Releases the held storage resources.</summary>
-    public void Dispose()
-    {
-        lock (this.gate)
-        {
-            if (this.disposed)
-            {
-                return;
-            }
-
-            this.disposed = true;
-            this.writer.Dispose();
-        }
     }
 }

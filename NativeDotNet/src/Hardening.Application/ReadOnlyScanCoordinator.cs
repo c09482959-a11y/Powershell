@@ -45,21 +45,28 @@ public static class ReadOnlyScanCoordinator
             throw new InvalidDataException("The read-only scan requires the exact admitted catalog and order.");
         }
 
-        using var permits = new SemaphoreSlim(concurrency, concurrency);
-        var operations = new Task<ReadOnlyScanItem>[catalog.Count];
-        for (int i = 0; i < operations.Length; i++)
+        var permits = new SemaphoreSlim(concurrency, concurrency);
+        try
         {
-            operations[i] = ObserveAsync(catalog[i], permits, observer, cancellationToken);
+            var operations = new Task<ReadOnlyScanItem>[catalog.Count];
+            for (int i = 0; i < operations.Length; i++)
+            {
+                operations[i] = ObserveAsync(catalog[i], permits, observer, cancellationToken);
+            }
+
+            var observations = await Task.WhenAll(operations).ConfigureAwait(false);
+
+            // A non-cooperative final reader must not turn a canceled scan into completed evidence.
+            cancellationToken.ThrowIfCancellationRequested();
+            return new(
+                Array.AsReadOnly(observations),
+                observations.Count(item => item.Policy.Known),
+                observations.Count(item => item.Live.Known));
         }
-
-        var observations = await Task.WhenAll(operations).ConfigureAwait(false);
-
-        // A non-cooperative final reader must not turn a canceled scan into completed evidence.
-        cancellationToken.ThrowIfCancellationRequested();
-        return new(
-            Array.AsReadOnly(observations),
-            observations.Count(item => item.Policy.Known),
-            observations.Count(item => item.Live.Known));
+        finally
+        {
+            permits.Dispose();
+        }
     }
 
     private static async Task<ReadOnlyScanItem> ObserveAsync(

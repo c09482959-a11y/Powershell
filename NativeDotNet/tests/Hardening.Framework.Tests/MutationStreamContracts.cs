@@ -154,6 +154,15 @@ public sealed class MutationStreamContracts
         finally
         {
             source.Complete();
+            try
+            {
+                // An untrusted read must complete before disposing its caller-owned stream.
+                await parsing.ConfigureAwait(true);
+            }
+            catch (OperationCanceledException)
+            {
+                Assert.True(parsing.IsCanceled);
+            }
         }
     }
 
