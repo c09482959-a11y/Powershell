@@ -15,7 +15,7 @@ using Hardening.Persistence;
 using Hardening.Windows;
 
 /// <summary>Hosts the read-only catalog preview, navigation and offline help workflows.</summary>
-internal sealed partial class MainWindow : Window
+internal sealed partial class MainWindow
 {
     private readonly RuleHelp help = RuleHelp.LoadEmbedded();
     private readonly IReadOnlyList<CatalogEntry> records;

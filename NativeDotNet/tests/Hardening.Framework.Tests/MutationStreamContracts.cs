@@ -264,14 +264,10 @@ public sealed class MutationStreamContracts
     });
 
     /// <summary>A malicious transport reporting an impossible byte count.</summary>
-    private sealed class InvalidCountReadStream : MemoryStream
+    private sealed class InvalidCountReadStream(int reportedCount) : MemoryStream
     {
-        private readonly int reportedCount;
-
-        public InvalidCountReadStream(int reportedCount) => this.reportedCount = reportedCount;
-
         public override ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default)
-            => ValueTask.FromResult(this.reportedCount);
+            => ValueTask.FromResult(reportedCount);
     }
 
     /// <summary>A pending read that deliberately disregards cancellation.</summary>
@@ -292,32 +288,20 @@ public sealed class MutationStreamContracts
     }
 
     /// <summary>Simulates a reader that returns data despite cancellation during the read.</summary>
-    private sealed class CancelAfterReadStream : MemoryStream
+    private sealed class CancelAfterReadStream(byte[] data, CancellationTokenSource cancellation)
+        : MemoryStream(data, writable: false)
     {
-        private readonly CancellationTokenSource cancellation;
-
-        public CancelAfterReadStream(byte[] data, CancellationTokenSource cancellation)
-            : base(data, writable: false)
-        {
-            this.cancellation = cancellation;
-        }
-
         public override async ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default)
         {
             var result = await base.ReadAsync(buffer, CancellationToken.None).ConfigureAwait(false);
-            await this.cancellation.CancelAsync().ConfigureAwait(false);
+            await cancellation.CancelAsync().ConfigureAwait(false);
             return result;
         }
     }
 
     /// <summary>Simulates a transport that delivers only three bytes per read.</summary>
-    private sealed class FragmentedReadStream : MemoryStream
+    private sealed class FragmentedReadStream(byte[] content) : MemoryStream(content, writable: false)
     {
-        public FragmentedReadStream(byte[] content)
-            : base(content, writable: false)
-        {
-        }
-
         public override ValueTask<int> ReadAsync(
             Memory<byte> buffer,
             CancellationToken cancellationToken = default)

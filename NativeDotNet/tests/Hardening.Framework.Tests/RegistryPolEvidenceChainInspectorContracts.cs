@@ -161,10 +161,7 @@ public sealed class RegistryPolEvidenceChainInspectorContracts
             "Computer",
             context.Rehearsal.CapturedJournal.OperationId);
         var alteredJournal = AuthenticatedJournal.Seal(other.CapturedJournal, context.Anchor.Generation, context.JournalKey);
-        var anchor = new JournalAnchor(
-            context.Anchor.OperationId,
-            context.Anchor.Generation,
-            Convert.ToHexString(SHA256.HashData(alteredJournal)));
+        var anchor = context.Anchor with { EnvelopeSha256 = Convert.ToHexString(SHA256.HashData(alteredJournal)) };
         Assert.Throws<InvalidDataException>(() => Inspect(
             context.Rehearsal, alteredJournal, anchor, context.JournalKey, context.Policy, context.PolicyKey));
     }
@@ -182,10 +179,7 @@ public sealed class RegistryPolEvidenceChainInspectorContracts
             [first, second with { BeforeDigest = first.BeforeDigest }],
             Catalog.LoadEmbedded());
         var journal = AuthenticatedJournal.Seal(forged, context.Anchor.Generation, context.JournalKey);
-        var anchor = new JournalAnchor(
-            context.Anchor.OperationId,
-            context.Anchor.Generation,
-            Convert.ToHexString(SHA256.HashData(journal)));
+        var anchor = context.Anchor with { EnvelopeSha256 = Convert.ToHexString(SHA256.HashData(journal)) };
         Assert.Throws<InvalidDataException>(() => Inspect(
             context.Rehearsal, journal, anchor, context.JournalKey, context.Policy, context.PolicyKey));
     }
@@ -198,10 +192,7 @@ public sealed class RegistryPolEvidenceChainInspectorContracts
         var initial = context.Rehearsal.CapturedJournal.Steps[0];
         var intended = context.Rehearsal.CapturedJournal.RecordIntent(initial.Id, initial.BeforeDigest);
         var journal = AuthenticatedJournal.Seal(intended, context.Anchor.Generation, context.JournalKey);
-        var anchor = new JournalAnchor(
-            context.Anchor.OperationId,
-            context.Anchor.Generation,
-            Convert.ToHexString(SHA256.HashData(journal)));
+        var anchor = context.Anchor with { EnvelopeSha256 = Convert.ToHexString(SHA256.HashData(journal)) };
         Assert.Equal(
             RegistryPolObservedState.Unknown,
             Inspect(context.Rehearsal, journal, anchor, context.JournalKey, context.Policy, context.PolicyKey));

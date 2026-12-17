@@ -220,10 +220,7 @@ public sealed class RegistryPolRecoveryReconcilerContracts
     private static RegistryPolReconciliationDiagnostic Assess(Context context, byte[]? observed)
     {
         var journalBytes = AuthenticatedJournal.Seal(context.Journal, context.Anchor.Generation, context.JournalKey);
-        var anchor = new JournalAnchor(
-            context.Anchor.OperationId,
-            context.Anchor.Generation,
-            Convert.ToHexString(SHA256.HashData(journalBytes)));
+        var anchor = context.Anchor with { EnvelopeSha256 = Convert.ToHexString(SHA256.HashData(journalBytes)) };
         return RegistryPolRecoveryReconciler.Assess(
             context.Rehearsal,
             journalBytes,

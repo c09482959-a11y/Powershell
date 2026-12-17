@@ -9,7 +9,7 @@ using Hardening.Domain;
 using Hardening.Persistence;
 
 /// <summary>Hosts the WPF engineering preview and its explicit self-check entry points.</summary>
-internal sealed partial class App : Application
+internal sealed partial class App
 {
     /// <summary>Loads the embedded catalog and dispatches the requested preview or self-check.</summary>
     /// <param name="e">The WPF startup event and command arguments.</param>
