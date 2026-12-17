@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Hardening.Domain/Hardening.Domain.csproj" />
+    <ProjectReference Include="../Hardening.Windows/Hardening.Windows.csproj" />
+    <ProjectReference Include="../Hardening.Persistence/Hardening.Persistence.csproj" />
+  </ItemGroup>
+</Project>

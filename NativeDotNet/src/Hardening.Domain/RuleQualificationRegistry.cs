@@ -1,0 +1,63 @@
+// <copyright file="RuleQualificationRegistry.cs" company="Windows Security Hardening">
+// Copyright (c) Windows Security Hardening. All rights reserved.
+// </copyright>
+
+namespace Hardening.Domain;
+
+using System.Collections.Frozen;
+
+/// <summary>Provides an intentionally fail-closed REV005 qualification projection of the original catalog.</summary>
+public static class RuleQualificationRegistry
+{
+    private static readonly IReadOnlyList<CatalogEntry> Original = Catalog.LoadEmbedded();
+    private static readonly IReadOnlyDictionary<string, CatalogEntry> OriginalById =
+        Original.ToDictionary(row => row.Id, StringComparer.Ordinal);
+
+    /// <summary>Examines one row against its exact original identity without granting selection authority.</summary>
+    /// <param name="row">The catalog record to inspect.</param>
+    /// <returns>The pending or unadmitted classification.</returns>
+    public static RuleQualificationResult Inspect(CatalogEntry row)
+    {
+        ArgumentNullException.ThrowIfNull(row);
+        if (string.IsNullOrEmpty(row.Id) || !OriginalById.TryGetValue(row.Id, out var admitted) || !Equals(row, admitted))
+        {
+            return new("Unadmitted original catalog identity", "The record does not match the canonical original catalog.", CanSelect: false);
+        }
+
+        return new(
+            "Pending individual qualification",
+            "Rule-specific primary-source review, independent approval, compatibility and isolated recovery evidence are pending.",
+            CanSelect: false);
+    }
+
+    /// <summary>Filters historical preset members through independently qualified admission, currently allowing none.</summary>
+    /// <param name="catalog">The exact original catalog.</param>
+    /// <param name="preset">The requested cumulative tier.</param>
+    /// <param name="build">The target Windows build.</param>
+    /// <returns>Only independently qualified and applicable identities.</returns>
+    public static IReadOnlySet<string> ForPreset(IReadOnlyList<CatalogEntry> catalog, Preset preset, int build)
+    {
+        ValidateOriginal(catalog);
+        var historical = Selection.ForPreset(catalog, preset, build);
+        return catalog.Where(row => historical.Contains(row.Id) && Inspect(row).CanSelect)
+            .Select(row => row.Id).ToFrozenSet(StringComparer.Ordinal);
+    }
+
+    /// <summary>Returns a read-only canonical cross-index of unqualified entries without duplicating policy records.</summary>
+    /// <param name="catalog">The complete original catalog in canonical order.</param>
+    /// <returns>The same original catalog entry objects in their original order.</returns>
+    public static IReadOnlyList<CatalogEntry> Nonqualified(IReadOnlyList<CatalogEntry> catalog)
+    {
+        ValidateOriginal(catalog);
+        return Array.AsReadOnly(catalog.Where(row => !Inspect(row).CanSelect).ToArray());
+    }
+
+    private static void ValidateOriginal(IReadOnlyList<CatalogEntry> catalog)
+    {
+        ArgumentNullException.ThrowIfNull(catalog);
+        if (catalog.Count != Original.Count || !catalog.SequenceEqual(Original))
+        {
+            throw new InvalidDataException("REV005 qualification projection requires the exact original catalog.");
+        }
+    }
+}
