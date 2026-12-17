@@ -1,11 +1,15 @@
+// <copyright file="NativeContracts.cs" company="Windows Security Hardening">
+// Copyright (c) Windows Security Hardening. All rights reserved.
+// </copyright>
+
+namespace Hardening.Qualification;
+
 using ArchUnitNET.Loader;
 using ArchUnitNET.xUnit;
 using FsCheck.Xunit;
 using Hardening.Domain;
 using Hardening.Windows;
 using Xunit;
-
-namespace Hardening.Qualification;
 
 /// <summary>Read-only contracts for the admitted native catalog and dependency boundaries.</summary>
 public sealed class NativeContracts
@@ -16,7 +20,7 @@ public sealed class NativeContracts
     {
         var records = Catalog.LoadEmbedded();
         Assert.Equal(342, records.Count);
-        Assert.Equal(342, records.Select(record => record.Id).Distinct().Count());
+        Assert.Equal(342, records.Select(record => record.Id).Distinct(StringComparer.Ordinal).Count());
     }
 
     /// <summary>Verifies the catalog rejects invalid nested JSON.</summary>
@@ -24,6 +28,8 @@ public sealed class NativeContracts
     public void RejectNestedJson() => Assert.Throws<InvalidDataException>(() => Catalog.Parse("[[]]"u8.ToArray()));
 
     /// <summary>For every build, automatic presets are nested and exclude custom-only controls.</summary>
+    /// <param name="build">The arbitrary target Windows build number.</param>
+    /// <returns>Whether the preset nesting contract holds for the generated build.</returns>
     [Property(MaxTest = 200)]
     public bool PresetsAreNested(int build)
     {
@@ -38,7 +44,8 @@ public sealed class NativeContracts
     /// <summary>Verifies the FIPS and BitLocker conflict is not silently accepted.</summary>
     [Fact]
     public void ConflictingControlsWarn() =>
-        Assert.Contains(Selection.Warnings(Catalog.LoadEmbedded(), new HashSet<string> { "R219", "R105" }),
+        Assert.Contains(
+            Selection.Warnings(Catalog.LoadEmbedded(), new HashSet<string>(StringComparer.Ordinal) { "R219", "R105" }),
             warning => warning.StartsWith("INVALID", StringComparison.Ordinal));
 
     /// <summary>Enforces the domain-to-Windows dependency boundary using ArchUnitNET.</summary>

@@ -45,37 +45,33 @@ public static class ReadOnlyScanCoordinator
             throw new InvalidDataException("The read-only scan requires the exact admitted catalog and order.");
         }
 
-        var permits = new SemaphoreSlim(concurrency, concurrency);
-        try
+        var observations = new ReadOnlyScanItem[catalog.Count];
+        var parallelOptions = new ParallelOptions
         {
-            var operations = new Task<ReadOnlyScanItem>[catalog.Count];
-            for (int i = 0; i < operations.Length; i++)
+            CancellationToken = cancellationToken,
+            MaxDegreeOfParallelism = concurrency,
+        };
+        await Parallel.ForEachAsync(
+            Enumerable.Range(0, catalog.Count),
+            parallelOptions,
+            async (index, token) =>
             {
-                operations[i] = ObserveAsync(catalog[i], permits, observer, cancellationToken);
-            }
+                observations[index] = await ObserveAsync(catalog[index], observer, token).ConfigureAwait(false);
+            }).ConfigureAwait(false);
 
-            var observations = await Task.WhenAll(operations).ConfigureAwait(false);
-
-            // A non-cooperative final reader must not turn a canceled scan into completed evidence.
-            cancellationToken.ThrowIfCancellationRequested();
-            return new(
-                Array.AsReadOnly(observations),
-                observations.Count(item => item.Policy.Known),
-                observations.Count(item => item.Live.Known));
-        }
-        finally
-        {
-            permits.Dispose();
-        }
+        // A non-cooperative final reader must not turn a canceled scan into completed evidence.
+        cancellationToken.ThrowIfCancellationRequested();
+        return new(
+            Array.AsReadOnly(observations),
+            observations.Count(item => item.Policy.Known),
+            observations.Count(item => item.Live.Known));
     }
 
     private static async Task<ReadOnlyScanItem> ObserveAsync(
         CatalogEntry entry,
-        SemaphoreSlim permits,
         Func<CatalogEntry, CancellationToken, Task<(PolicyObservation Policy, RegistryObservation Live)>> observer,
         CancellationToken cancellationToken)
     {
-        await permits.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
         {
             cancellationToken.ThrowIfCancellationRequested();
@@ -88,10 +84,6 @@ public static class ReadOnlyScanCoordinator
         {
             // A failed read must remain unknown, never silently become a configured state.
             return Unknown(entry.Id);
-        }
-        finally
-        {
-            permits.Release();
         }
     }
 

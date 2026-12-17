@@ -1,3 +1,7 @@
+// <copyright file="Program.cs" company="Windows Security Hardening">
+// Copyright (c) Windows Security Hardening. All rights reserved.
+// </copyright>
+
 using Hardening.Domain;
 using Microsoft.Coyote;
 using Microsoft.Coyote.Specifications;
@@ -16,6 +20,7 @@ static async Task ConcurrentReads()
     await Task.WhenAll(first, second).ConfigureAwait(false);
     var minimum = await first.ConfigureAwait(false);
     var maximum = await second.ConfigureAwait(false);
-    Specification.Assert(minimum.Count == 73 && maximum.Count == 337 && minimum.IsSubsetOf(maximum),
+    Specification.Assert(
+        minimum.Count == 73 && maximum.Count == 337 && minimum.IsSubsetOf(maximum),
         "Concurrent read-only preset calculations must remain deterministic.");
 }

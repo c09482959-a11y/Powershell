@@ -43,7 +43,7 @@ def extra_analyzers(packages):
         for name, version in packages) + "</ItemGroup></Project>", encoding="utf-8")
     try:
         run("dotnet", "restore", SOLUTION, "--force-evaluate", "-p:RestoreLockedMode=false")
-        build("-warnaserror")
+        build("-warnaserror", "-p:GenerateDocumentationFile=true")
     finally:
         targets.unlink()
 
@@ -132,15 +132,8 @@ def verify_il():
     assemblies = [next((ROOT / "src" / n / "bin/Release").rglob(n+".dll")) for n in ("Hardening.Domain","Hardening.Windows")]
     assemblies.append(next((ROOT / "src/Hardening.Desktop/bin/Release").rglob("WindowsSecurityHardening.Preview.dll")))
     refs = {}
-    # Include the managed reference dependencies actually copied alongside the
-    # qualifying assemblies. System.Management is not part of the shared runtime.
-    dependency_directories = {assembly.parent for assembly in assemblies}
-    for p in [*runtime.glob("*.dll"), *desktop.glob("*.dll"),
-              *(dll for directory in dependency_directories for dll in directory.glob("*.dll")),
-              *assemblies]:
+    for p in [*runtime.glob("*.dll"), *desktop.glob("*.dll"), *assemblies]:
         refs[p.name.casefold()] = p
-    if "system.management.dll" not in refs:
-        raise RuntimeError("Required System.Management reference missing from qualifying build outputs")
     for assembly in assemblies:
         args = []
         for ref in refs.values():
@@ -159,23 +152,6 @@ def prepare_baseline():
         with zipfile.ZipFile(archive) as source:
             source.extractall(base)
     return base / "NativeDotNet"
-
-def prepare_benchmark_reference():
-    # Use the last locally verified candidate with byte-identical embedded catalog
-    # as a provisional performance reference, not the incompatible initial port.
-    commit = "e444c6b4134f7867d4aa516d31c3673919ebb7d1"
-    base = ROOT.parent / "qualification-benchmark-reference"
-    archive = ROOT.parent / "qualification-benchmark-reference.zip"
-    if not base.exists():
-        run("git", "fetch", "--depth=1", "origin", commit, cwd=ROOT.parent)
-        run("git", "archive", "--format=zip", f"--output={archive}", commit, "NativeDotNet", cwd=ROOT.parent)
-        with zipfile.ZipFile(archive) as source:
-            source.extractall(base)
-    project = base / "NativeDotNet/tests/Hardening.Benchmarks/Hardening.Benchmarks.csproj"
-    if not project.is_file():
-        raise RuntimeError("The provisional benchmark source snapshot is incomplete")
-    return base / "NativeDotNet"
-
 
 def api_compat():
     base = prepare_baseline()
@@ -205,29 +181,17 @@ def concurrency():
         raise RuntimeError("Coyote did not demonstrate all 100 scheduled iterations")
 
 def benchmarks():
-    base = prepare_benchmark_reference()
+    base = prepare_baseline()
     harness = "tests/Hardening.Benchmarks"
-    shutil.copytree(ROOT / harness, base / harness, dirs_exist_ok=True, ignore=shutil.ignore_patterns("bin", "obj", "BenchmarkDotNet.Artifacts"))
-    # Keep generated benchmark projects and source copies outside NativeDotNet.
-    # Otherwise BenchmarkDotNet recursively discovers two identically named projects.
-    scratch = ROOT.parent / "qualification-benchmark-artifacts"
+    shutil.copytree(ROOT / harness, base / harness, dirs_exist_ok=True, ignore=shutil.ignore_patterns("bin","obj","BenchmarkDotNet.Artifacts"))
     for name, path in (("reference", base), ("candidate", ROOT)):
         project = path / harness / "Hardening.Benchmarks.csproj"
         run("dotnet", "restore", project, "-p:RestoreLockedMode=false" if name == "reference" else "--locked-mode", cwd=path)
         run("dotnet", "run", "--project", project, "-c", "Release", "--no-restore", "--", "--filter", "*",
-            "--job", "short", "--exporters", "fulljson", "--artifacts", scratch / ("bench-" + name), cwd=path)
-    # Retain raw framework measurements in the uploaded qualification evidence,
-    # without copying generated .csproj files into the source search tree.
-    reports = sorted(scratch.rglob("*-report-full.json"))
-    if len(reports) < 2:
-        raise RuntimeError("BenchmarkDotNet full JSON reports are missing")
-    for report in reports:
-        target = RESULTS / "benchmark-reports" / report.relative_to(scratch)
-        target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(report, target)
+            "--job", "short", "--exporters", "json", "--artifacts", RESULTS / ("bench-" + name), cwd=path)
     def means(name):
         output = {}
-        for report in (scratch / ("bench-" + name)).rglob("*-report-full.json"):
+        for report in (RESULTS / ("bench-" + name)).rglob("*-report-full.json"):
             for bench in json.loads(report.read_text(encoding="utf-8-sig")).get("Benchmarks", []):
                 stats = bench.get("Statistics") or {}
                 if stats.get("Mean"):

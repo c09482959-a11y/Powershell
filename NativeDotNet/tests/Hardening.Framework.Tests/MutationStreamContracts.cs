@@ -141,28 +141,36 @@ public sealed class MutationStreamContracts
     [Fact]
     public async Task UnresponsiveTransportCannotHoldCanceledRequestOpen()
     {
-        using var stop = new CancellationTokenSource();
-        using var source = new UnresponsiveReadStream();
-        var parsing = MutationEnvelopeWireParser.ParseAsync(source, stop.Token);
+        var stop = new CancellationTokenSource();
+        var source = new UnresponsiveReadStream();
         try
         {
-            await source.Started.WaitAsync(TimeSpan.FromSeconds(5));
-            await stop.CancelAsync();
-            await Assert.ThrowsAnyAsync<OperationCanceledException>(
-                () => parsing.WaitAsync(TimeSpan.FromSeconds(5)));
+            var parsing = MutationEnvelopeWireParser.ParseAsync(source, stop.Token);
+            try
+            {
+                await source.Started.WaitAsync(TimeSpan.FromSeconds(5));
+                await stop.CancelAsync();
+                await Assert.ThrowsAnyAsync<OperationCanceledException>(
+                    () => parsing.WaitAsync(TimeSpan.FromSeconds(5)));
+            }
+            finally
+            {
+                source.Complete();
+                try
+                {
+                    await parsing.ConfigureAwait(true);
+                }
+                catch (OperationCanceledException)
+                {
+                    Assert.True(parsing.IsCanceled);
+                }
+            }
         }
         finally
         {
-            source.Complete();
-            try
-            {
-                // An untrusted read must complete before disposing its caller-owned stream.
-                await parsing.ConfigureAwait(true);
-            }
-            catch (OperationCanceledException)
-            {
-                Assert.True(parsing.IsCanceled);
-            }
+            // The parser's completion precedes disposal, including on cancellation or assertion failure.
+            await source.DisposeAsync().ConfigureAwait(true);
+            stop.Dispose();
         }
     }
 
@@ -171,26 +179,32 @@ public sealed class MutationStreamContracts
     [Fact]
     public async Task UnresponsiveTransportWithoutCallerDeadlineFailsClosed()
     {
-        using var source = new UnresponsiveReadStream();
-        var parsing = MutationEnvelopeWireParser.ParseAsync(source, CancellationToken.None);
+        var source = new UnresponsiveReadStream();
         try
         {
-            await source.Started.WaitAsync(TimeSpan.FromSeconds(5));
-            await Assert.ThrowsAnyAsync<OperationCanceledException>(
-                () => parsing.WaitAsync(TimeSpan.FromSeconds(8)));
+            var parsing = MutationEnvelopeWireParser.ParseAsync(source, CancellationToken.None);
+            try
+            {
+                await source.Started.WaitAsync(TimeSpan.FromSeconds(5));
+                await Assert.ThrowsAnyAsync<OperationCanceledException>(
+                    () => parsing.WaitAsync(TimeSpan.FromSeconds(8)));
+            }
+            finally
+            {
+                source.Complete();
+                try
+                {
+                    await parsing.ConfigureAwait(true);
+                }
+                catch (OperationCanceledException)
+                {
+                    Assert.True(parsing.IsCanceled);
+                }
+            }
         }
         finally
         {
-            source.Complete();
-            try
-            {
-                // The parser task must finish before its caller-owned stream is disposed.
-                await parsing.ConfigureAwait(true);
-            }
-            catch (OperationCanceledException)
-            {
-                Assert.True(parsing.IsCanceled);
-            }
+            await source.DisposeAsync().ConfigureAwait(true);
         }
     }
 
