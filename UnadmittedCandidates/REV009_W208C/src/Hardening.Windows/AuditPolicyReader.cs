@@ -4,6 +4,8 @@
 
 namespace Hardening.Windows;
 
+using System.Collections.Frozen;
+
 using System.Globalization;
 using System.Runtime.InteropServices;
 using Hardening.Domain;
@@ -19,10 +21,10 @@ public static class AuditPolicyReader
         public Guid Category;
     }
 
-    private static readonly IReadOnlyDictionary<string, CatalogEntry> AdmittedAuditById =
+    private static readonly FrozenDictionary<string, CatalogEntry> AdmittedAuditById =
         Catalog.LoadEmbedded()
             .Where(row => string.Equals(row.Kind, "Audit", StringComparison.Ordinal))
-            .ToDictionary(row => row.Id, StringComparer.Ordinal);
+            .ToFrozenDictionary(row => row.Id, StringComparer.Ordinal);
 
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
     [DllImport("advapi32.dll", ExactSpelling = true, SetLastError = true)]

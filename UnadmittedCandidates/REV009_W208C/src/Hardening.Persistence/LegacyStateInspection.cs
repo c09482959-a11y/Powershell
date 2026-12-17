@@ -4,6 +4,8 @@
 
 namespace Hardening.Persistence;
 
+using System.Collections.Frozen;
+
 using System.Xml;
 using System.Xml.Linq;
 using Hardening.Domain;
@@ -49,7 +51,7 @@ public static class LegacyStateInspection
         if (preset is not ("Minimum" or "Medium" or "Maximal") || mode is not ("Minimum" or "Medium" or "Maximal" or "Custom"))
             throw new InvalidDataException("Invalid selection mode.");
         _ = Scalar("RunDir", "S"); // never follow or execute a path from state.
-        var ids = catalog.Select(r => r.Id).ToHashSet(StringComparer.Ordinal);
+        var ids = catalog.Select(r => r.Id).ToFrozenSet(StringComparer.Ordinal);
         XElement Container(string name, string tag)
         {
             if (!fields.TryGetValue(name, out var field) || field.Name != Ns + "Obj") throw new InvalidDataException("Invalid state container: " + name);
@@ -63,7 +65,7 @@ public static class LegacyStateInspection
         return new(1, hash, pending, preset, mode, desired.Count, managed.Count, Array.AsReadOnly(desired.Order(StringComparer.Ordinal).ToArray()), Array.AsReadOnly(managed.Order(StringComparer.Ordinal).ToArray()));
     }
 
-    private static HashSet<string> ReadDesiredIds(XElement list, IReadOnlySet<string> admitted)
+    private static HashSet<string> ReadDesiredIds(XElement list, FrozenSet<string> admitted)
     {
         var desired = new HashSet<string>(StringComparer.Ordinal);
         foreach (var element in list.Elements())
@@ -77,7 +79,7 @@ public static class LegacyStateInspection
         return desired;
     }
 
-    private static HashSet<string> ReadManagedIds(XElement entries, IReadOnlySet<string> admitted)
+    private static HashSet<string> ReadManagedIds(XElement entries, FrozenSet<string> admitted)
     {
         var managed = new HashSet<string>(StringComparer.Ordinal);
         foreach (var entry in entries.Elements())

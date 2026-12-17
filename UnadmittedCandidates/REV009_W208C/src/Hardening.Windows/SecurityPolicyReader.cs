@@ -4,6 +4,8 @@
 
 namespace Hardening.Windows;
 
+using System.Collections.Frozen;
+
 using System.Globalization;
 using System.Runtime.InteropServices;
 using System.Security.Principal;
@@ -12,10 +14,10 @@ using Hardening.Domain;
 /// <summary>Provides read-only observations of supported security policy settings.</summary>
 public static class SecurityPolicyReader
 {
-    private static readonly IReadOnlyDictionary<string, CatalogEntry> AdmittedSecurityById =
+    private static readonly FrozenDictionary<string, CatalogEntry> AdmittedSecurityById =
         Catalog.LoadEmbedded()
             .Where(row => string.Equals(row.Kind, "Security", StringComparison.Ordinal))
-            .ToDictionary(row => row.Id, StringComparer.Ordinal);
+            .ToFrozenDictionary(row => row.Id, StringComparer.Ordinal);
 
     [StructLayout(LayoutKind.Sequential)]
     private struct LsaObjectAttributes

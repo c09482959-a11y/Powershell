@@ -4,6 +4,8 @@
 
 namespace Hardening.Persistence;
 
+using System.Collections.ObjectModel;
+
 using System.Globalization;
 using System.Text;
 using System.Xml.Linq;
@@ -72,7 +74,7 @@ internal static class RegistrySnapshotDecoder
         return new(Exists: true, kind.Value, decoded);
     }
 
-    private static IReadOnlyList<string> DecodeMultiString(XElement value)
+    private static ReadOnlyCollection<string> DecodeMultiString(XElement value)
     {
         if (value.Name != Ns + "Obj")
         {
