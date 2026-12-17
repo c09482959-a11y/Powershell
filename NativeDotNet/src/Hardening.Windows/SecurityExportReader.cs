@@ -50,7 +50,10 @@ public static class SecurityExportReader
         ArgumentNullException.ThrowIfNull(bytes);
         ValidateCatalog(catalog);
         if (bytes.Length < 2 || bytes.Length > 2_000_000 || bytes[0] != 255 || bytes[1] != 254 || bytes.Length % 2 != 0)
+        {
             throw new InvalidDataException("Unsupported security export encoding or length.");
+        }
+
         var text = new UnicodeEncoding(bigEndian: false, byteOrderMark: false, throwOnInvalidBytes: true).GetString(bytes, 2, bytes.Length - 2);
         var inf = SecurityInf.Parse(text);
         return catalog.Where(Supports).ToDictionary(r => r.Id, r =>
@@ -98,7 +101,11 @@ public static class SecurityExportReader
             var log = Path.Combine(dir, "export.log");
             var info = new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "secedit.exe"))
             { UseShellExecute = false, CreateNoWindow = true };
-            foreach (var arg in new[] { "/export", "/cfg", output, "/areas", "SECURITYPOLICY", "/log", log, "/quiet" }) info.ArgumentList.Add(arg);
+            foreach (var arg in new[] { "/export", "/cfg", output, "/areas", "SECURITYPOLICY", "/log", log, "/quiet" })
+            {
+                info.ArgumentList.Add(arg);
+            }
+
             using var process = Process.Start(info) ?? throw new InvalidOperationException("Export not started.");
             if (!process.WaitForExit(15000))
             {
@@ -118,7 +125,8 @@ public static class SecurityExportReader
                 return unknown;
             }
 
-            var bytes = new byte[(int)stream.Length]; stream.ReadExactly(bytes);
+            var bytes = new byte[(int)stream.Length];
+            stream.ReadExactly(bytes);
             if (stream.ReadByte() != -1)
             {
                 return unknown;
@@ -128,7 +136,9 @@ public static class SecurityExportReader
         }
         catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException or
             System.ComponentModel.Win32Exception or InvalidOperationException or DecoderFallbackException or System.Security.SecurityException)
-        { return unknown; }
+        {
+            return unknown;
+        }
         finally
         {
             if (dir is not null)

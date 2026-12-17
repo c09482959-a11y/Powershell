@@ -105,13 +105,6 @@ public static class JournalKeyProtection
         }
     }
 
-    [StructLayout(LayoutKind.Sequential)]
-    private struct Blob
-    {
-        public int Size;
-        public nint Data;
-    }
-
     [DllImport("crypt32.dll", CharSet = CharSet.Unicode, ExactSpelling = true, SetLastError = true)]
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
     [return: MarshalAs(UnmanagedType.Bool)]
@@ -125,4 +118,11 @@ public static class JournalKeyProtection
     [DllImport("kernel32.dll", ExactSpelling = true)]
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
     private static extern nint LocalFree(nint memory);
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct Blob
+    {
+        public int Size;
+        public nint Data;
+    }
 }

@@ -77,6 +77,9 @@ internal sealed class PreviewRow(CatalogEntry entry, int build) : INotifyPropert
     /// <summary>Gets the comparison status based on the available observations.</summary>
     public string RowStatus => PolicyComparison.Status(this.Entry, this.Applicable, this.Selected, this.policy.Known, this.policy.Display, this.live.Known, this.live.Display);
 
+    /// <summary>Gets the current policy and live display values with their known-value indicators.</summary>
+    internal (string Current, bool Known, string Live, bool LiveKnown) Observation => (this.policy.Display, this.policy.Known, this.live.Display, this.live.Known);
+
     /// <summary>Updates the policy observation and notifies dependent bindings.</summary>
     /// <param name="value">The policy observation.</param>
     public void SetPolicy(PolicyObservation value)
@@ -94,9 +97,6 @@ internal sealed class PreviewRow(CatalogEntry entry, int build) : INotifyPropert
         this.Changed(nameof(this.Live));
         this.Changed(nameof(this.RowStatus));
     }
-
-    /// <summary>Gets the current policy and live display values with their known-value indicators.</summary>
-    internal (string Current, bool Known, string Live, bool LiveKnown) Observation => (this.policy.Display, this.policy.Known, this.live.Display, this.live.Known);
 
     private void Changed([CallerMemberName] string? name = null) => this.PropertyChanged?.Invoke(this, new(name));
 }
