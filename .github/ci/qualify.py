@@ -38,7 +38,7 @@ def extra_analyzers(packages):
     targets = ROOT / "Directory.Build.targets"
     if targets.exists():
         raise RuntimeError("Existing Directory.Build.targets requires explicit reconciliation")
-    targets.write_text("<Project><ItemGroup>" + "".join(
+    targets.write_text("<Project><PropertyGroup><GenerateDocumentationFile>true</GenerateDocumentationFile></PropertyGroup><ItemGroup>" + "".join(
         f'<PackageReference Include="{name}" Version="{version}" PrivateAssets="all" />'
         for name, version in packages) + "</ItemGroup></Project>", encoding="utf-8")
     try:
@@ -132,7 +132,10 @@ def verify_il():
     assemblies = [next((ROOT / "src" / n / "bin/Release").rglob(n+".dll")) for n in ("Hardening.Domain","Hardening.Windows")]
     assemblies.append(next((ROOT / "src/Hardening.Desktop/bin/Release").rglob("WindowsSecurityHardening.Preview.dll")))
     refs = {}
-    for p in [*runtime.glob("*.dll"), *desktop.glob("*.dll"), *assemblies]:
+    # Resolve the actual application dependency closure, including packages
+    # copied beside the WPF output (not always present beside libraries).
+    desktop_output = next((ROOT / "src/Hardening.Desktop/bin/Release").glob("net10.0-windows"))
+    for p in [*runtime.glob("*.dll"), *desktop.glob("*.dll"), *desktop_output.glob("*.dll"), *assemblies]:
         refs[p.name.casefold()] = p
     for assembly in assemblies:
         args = []
@@ -144,8 +147,12 @@ def prepare_baseline():
     # The first independently byte-verified published native source is a
     # provisional regression reference, not a qualified or released binary.
     commit = "d014df8d1619a213950263879cf2a958a37434e2"
-    base = RESULTS / "reference-source"
-    archive = RESULTS / "reference-source.zip"
+    # Keep baseline projects outside the candidate NativeDotNet tree.
+    # BenchmarkDotNet recursively discovers projects by name.
+    independent_reference = ROOT.parent / ".ci-reference"
+    independent_reference.mkdir(parents=True, exist_ok=True)
+    base = independent_reference / "reference-source"
+    archive = independent_reference / "reference-source.zip"
     if not base.exists():
         run("git", "fetch", "--depth=1", "origin", commit, cwd=ROOT.parent)
         run("git", "archive", "--format=zip", f"--output={archive}", commit, "NativeDotNet", cwd=ROOT.parent)
