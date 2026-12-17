@@ -282,7 +282,7 @@ string.Equals(popup.ArticleText, this.help.Find(row.Entry.Id)!.Article, StringCo
 
     private HelpTextWindow? CreateSelectedHelp(bool setOwner = true)
     {
-        if (this.RowsGrid.SelectedItem is not PreviewRow row || this.SelectedArticle() is not RuleArticle article)
+        if (this.RowsGrid.SelectedItem is not PreviewRow row || this.SelectedArticle() is not { } article)
         {
             return null;
         }

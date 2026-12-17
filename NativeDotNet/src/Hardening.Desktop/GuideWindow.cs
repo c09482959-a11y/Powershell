@@ -50,7 +50,7 @@ internal sealed class GuideWindow : Window
         this.ConfigureIndex();
         this.index.SelectionChanged += (_, _) =>
         {
-            if (this.index.SelectedItem is CatalogEntry entry && help.Find(entry.Id) is RuleArticle article)
+            if (this.index.SelectedItem is CatalogEntry entry && help.Find(entry.Id) is { } article)
             {
                 this.chapters.SelectedIndex = -1;
                 this.text.Text = entry.Id + " — " + entry.Label + Environment.NewLine + Environment.NewLine + article.Article;
