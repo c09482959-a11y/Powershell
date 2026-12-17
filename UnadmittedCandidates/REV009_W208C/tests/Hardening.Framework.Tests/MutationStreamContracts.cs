@@ -117,7 +117,7 @@ public sealed class MutationStreamContracts
     public async Task CancellationBeforeReadDoesNotConsumeRequest()
     {
         using var cancellation = new CancellationTokenSource();
-        cancellation.Cancel();
+        await cancellation.CancelAsync();
         using var source = new MemoryStream(Valid("Apply"));
         await Assert.ThrowsAnyAsync<OperationCanceledException>(
             () => MutationEnvelopeWireParser.ParseAsync(source, cancellation.Token));
@@ -142,18 +142,25 @@ public sealed class MutationStreamContracts
     public async Task UnresponsiveTransportCannotHoldCanceledRequestOpen()
     {
         using var stop = new CancellationTokenSource();
-        using var source = new UnresponsiveReadStream();
-        var parsing = MutationEnvelopeWireParser.ParseAsync(source, stop.Token);
+        var source = new UnresponsiveReadStream();
         try
         {
-            await source.Started.WaitAsync(TimeSpan.FromSeconds(5));
-            stop.Cancel();
-            await Assert.ThrowsAnyAsync<OperationCanceledException>(
-                () => parsing.WaitAsync(TimeSpan.FromSeconds(5)));
+            var parsing = MutationEnvelopeWireParser.ParseAsync(source, stop.Token);
+            try
+            {
+                await source.Started.WaitAsync(TimeSpan.FromSeconds(5));
+                await stop.CancelAsync();
+                await Assert.ThrowsAnyAsync<OperationCanceledException>(
+                    () => parsing.WaitAsync(TimeSpan.FromSeconds(5)));
+            }
+            finally
+            {
+                source.Complete();
+            }
         }
         finally
         {
-            source.Complete();
+            await source.DisposeAsync();
         }
     }
 
@@ -162,17 +169,24 @@ public sealed class MutationStreamContracts
     [Fact]
     public async Task UnresponsiveTransportWithoutCallerDeadlineFailsClosed()
     {
-        using var source = new UnresponsiveReadStream();
-        var parsing = MutationEnvelopeWireParser.ParseAsync(source, CancellationToken.None);
+        var source = new UnresponsiveReadStream();
         try
         {
-            await source.Started.WaitAsync(TimeSpan.FromSeconds(5));
-            await Assert.ThrowsAnyAsync<OperationCanceledException>(
-                () => parsing.WaitAsync(TimeSpan.FromSeconds(8)));
+            var parsing = MutationEnvelopeWireParser.ParseAsync(source, CancellationToken.None);
+            try
+            {
+                await source.Started.WaitAsync(TimeSpan.FromSeconds(5));
+                await Assert.ThrowsAnyAsync<OperationCanceledException>(
+                    () => parsing.WaitAsync(TimeSpan.FromSeconds(8)));
+            }
+            finally
+            {
+                source.Complete();
+            }
         }
         finally
         {
-            source.Complete();
+            await source.DisposeAsync();
         }
     }
 
@@ -256,10 +270,10 @@ public sealed class MutationStreamContracts
             this.cancellation = cancellation;
         }
 
-        public override ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default)
+        public override async ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default)
         {
-            var result = base.ReadAsync(buffer, CancellationToken.None);
-            this.cancellation.Cancel();
+            int result = await base.ReadAsync(buffer, CancellationToken.None).ConfigureAwait(false);
+            await this.cancellation.CancelAsync().ConfigureAwait(false);
             return result;
         }
     }

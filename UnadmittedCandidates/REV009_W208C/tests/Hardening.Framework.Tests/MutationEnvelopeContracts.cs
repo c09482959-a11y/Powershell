@@ -11,7 +11,9 @@ using Xunit;
 /// <summary>Adversarial inspection contracts that never invoke a privileged policy adapter.</summary>
 public sealed class MutationEnvelopeContracts
 {
-    private static readonly IReadOnlyList<string> AdmittedIds = Catalog.LoadEmbedded().Take(2).Select(row => row.Id).ToArray();
+    private static readonly string[] AdmittedIds = Catalog.LoadEmbedded().Take(2).Select(row => row.Id).ToArray();
+    private static readonly string[] ForgedIds = ["NOPE"];
+    private static readonly string[] EnvelopeProperties = ["Action", "CatalogHash", "ControlIds", "OperationId"];
 
     /// <summary>Checks that even well-formed Apply intent cannot authorize a write.</summary>
     [Fact]
@@ -94,7 +96,7 @@ public sealed class MutationEnvelopeContracts
     [Fact]
     public void ForgedControlIdentityIsRejected()
     {
-        var result = MutationEnvelopeInspector.Inspect(Valid("Apply") with { ControlIds = new[] { "NOPE" } });
+        var result = MutationEnvelopeInspector.Inspect(Valid("Apply") with { ControlIds = ForgedIds });
         Assert.False(result.StructurallyValid);
         Assert.Contains(result.Blockers, item => item.Contains("not in the admitted catalog", StringComparison.Ordinal));
     }
@@ -121,7 +123,7 @@ public sealed class MutationEnvelopeContracts
     public void EnvelopeCannotSpecifyPolicyOverridesOrExecutables()
     {
         var members = typeof(MutationEnvelope).GetProperties().Select(item => item.Name).Order(StringComparer.Ordinal).ToArray();
-        Assert.Equal(new[] { "Action", "CatalogHash", "ControlIds", "OperationId" }, members);
+        Assert.Equal(EnvelopeProperties, members);
         var methods = typeof(MutationEnvelopeInspector).GetMethods(System.Reflection.BindingFlags.DeclaredOnly | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static);
         Assert.Single(methods);
         Assert.Equal(nameof(MutationEnvelopeInspector.Inspect), methods[0].Name);

@@ -13,6 +13,7 @@ using Xunit;
 public sealed class SecurityEvidenceAdmissionContracts
 {
     private static readonly IReadOnlyList<CatalogEntry> Admitted = Catalog.LoadEmbedded();
+    private static readonly string[] ValidSecuritySid = ["S-1-5-18"];
 
     /// <summary>Authentic records alone can be recognized as supported export identities.</summary>
     [Fact]
@@ -84,7 +85,7 @@ public sealed class SecurityEvidenceAdmissionContracts
     [Fact]
     public void ValidSecurityRightsObservationIsKnown()
     {
-        var observed = SecurityPolicyReader.FormatRights(new[] { "S-1-5-18" });
+        var observed = SecurityPolicyReader.FormatRights(ValidSecuritySid);
         Assert.True(observed.Known);
         Assert.Equal("*S-1-5-18", observed.Display);
     }
