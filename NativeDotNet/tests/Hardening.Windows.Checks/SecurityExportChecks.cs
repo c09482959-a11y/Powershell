@@ -54,8 +54,8 @@ internal static class SecurityExportChecks
 
         Reject(Encoding.UTF8.GetBytes(text), "unsupported export encoding");
         Reject(Encode(text + "PasswordComplexity = 0"), "duplicate export setting");
-        Reject(new byte[] { 255, 254, 0 }, "truncated export");
-        Reject(new byte[] { 255, 254, 0, 216 }, "invalid UTF16");
+        Reject([255, 254, 0], "truncated export");
+        Reject([255, 254, 0, 216], "invalid UTF16");
         var actual = SecurityExportReader.Read(catalog);
         Console.WriteLine("READ-ONLY exported security known " + actual.Values.Count(r => r.Known).ToString(System.Globalization.CultureInfo.CurrentCulture) + "/11");
         return count;

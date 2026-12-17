@@ -38,7 +38,7 @@ internal static class JournalThreadChecks
         var original = new byte[] { 80, 82, 101, 103, 1, 0, 0, 0 };
         var a = Convert.ToHexString(SHA256.HashData(original));
         var b = new string('b', 64);
-        var journal = RecoveryJournal.Capture(Guid.NewGuid(), Catalog.ExpectedHash, new[] { new CapturedStep("R001", a, b, StepPhase.Captured) }, catalog);
+        var journal = RecoveryJournal.Capture(Guid.NewGuid(), Catalog.ExpectedHash, [new CapturedStep("R001", a, b, StepPhase.Captured)], catalog);
         var intent = journal.RecordIntent("R001", a);
         var key = RandomNumberGenerator.GetBytes(32);
         var policyKey = RandomNumberGenerator.GetBytes(32);

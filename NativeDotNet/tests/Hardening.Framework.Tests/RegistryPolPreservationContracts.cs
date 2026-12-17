@@ -72,7 +72,7 @@ public sealed class RegistryPolPreservationContracts
         var changed = (byte[])before.Clone();
         BinaryPrimitives.WriteUInt32LittleEndian(changed.AsSpan(changed.Length - 6, 4), 19U);
         var report = RegistryPolPreservationInspector.Inspect(
-            changed, before, new[] { Machine[0] }, "Computer");
+            changed, before, [Machine[0]], "Computer");
         Assert.True(report.StructurallyPreserves);
         Assert.Single(report.Blockers);
     }
@@ -123,7 +123,7 @@ public sealed class RegistryPolPreservationContracts
             RegistryPolCandidateEncoder.Encode([Machine[1]], "Computer"),
             RegistryPolCandidateEncoder.Encode([Machine[0]], "Computer"));
         Assert.False(RegistryPolPreservationInspector.Inspect(
-            original, reordered, new[] { Machine[1] }, "Computer").StructurallyPreserves);
+            original, reordered, [Machine[1]], "Computer").StructurallyPreserves);
     }
 
     /// <summary>Selected existing records cannot move behind unchanged original records.</summary>
@@ -135,7 +135,7 @@ public sealed class RegistryPolPreservationContracts
             RegistryPolCandidateEncoder.Encode([Machine[1]], "Computer"),
             RegistryPolCandidateEncoder.Encode([Machine[0]], "Computer"));
         Assert.False(RegistryPolPreservationInspector.Inspect(
-            original, reordered, new[] { Machine[0] }, "Computer").StructurallyPreserves);
+            original, reordered, [Machine[0]], "Computer").StructurallyPreserves);
     }
 
     /// <summary>New selected records must be appended after every original policy record.</summary>
@@ -147,7 +147,7 @@ public sealed class RegistryPolPreservationContracts
             RegistryPolCandidateEncoder.Encode([Machine[1]], "Computer"),
             RegistryPolCandidateEncoder.Encode([Machine[0]], "Computer"));
         Assert.False(RegistryPolPreservationInspector.Inspect(
-            original, reordered, new[] { Machine[1] }, "Computer").StructurallyPreserves);
+            original, reordered, [Machine[1]], "Computer").StructurallyPreserves);
     }
 
     /// <summary>Appended new records must follow exact admitted selection order.</summary>
@@ -159,7 +159,7 @@ public sealed class RegistryPolPreservationContracts
             RegistryPolCandidateEncoder.Encode([Machine[1]], "Computer"),
             RegistryPolCandidateEncoder.Encode([Machine[0]], "Computer"));
         Assert.False(RegistryPolPreservationInspector.Inspect(
-            original, reordered, new[] { Machine[0], Machine[1] }, "Computer").StructurallyPreserves);
+            original, reordered, [Machine[0], Machine[1]], "Computer").StructurallyPreserves);
     }
 
     /// <summary>Rejects duplicate identities that the existing parser would merely mark uncertain.</summary>
@@ -190,7 +190,7 @@ public sealed class RegistryPolPreservationContracts
         Assert.Throws<InvalidDataException>(() =>
             RegistryPolPreservationInspector.Inspect(Header(), Header(), [user], "Computer"));
         Assert.Throws<InvalidDataException>(() =>
-            RegistryPolPreservationInspector.Inspect(Header(), Header(), new[] { Machine[0] with { Value = "DWORD:0" } }, "Computer"));
+            RegistryPolPreservationInspector.Inspect(Header(), Header(), [Machine[0] with { Value = "DWORD:0" }], "Computer"));
     }
 
     /// <summary>Input buffers are never modified and no machine state is consulted.</summary>
@@ -259,7 +259,7 @@ public sealed class RegistryPolPreservationContracts
     {
         var record = RegistryPolCandidateEncoder.Encode([Machine[0]], "Computer");
         Assert.Throws<InvalidDataException>(() => RegistryPolPreservationInspector.ComposeCandidate(
-            Combine(record, record), new[] { Machine[1] }, "Computer"));
+            Combine(record, record), [Machine[1]], "Computer"));
     }
 
     /// <summary>Unsupported policy directives are rejected before building candidate bytes.</summary>
@@ -267,7 +267,7 @@ public sealed class RegistryPolPreservationContracts
     public void ComposerFailsOnLegacyWildcardDirective()
     {
         Assert.Throws<InvalidDataException>(() => RegistryPolPreservationInspector.ComposeCandidate(
-            Directive(), new[] { Machine[0] }, "Computer"));
+            Directive(), [Machine[0]], "Computer"));
     }
 
     /// <summary>Does not trust a caller's altered catalog row, even if the value is a valid DWORD.</summary>
@@ -275,7 +275,7 @@ public sealed class RegistryPolPreservationContracts
     public void ComposerRejectsTamperedCatalogEntries()
     {
         Assert.Throws<InvalidDataException>(() => RegistryPolPreservationInspector.ComposeCandidate(
-            Header(), new[] { Machine[0] with { Value = "DWORD:9" } }, "Computer"));
+            Header(), [Machine[0] with { Value = "DWORD:9" }], "Computer"));
     }
 
     /// <summary>Composition never mutates caller-owned input arrays or the original catalog.</summary>
@@ -298,7 +298,7 @@ public sealed class RegistryPolPreservationContracts
         Assert.True(proposed.AsSpan(8, before.Length - 8).SequenceEqual(before.AsSpan(8)));
         Assert.Equal(2, RegistryPolicy.Parse(proposed).RecordCount);
         Assert.True(RegistryPolPreservationInspector.Inspect(
-            before, proposed, new[] { Machine[0] }, "Computer").StructurallyPreserves);
+            before, proposed, [Machine[0]], "Computer").StructurallyPreserves);
     }
 
     private static byte[] OpaqueBinaryRecord()

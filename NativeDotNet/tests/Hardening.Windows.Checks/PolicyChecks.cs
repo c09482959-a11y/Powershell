@@ -43,7 +43,7 @@ internal static class PolicyChecks
             throw new InvalidOperationException("Accepted " + label);
         }
 
-        var bytes = Fixture(("Software\\Test", "A", 4, new byte[] { 255, 255, 255, 255 }), ("Software\\Test", "B", 1, Encoding.Unicode.GetBytes("abc\0")), ("Software\\Test", "**del.C", 1, Encoding.Unicode.GetBytes(" \0")), ("Software\\Other", string.Empty, 0, Array.Empty<byte>()));
+        var bytes = Fixture(("Software\\Test", "A", 4, [255, 255, 255, 255]), ("Software\\Test", "B", 1, Encoding.Unicode.GetBytes("abc\0")), ("Software\\Test", "**del.C", 1, Encoding.Unicode.GetBytes(" \0")), ("Software\\Other", string.Empty, 0, Array.Empty<byte>()));
         var p = RegistryPolicy.Parse(bytes);
         Check(p.RecordCount == 4, "pol record count");
         Check(p.Observe("software\\test", "a") == new PolicyObservation("DWORD:4294967295", Known: true), "pol unsigned case insensitive");
@@ -55,7 +55,7 @@ internal static class PolicyChecks
         Reject(bytes[..^1], "truncated policy");
         Reject(new byte[8], "invalid signature");
         Reject(Fixture(("K", "A", 4, new byte[3])), "invalid DWORD width");
-        Reject(Fixture(("K", "A", 1, new byte[] { 65, 0 })), "unterminated string");
+        Reject(Fixture(("K", "A", 1, [65, 0])), "unterminated string");
         var inf = SecurityInf.Parse("[System Access]\nMaximumPasswordAge = 365\n[Privilege Rights]\nSeDenyInteractiveLogonRight =\n");
         Check(string.Equals(inf.Observe("System Access", "MaximumPasswordAge").Display, "365", StringComparison.Ordinal), "INF scalar");
         Check(inf.Observe("Privilege Rights", "SeDenyInteractiveLogonRight").Display.Length == 0, "INF explicit empty");

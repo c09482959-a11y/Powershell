@@ -10,12 +10,12 @@ using System.Runtime.InteropServices;
 /// <summary>Collects selected read-only Windows readiness observations.</summary>
 public static class ReadinessProbes
 {
-    private static readonly string[] ProbeFields0 = { "Caption", "BuildNumber", "OSArchitecture" };
-    private static readonly string[] ProbeFields1 = { "PartOfDomain", "HypervisorPresent" };
-    private static readonly string[] ProbeFields2 = { "AntivirusEnabled", "RealTimeProtectionEnabled", "IsTamperProtected" };
-    private static readonly string[] ProbeFields3 = { "IsEnabled_InitialValue", "IsActivated_InitialValue", "IsOwned_InitialValue" };
-    private static readonly string[] ProbeFields4 = { "VirtualizationBasedSecurityStatus", "CodeIntegrityPolicyEnforcementStatus", "UsermodeCodeIntegrityPolicyEnforcementStatus" };
-    private static readonly string[] ProbeFields5 = { "EnableControlledFolderAccess" };
+    private static readonly string[] ProbeFields0 = ["Caption", "BuildNumber", "OSArchitecture"];
+    private static readonly string[] ProbeFields1 = ["PartOfDomain", "HypervisorPresent"];
+    private static readonly string[] ProbeFields2 = ["AntivirusEnabled", "RealTimeProtectionEnabled", "IsTamperProtected"];
+    private static readonly string[] ProbeFields3 = ["IsEnabled_InitialValue", "IsActivated_InitialValue", "IsOwned_InitialValue"];
+    private static readonly string[] ProbeFields4 = ["VirtualizationBasedSecurityStatus", "CodeIntegrityPolicyEnforcementStatus", "UsermodeCodeIntegrityPolicyEnforcementStatus"];
+    private static readonly string[] ProbeFields5 = ["EnableControlledFolderAccess"];
 
     /// <summary>Reads the fixed readiness observations and reports unavailable results as unknown.</summary>
     /// <returns>The read-only collection of observation lines.</returns>

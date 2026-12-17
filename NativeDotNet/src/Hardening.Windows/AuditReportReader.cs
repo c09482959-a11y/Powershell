@@ -33,7 +33,7 @@ public static class AuditReportReader
         parser.SetDelimiters(",");
         parser.HasFieldsEnclosedInQuotes = true;
         parser.TrimWhiteSpace = false;
-        string[] header = { "Machine Name", "Policy Target", "Subcategory", "Subcategory GUID", "Inclusion Setting", "Exclusion Setting" };
+        string[] header = ["Machine Name", "Policy Target", "Subcategory", "Subcategory GUID", "Inclusion Setting", "Exclusion Setting"];
         if (!(parser.ReadFields() ?? Array.Empty<string>()).SequenceEqual(header, StringComparer.Ordinal))
         {
             throw new InvalidDataException("Unqualified audit report schema or locale.");

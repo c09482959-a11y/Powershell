@@ -142,7 +142,7 @@ public sealed class RegistryPolTransactionRehearsalContracts
     public void MalformedInputCannotProduceRecoveryJournal()
     {
         Assert.Throws<InvalidDataException>(() =>
-            RegistryPolTransactionRehearsal.Create(new byte[] { 1, 2, 3 }, [Machine[0]], "Computer", Guid.NewGuid()));
+            RegistryPolTransactionRehearsal.Create([1, 2, 3], [Machine[0]], "Computer", Guid.NewGuid()));
     }
 
     /// <summary>No selected controls means no transaction capture, not an empty authorized operation.</summary>

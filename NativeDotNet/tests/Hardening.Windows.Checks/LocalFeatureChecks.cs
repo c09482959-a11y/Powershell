@@ -45,12 +45,12 @@ internal static class LocalFeatureChecks
         Check(LocalFeatureReader.DecodeAdapter("not-a-guid", 2u) is null, "malformed NetBIOS adapter identifier rejected");
         Check(LocalFeatureReader.DecodeAdapter(a.ToString(), "2") is null, "string NetBIOS setting type rejected");
         Check(LocalFeatureReader.DecodeAdapter(a.ToString(), 2) is null, "signed NetBIOS setting type rejected");
-        Check(string.Equals(LocalFeatureReader.SummarizeAdapters(new[] { new AdapterOption(a, 2), new AdapterOption(b, 2) }).Display, "Disabled (2 adapters)", StringComparison.Ordinal), "all adapters disabled");
-        Check(string.Equals(LocalFeatureReader.SummarizeAdapters(new[] { new AdapterOption(a, 0), new AdapterOption(b, 2) }).Display, "Not disabled (1/2)", StringComparison.Ordinal), "mixed adapters");
+        Check(string.Equals(LocalFeatureReader.SummarizeAdapters([new AdapterOption(a, 2), new AdapterOption(b, 2)]).Display, "Disabled (2 adapters)", StringComparison.Ordinal), "all adapters disabled");
+        Check(string.Equals(LocalFeatureReader.SummarizeAdapters([new AdapterOption(a, 0), new AdapterOption(b, 2)]).Display, "Not disabled (1/2)", StringComparison.Ordinal), "mixed adapters");
         Check(!LocalFeatureReader.SummarizeAdapters(Array.Empty<AdapterOption>()).Known, "no adapters unknown");
-        Check(!LocalFeatureReader.SummarizeAdapters(new[] { new AdapterOption(a, 2), new AdapterOption(a, 2) }).Known, "duplicate adapter unknown");
-        Check(!LocalFeatureReader.SummarizeAdapters(new[] { new AdapterOption(a, 3) }).Known, "invalid option unknown");
-        Check(!LocalFeatureReader.SummarizeAdapters(new[] { new AdapterOption(Guid.Empty, 2) }).Known, "invalid adapter ID unknown");
+        Check(!LocalFeatureReader.SummarizeAdapters([new AdapterOption(a, 2), new AdapterOption(a, 2)]).Known, "duplicate adapter unknown");
+        Check(!LocalFeatureReader.SummarizeAdapters([new AdapterOption(a, 3)]).Known, "invalid option unknown");
+        Check(!LocalFeatureReader.SummarizeAdapters([new AdapterOption(Guid.Empty, 2)]).Known, "invalid adapter ID unknown");
         var smb = LocalFeatureReader.ReadSmb();
         var netbios = LocalFeatureReader.ReadNetbios();
         Console.WriteLine("READ-ONLY SMB " + smb.Known + " " + smb.Display);

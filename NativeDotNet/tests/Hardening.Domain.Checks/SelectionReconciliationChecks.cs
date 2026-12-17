@@ -9,7 +9,7 @@ using Hardening.Domain;
 /// <summary>Contains checks for selection classification, managed identifiers and prerequisite blockers.</summary>
 internal static class SelectionReconciliationChecks
 {
-    private static readonly string[] ExpectedOrder = { "R001", "S001", "A001" };
+    private static readonly string[] ExpectedOrder = ["R001", "S001", "A001"];
 
     /// <summary>Executes the checks for selection classification, managed identifiers and prerequisite blockers.</summary>
     /// <returns>The number of completed checks.</returns>

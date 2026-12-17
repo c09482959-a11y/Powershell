@@ -30,7 +30,7 @@ internal static class AuthenticatedJournalChecks
 
         var a = new string('a', 64);
         var b = new string('b', 64);
-        var j = RecoveryJournal.Capture(Guid.NewGuid(), Catalog.ExpectedHash, new[] { new CapturedStep("R001", a, b, StepPhase.Captured) }, catalog).RecordIntent("R001", a);
+        var j = RecoveryJournal.Capture(Guid.NewGuid(), Catalog.ExpectedHash, [new CapturedStep("R001", a, b, StepPhase.Captured)], catalog).RecordIntent("R001", a);
         var key = RandomNumberGenerator.GetBytes(32);
         var wrong = RandomNumberGenerator.GetBytes(32);
         try

@@ -77,7 +77,7 @@ public sealed class SecurityEvidenceAdmissionContracts
     [Fact]
     public void NullSidInSecurityRightsObservationIsUnknown()
     {
-        var observed = SecurityPolicyReader.FormatRights(new string[] { null! });
+        var observed = SecurityPolicyReader.FormatRights([null!]);
         Assert.False(observed.Known);
     }
 

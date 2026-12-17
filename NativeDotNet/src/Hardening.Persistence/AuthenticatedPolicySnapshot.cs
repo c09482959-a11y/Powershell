@@ -20,6 +20,8 @@ public static class AuthenticatedPolicySnapshot
     private const int NonceOffset = 32;
     private const int CatalogOffset = 44;
     private static readonly byte[] CatalogFingerprint = Convert.FromHexString(Catalog.ExpectedHash);
+    private static readonly byte[] EnvelopeMagic = System.Text.Encoding.ASCII.GetBytes("HPS1");
+    private static readonly byte[] RegistryMagic = System.Text.Encoding.ASCII.GetBytes("PReg");
 
     /// <summary>Produces a non-durable encrypted envelope for the supplied exact snapshot bytes.</summary>
     /// <param name="snapshot">Untrusted captured Registry.pol bytes, not independently verified originals.</param>
@@ -38,7 +40,7 @@ public static class AuthenticatedPolicySnapshot
         }
 
         var result = new byte[HeaderSize + snapshot.Length + TagSize];
-        "HPS1"u8.CopyTo(result);
+        EnvelopeMagic.AsSpan().CopyTo(result);
         operationId.TryWriteBytes(result.AsSpan(4, 16));
         BinaryPrimitives.WriteUInt64LittleEndian(result.AsSpan(20, 8), generation);
         BinaryPrimitives.WriteInt32LittleEndian(result.AsSpan(28, 4), snapshot.Length);
@@ -73,7 +75,7 @@ public static class AuthenticatedPolicySnapshot
 
         // Work from one immutable input snapshot to prevent mutation between checks and authentication.
         var data = (byte[])envelope.Clone();
-        if (!data.AsSpan(0, 4).SequenceEqual("HPS1"u8))
+        if (!data.AsSpan(0, 4).SequenceEqual(EnvelopeMagic))
         {
             throw new InvalidDataException("Unsupported snapshot envelope.");
         }
@@ -127,7 +129,7 @@ public static class AuthenticatedPolicySnapshot
     private static void ValidateSnapshotHeader(byte[] snapshot)
     {
         if (snapshot.Length < 8 || snapshot.Length > MaximumPayload ||
-            !snapshot.AsSpan(0, 4).SequenceEqual("PReg"u8) ||
+            !snapshot.AsSpan(0, 4).SequenceEqual(RegistryMagic) ||
             BinaryPrimitives.ReadUInt32LittleEndian(snapshot.AsSpan(4, 4)) != 1)
         {
             throw new InvalidDataException("Invalid policy snapshot header or size.");

@@ -30,7 +30,7 @@ internal static class RecoveryAssessmentChecks
         var a = new string('a', 64);
         var b = new string('b', 64);
         var c = new string('c', 64);
-        var j = RecoveryJournal.Capture(Guid.NewGuid(), Catalog.ExpectedHash, new[] { new CapturedStep("R001", a, b, StepPhase.Captured) }, catalog).RecordIntent("R001", a);
+        var j = RecoveryJournal.Capture(Guid.NewGuid(), Catalog.ExpectedHash, [new CapturedStep("R001", a, b, StepPhase.Captured)], catalog).RecordIntent("R001", a);
         RecoveryDisposition Assess(string? value) => RecoveryAssessment.Assess(j, new Dictionary<string, string?>(StringComparer.Ordinal) { { "R001", value } }).Single().Disposition;
         Check(Assess(a) == RecoveryDisposition.MatchesCaptured, "interrupted step matches baseline");
         Check(Assess(b) == RecoveryDisposition.MatchesDesired, "interrupted step matches desired");
@@ -39,7 +39,7 @@ internal static class RecoveryAssessmentChecks
         Check(Assess("bad") == RecoveryDisposition.Unknown, "invalid observation unknown");
         Check(Assess(b.ToUpperInvariant()) == RecoveryDisposition.MatchesDesired, "digest case insensitive");
         Check(j.RequiresReconciliation && j.Steps[0].Phase == StepPhase.IntentRecorded, "assessment never advances journal");
-        var same = RecoveryJournal.Capture(Guid.NewGuid(), Catalog.ExpectedHash, new[] { new CapturedStep("R001", a, a, StepPhase.Captured) }, catalog);
+        var same = RecoveryJournal.Capture(Guid.NewGuid(), Catalog.ExpectedHash, [new CapturedStep("R001", a, a, StepPhase.Captured)], catalog);
         Check(RecoveryAssessment.Assess(same, new Dictionary<string, string?>(StringComparer.Ordinal) { { "R001", a } }).Single().Disposition == RecoveryDisposition.Both, "identical baseline and desired ambiguous");
         Check(RecoveryAssessment.Assess(j, new Dictionary<string, string?>(StringComparer.Ordinal)).Single().Disposition == RecoveryDisposition.Unknown, "absent dictionary key unknown");
         try

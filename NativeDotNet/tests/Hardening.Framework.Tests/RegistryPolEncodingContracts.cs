@@ -59,7 +59,7 @@ public sealed class RegistryPolEncodingContracts
     public void AlteredCatalogValueFailsClosed()
     {
         var row = RegistryEntries[0];
-        Assert.Throws<InvalidDataException>(() => RegistryPolCandidateEncoder.Encode(new[] { row with { Value = "DWORD:2" } }, row.Scope));
+        Assert.Throws<InvalidDataException>(() => RegistryPolCandidateEncoder.Encode([row with { Value = "DWORD:2" }], row.Scope));
     }
 
     /// <summary>Rejects altered native registry keys, paths and apparent identities.</summary>
@@ -67,8 +67,8 @@ public sealed class RegistryPolEncodingContracts
     public void AlteredPolicyIdentityFailsClosed()
     {
         var row = RegistryEntries[0];
-        Assert.Throws<InvalidDataException>(() => RegistryPolCandidateEncoder.Encode(new[] { row with { Key = "Software\\Policies\\Injected" } }, row.Scope));
-        Assert.Throws<InvalidDataException>(() => RegistryPolCandidateEncoder.Encode(new[] { row with { Name = "Other" } }, row.Scope));
+        Assert.Throws<InvalidDataException>(() => RegistryPolCandidateEncoder.Encode([row with { Key = "Software\\Policies\\Injected" }], row.Scope));
+        Assert.Throws<InvalidDataException>(() => RegistryPolCandidateEncoder.Encode([row with { Name = "Other" }], row.Scope));
     }
 
     /// <summary>Rejects mixed computer/user scope even if the individual values are legitimate.</summary>

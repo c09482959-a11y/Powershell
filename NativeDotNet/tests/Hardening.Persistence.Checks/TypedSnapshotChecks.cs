@@ -11,7 +11,7 @@ using Hardening.Persistence;
 /// <summary>Contains checks for typed snapshot width, absence and collection representation.</summary>
 internal static class TypedSnapshotChecks
 {
-    private static readonly string[] ExpectedItems = { "A", string.Empty, "A", "B\rC" };
+    private static readonly string[] ExpectedItems = ["A", string.Empty, "A", "B\rC"];
 
     /// <summary>Executes the checks for typed snapshot width, absence and collection representation.</summary>
     /// <returns>The number of completed checks.</returns>

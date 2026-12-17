@@ -14,7 +14,7 @@ internal static class ReadinessProbeChecks
     public static int Run()
     {
         var results = ReadinessProbes.Read();
-        string[] labels = { "Windows edition/build: ", "Domain and virtualization: ", "Defender health: ", "TPM initial state: ", "Virtualization-based security: ", "Defender controlled folder access: ", "SMB1 client: ", "NetBIOS: ", "WPAD: " };
+        string[] labels = ["Windows edition/build: ", "Domain and virtualization: ", "Defender health: ", "TPM initial state: ", "Virtualization-based security: ", "Defender controlled folder access: ", "SMB1 client: ", "NetBIOS: ", "WPAD: "];
         if (results.Count != labels.Length)
         {
             throw new InvalidOperationException("Readiness population.");

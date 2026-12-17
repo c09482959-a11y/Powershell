@@ -10,9 +10,9 @@ using Hardening.Windows;
 /// <summary>Contains checks for security observation duration and rights representation.</summary>
 internal static class SecurityChecks
 {
-    private static readonly string[] SortedInput = { "S-1-5-32-544", "S-1-5-19" };
-    private static readonly string[] InvalidInput = { "bad" };
-    private static readonly string[] DuplicateInput = { "S-1-5-19", "S-1-5-19" };
+    private static readonly string[] SortedInput = ["S-1-5-32-544", "S-1-5-19"];
+    private static readonly string[] InvalidInput = ["bad"];
+    private static readonly string[] DuplicateInput = ["S-1-5-19", "S-1-5-19"];
 
     /// <summary>Executes the checks for security observation duration and rights representation.</summary>
     /// <returns>The number of completed checks.</returns>

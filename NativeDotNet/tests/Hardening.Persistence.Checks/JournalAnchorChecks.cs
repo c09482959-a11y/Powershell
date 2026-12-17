@@ -45,7 +45,7 @@ internal static class JournalAnchorChecks
         var catalog = Catalog.LoadEmbedded();
         var a = new string('a', 64);
         var b = new string('b', 64);
-        var j = RecoveryJournal.Capture(Guid.NewGuid(), Catalog.ExpectedHash, new[] { new CapturedStep("R001", a, b, StepPhase.Captured) }, catalog);
+        var j = RecoveryJournal.Capture(Guid.NewGuid(), Catalog.ExpectedHash, [new CapturedStep("R001", a, b, StepPhase.Captured)], catalog);
         var key = RandomNumberGenerator.GetBytes(32);
         try
         {

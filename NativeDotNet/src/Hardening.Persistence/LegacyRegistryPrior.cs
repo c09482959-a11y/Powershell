@@ -11,7 +11,7 @@ using Hardening.Domain;
 /// <summary>Inspects recorded legacy registry prior values and snapshots.</summary>
 public static class LegacyRegistryPrior
 {
-    private static readonly string[] PolicyPrefixes = { "DWORD:", "QWORD:", "SZ:", "EXSZ:", "MULTISZ:", "BINARY:" };
+    private static readonly string[] PolicyPrefixes = ["DWORD:", "QWORD:", "SZ:", "EXSZ:", "MULTISZ:", "BINARY:"];
     private static readonly XNamespace Ns = "http://schemas.microsoft.com/powershell/2004/04";
 
     /// <summary>Inspects registry prior records in the supplied legacy state.</summary>

@@ -85,7 +85,7 @@ internal static class JournalChecks
         var altered = catalog.ToArray();
         altered[0] = altered[0] with { Value = "DWORD:2147483647" };
         reject(
-            () => RecoveryJournal.Capture(Guid.NewGuid(), Catalog.ExpectedHash, new[] { new CapturedStep(altered[0].Id, before, desired, StepPhase.Captured) }, altered),
+            () => RecoveryJournal.Capture(Guid.NewGuid(), Catalog.ExpectedHash, [new CapturedStep(altered[0].Id, before, desired, StepPhase.Captured)], altered),
             "journal rejects altered control value even with matching claimed catalog hash");
     }
 }

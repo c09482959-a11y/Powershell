@@ -105,7 +105,7 @@ public sealed class MutationEnvelopeContracts
     [Fact]
     public void DuplicateControlIsRejected()
     {
-        var result = MutationEnvelopeInspector.Inspect(Valid("Apply") with { ControlIds = new[] { AdmittedIds[0], AdmittedIds[0] } });
+        var result = MutationEnvelopeInspector.Inspect(Valid("Apply") with { ControlIds = [AdmittedIds[0], AdmittedIds[0]] });
         Assert.False(result.StructurallyValid);
     }
 

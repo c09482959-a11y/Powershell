@@ -26,13 +26,13 @@ internal static class GuestAccountChecks
         }
 
         var guest = new AccountObservation("S-1-5-21-1-2-3-501", "HOST", Local: true, Disabled: true);
-        Check(GuestAccountReader.Evaluate(new[] { guest }, "host") == new PolicyObservation("0", Known: true), "guest disabled by RID");
-        Check(string.Equals(GuestAccountReader.Evaluate(new[] { guest with { Disabled = false } }, "HOST").Display, "1", StringComparison.Ordinal), "guest enabled by RID");
-        Check(!GuestAccountReader.Evaluate(new[] { guest with { Domain = "OTHER" } }, "HOST").Known, "foreign guest ignored");
-        Check(!GuestAccountReader.Evaluate(new[] { guest with { Local = false } }, "HOST").Known, "nonlocal guest ignored");
-        Check(!GuestAccountReader.Evaluate(new[] { guest, guest }, "HOST").Known, "duplicate guest unknown");
-        Check(!GuestAccountReader.Evaluate(new[] { guest with { Sid = "invalid" } }, "HOST").Known, "invalid local SID");
-        Check(!GuestAccountReader.Evaluate(new[] { guest with { Sid = "S-1-5-21-1-2-3-500" } }, "HOST").Known, "administrator not guest");
+        Check(GuestAccountReader.Evaluate([guest], "host") == new PolicyObservation("0", Known: true), "guest disabled by RID");
+        Check(string.Equals(GuestAccountReader.Evaluate([guest with { Disabled = false }], "HOST").Display, "1", StringComparison.Ordinal), "guest enabled by RID");
+        Check(!GuestAccountReader.Evaluate([guest with { Domain = "OTHER" }], "HOST").Known, "foreign guest ignored");
+        Check(!GuestAccountReader.Evaluate([guest with { Local = false }], "HOST").Known, "nonlocal guest ignored");
+        Check(!GuestAccountReader.Evaluate([guest, guest], "HOST").Known, "duplicate guest unknown");
+        Check(!GuestAccountReader.Evaluate([guest with { Sid = "invalid" }], "HOST").Known, "invalid local SID");
+        Check(!GuestAccountReader.Evaluate([guest with { Sid = "S-1-5-21-1-2-3-500" }], "HOST").Known, "administrator not guest");
         Console.WriteLine("READ-ONLY guest known " + GuestAccountReader.Read().Known);
         return count;
     }

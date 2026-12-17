@@ -91,7 +91,7 @@ public static class LegacyComplexPrior
             }
         }
 
-        string[] names = { "Machine Name", "Policy Target", "Subcategory", "Subcategory GUID", "Inclusion Setting", "Exclusion Setting", "Setting Value" };
+        string[] names = ["Machine Name", "Policy Target", "Subcategory", "Subcategory GUID", "Inclusion Setting", "Exclusion Setting", "Setting Value"];
         if (values.Count != 7 || !names.All(values.ContainsKey) || !string.Equals(values["Policy Target"], "System", StringComparison.Ordinal) || values["Exclusion Setting"].Length != 0 ||
            !Guid.TryParse(values["Subcategory GUID"], out var actual) || actual != Guid.Parse(row.Key) || !string.Equals(values["Setting Value"], prior, StringComparison.Ordinal) ||
 !string.Equals(values["Inclusion Setting"], prior switch { "0" => "No Auditing", "1" => "Success", "2" => "Failure", _ => "Success and Failure" }, StringComparison.Ordinal))

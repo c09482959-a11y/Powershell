@@ -34,7 +34,7 @@ internal static class JournalCodecChecks
         var journal = RecoveryJournal.Capture(
             Guid.NewGuid(),
             Catalog.ExpectedHash,
-            new[] { new CapturedStep("R001", a, b, StepPhase.Captured), new CapturedStep("S001", a, b, StepPhase.Captured) },
+            [new CapturedStep("R001", a, b, StepPhase.Captured), new CapturedStep("S001", a, b, StepPhase.Captured)],
             catalog);
         RecoveryJournal Round(RecoveryJournal value) => JournalCodec.Decode(JournalCodec.Encode(value), catalog);
         void Reject(byte[] bytes, string label)

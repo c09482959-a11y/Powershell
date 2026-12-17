@@ -42,8 +42,8 @@ internal static class AuditHostsChecks
         Check(string.Equals(H("127.0.0.1 localhost # wpad").Display, "WPAD entry absent", StringComparison.Ordinal), "hosts comment ignored");
         Check(string.Equals(H("255.255.255.255 WPAD\r\n").Display, "WPAD entry present", StringComparison.Ordinal), "hosts case insensitive");
         Check(!H("127.0.0.1 wpad\n255.255.255.255 wpad").Known, "hosts conflicting entry");
-        Check(!HostsObservation.Parse(new byte[] { 0, 1 }).Known, "hosts NUL encoding");
-        Check(!HostsObservation.Parse(new byte[] { 0xff }).Known, "hosts invalid UTF8");
+        Check(!HostsObservation.Parse([0, 1]).Known, "hosts NUL encoding");
+        Check(!HostsObservation.Parse([0xff]).Known, "hosts invalid UTF8");
         var rows = Catalog.LoadEmbedded().Where(r => string.Equals(r.Kind, "Audit", StringComparison.Ordinal)).ToArray();
         var audit = rows.Select(AuditPolicyReader.Observe).ToArray();
         Console.WriteLine("READ-ONLY audit known " + audit.Count(r => r.Known).ToString(System.Globalization.CultureInfo.CurrentCulture) + "/" + rows.Length.ToString(System.Globalization.CultureInfo.CurrentCulture));

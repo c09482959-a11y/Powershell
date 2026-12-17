@@ -75,7 +75,7 @@ public sealed class MutationWireContracts
     [Fact]
     public void MalformedPayloadFailsClosed()
     {
-        Assert.Throws<InvalidDataException>(() => MutationEnvelopeWireParser.Parse(new byte[] { 255, 254, 0 }));
+        Assert.Throws<InvalidDataException>(() => MutationEnvelopeWireParser.Parse([255, 254, 0]));
         Assert.Throws<InvalidDataException>(() => MutationEnvelopeWireParser.Parse(Encoding.UTF8.GetBytes("{\"Action\":")));
     }
 

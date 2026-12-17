@@ -14,7 +14,7 @@ internal static class OriginalRequirementMarker
 {
     private const int MarkerLength = 88;
 
-    private static ReadOnlySpan<byte> Magic => "ORIGREQ1"u8;
+    private static readonly byte[] Magic = System.Text.Encoding.ASCII.GetBytes("ORIGREQ1");
 
     /// <summary>Writes the keyed indication before the original snapshot becomes visible.</summary>
     /// <param name="path">Existing, independently scoped engineering marker destination.</param>
@@ -29,7 +29,7 @@ internal static class OriginalRequirementMarker
         }
 
         var marker = new byte[MarkerLength];
-        Magic.CopyTo(marker);
+        Magic.AsSpan().CopyTo(marker);
         if (!operation.TryWriteBytes(marker.AsSpan(8, 16)))
         {
             throw new InvalidDataException("Original requirement operation cannot be encoded.");
@@ -68,23 +68,23 @@ internal static class OriginalRequirementMarker
             throw new InvalidDataException("Original requirement marker has an invalid length.");
         }
 
-        Span<byte> marker = stackalloc byte[MarkerLength];
+        var marker = new byte[MarkerLength];
         stream.ReadExactly(marker);
         if (stream.ReadByte() != -1 ||
-            !marker[..8].SequenceEqual(Magic) ||
-            new Guid(marker.Slice(8, 16)) != receipt.OperationId)
+            !marker.AsSpan(0, 8).SequenceEqual(Magic) ||
+            new Guid(marker.AsSpan(8, 16)) != receipt.OperationId)
         {
             throw new InvalidDataException("Original requirement marker identity invalid.");
         }
 
         var expectedDigest = Convert.FromHexString(receipt.EnvelopeSha256);
-        if (!CryptographicOperations.FixedTimeEquals(marker.Slice(24, 32), expectedDigest))
+        if (!CryptographicOperations.FixedTimeEquals(marker.AsSpan(24, 32), expectedDigest))
         {
             throw new InvalidDataException("Original requirement ciphertext digest differs from receipt.");
         }
 
-        var expectedSignature = HMACSHA256.HashData(key, marker[..56]);
-        if (!CryptographicOperations.FixedTimeEquals(marker.Slice(56, 32), expectedSignature))
+        var expectedSignature = HMACSHA256.HashData(key, marker.AsSpan(0, 56));
+        if (!CryptographicOperations.FixedTimeEquals(marker.AsSpan(56, 32), expectedSignature))
         {
             throw new InvalidDataException("Original requirement authentication failed.");
         }

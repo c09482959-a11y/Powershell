@@ -17,6 +17,7 @@ public static class AuthenticatedJournal
     private const int HeaderSize = 32;
     private const int TagSize = 32;
     private const int MaxPayload = 500_000;
+    private static readonly byte[] EnvelopeMagic = System.Text.Encoding.ASCII.GetBytes("HDJ1");
 
     /// <summary>Encodes the supplied journal as an authenticated envelope.</summary>
     /// <param name="journal">The journal to encode.</param>
@@ -39,7 +40,7 @@ public static class AuthenticatedJournal
         }
 
         var result = new byte[HeaderSize + payload.Length + TagSize];
-        "HDJ1"u8.CopyTo(result);
+        EnvelopeMagic.AsSpan().CopyTo(result);
         journal.OperationId.TryWriteBytes(result.AsSpan(4, 16));
         BinaryPrimitives.WriteUInt64LittleEndian(result.AsSpan(20, 8), generation);
         BinaryPrimitives.WriteInt32LittleEndian(result.AsSpan(28, 4), payload.Length);
@@ -67,7 +68,7 @@ public static class AuthenticatedJournal
 
         // Snapshot once so caller mutation cannot change data between authentication and decoding.
         var data = (byte[])envelope.Clone();
-        if (!data.AsSpan(0, 4).SequenceEqual("HDJ1"u8))
+        if (!data.AsSpan(0, 4).SequenceEqual(EnvelopeMagic))
         {
             throw new InvalidDataException("Unsupported envelope.");
         }
@@ -78,7 +79,7 @@ public static class AuthenticatedJournal
             throw new InvalidDataException("Invalid envelope length.");
         }
 
-        Span<byte> tag = stackalloc byte[TagSize];
+        var tag = new byte[TagSize];
         HMACSHA256.HashData(key, data.AsSpan(0, data.Length - TagSize), tag);
         if (!CryptographicOperations.FixedTimeEquals(tag, data.AsSpan(data.Length - TagSize)))
         {

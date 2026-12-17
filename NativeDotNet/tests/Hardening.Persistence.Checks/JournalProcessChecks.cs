@@ -97,7 +97,7 @@ internal static class JournalProcessChecks
     private static RecoveryJournal Capture() => RecoveryJournal.Capture(
         Id,
         Catalog.ExpectedHash,
-        new[] { new CapturedStep("R001", A, B, StepPhase.Captured) },
+        [new CapturedStep("R001", A, B, StepPhase.Captured)],
         Catalog.LoadEmbedded());
 
     private static Process Start(string mode, string directory)
