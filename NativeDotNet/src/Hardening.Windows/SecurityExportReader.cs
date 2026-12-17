@@ -56,33 +56,36 @@ public static class SecurityExportReader
 
         var text = new UnicodeEncoding(bigEndian: false, byteOrderMark: false, throwOnInvalidBytes: true).GetString(bytes, 2, bytes.Length - 2);
         var inf = SecurityInf.Parse(text);
-        return catalog.Where(Supports).ToDictionary(r => r.Id, r =>
-        {
-            var observation = inf.Observe("System Access", r.Name);
-            if (observation.Known)
+        return catalog.Where(Supports).ToDictionary(
+            r => r.Id,
+            r =>
             {
-                if (BooleanNames.Contains(r.Name) && observation.Display is "0" or "1")
+                var observation = inf.Observe("System Access", r.Name);
+                if (observation.Known)
                 {
-                    return observation;
-                }
-
-                if (NumericNames.Contains(r.Name))
-                {
-                    if (string.Equals(r.Name, "MaximumPasswordAge", StringComparison.Ordinal) &&
-                        string.Equals(observation.Display, "-1", StringComparison.Ordinal))
+                    if (BooleanNames.Contains(r.Name) && observation.Display is "0" or "1")
                     {
                         return observation;
                     }
 
-                    if (int.TryParse(observation.Display, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var value))
+                    if (NumericNames.Contains(r.Name))
                     {
-                        return new PolicyObservation(value.ToString(System.Globalization.CultureInfo.InvariantCulture), Known: true);
+                        if (string.Equals(r.Name, "MaximumPasswordAge", StringComparison.Ordinal) &&
+                            string.Equals(observation.Display, "-1", StringComparison.Ordinal))
+                        {
+                            return observation;
+                        }
+
+                        if (int.TryParse(observation.Display, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var value))
+                        {
+                            return new PolicyObservation(value.ToString(System.Globalization.CultureInfo.InvariantCulture), Known: true);
+                        }
                     }
                 }
-            }
 
-            return new PolicyObservation("Unknown - missing or invalid exported setting", Known: false);
-        }, StringComparer.Ordinal);
+                return new PolicyObservation("Unknown - missing or invalid exported setting", Known: false);
+            },
+            StringComparer.Ordinal);
     }
 
     /// <summary>Obtains supported read-only security policy observations.</summary>
