@@ -31,7 +31,7 @@ public sealed class RegistryPolTransactionRehearsal
     public RecoveryJournal CapturedJournal { get; }
 
     /// <summary>Gets a value indicating whether this rehearsal authorizes policy execution; always false.</summary>
-    public bool ExecutionAuthorized { get; } = false;
+    public bool ExecutionAuthorized { get; }
 
     /// <summary>Constructs a capture for each selected original catalog control in admitted order.</summary>
     /// <param name="existing">Untrusted original Registry.pol bytes; never read from the host by this method.</param>
