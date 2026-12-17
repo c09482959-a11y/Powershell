@@ -33,6 +33,12 @@ public sealed class JournalFileStore : IDisposable
         this.writer = new FileStream(path, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
     }
 
+    private string Target => Path.Combine(this.directory, "journal.bin");
+    private string Pending => Path.Combine(this.directory, "journal.pending");
+    private string OriginalTarget => Path.Combine(this.directory, "original.snapshot");
+    private string OriginalPending => Path.Combine(this.directory, "original.pending");
+    private string OriginalRequirement => Path.Combine(this.directory, "original.required");
+
     private static void CheckPath(string path, bool directoryExpected)
     {
         var attributes = File.GetAttributes(path);
@@ -49,12 +55,6 @@ public sealed class JournalFileStore : IDisposable
             }
         }
     }
-
-    private string Target => Path.Combine(this.directory, "journal.bin");
-    private string Pending => Path.Combine(this.directory, "journal.pending");
-    private string OriginalTarget => Path.Combine(this.directory, "original.snapshot");
-    private string OriginalPending => Path.Combine(this.directory, "original.pending");
-    private string OriginalRequirement => Path.Combine(this.directory, "original.required");
 
     private void Ready()
     {

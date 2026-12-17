@@ -20,12 +20,6 @@ internal static class JournalProcessChecks
     private static readonly string A = Convert.ToHexString(SHA256.HashData(Original));
     private static readonly string B = new('b', 64);
 
-    private static RecoveryJournal Capture() => RecoveryJournal.Capture(
-        Id,
-        Catalog.ExpectedHash,
-        new[] { new CapturedStep("R001", A, B, StepPhase.Captured) },
-        Catalog.LoadEmbedded());
-
     /// <summary>Dispatches the isolated child-process fixture according to its supplied arguments.</summary>
     /// <param name="args">The test fixture arguments.</param>
     /// <returns>The fixture process exit status.</returns>
@@ -92,6 +86,20 @@ internal static class JournalProcessChecks
         return 5;
     }
 
+    /// <summary>Executes the checks for isolated journal process fixture coordination and durable evidence.</summary>
+    /// <returns>The number of completed checks.</returns>
+    public static int Run()
+    {
+        var catalog = Catalog.LoadEmbedded();
+        return RunScenario("intent", catalog) + RunScenario("pending", catalog);
+    }
+
+    private static RecoveryJournal Capture() => RecoveryJournal.Capture(
+        Id,
+        Catalog.ExpectedHash,
+        new[] { new CapturedStep("R001", A, B, StepPhase.Captured) },
+        Catalog.LoadEmbedded());
+
     private static Process Start(string mode, string directory)
     {
         var executable = Environment.ProcessPath ?? throw new InvalidOperationException("Missing test host path.");
@@ -107,14 +115,6 @@ internal static class JournalProcessChecks
         }
 
         return Process.Start(info) ?? throw new InvalidOperationException("Missing test child.");
-    }
-
-    /// <summary>Executes the checks for isolated journal process fixture coordination and durable evidence.</summary>
-    /// <returns>The number of completed checks.</returns>
-    public static int Run()
-    {
-        var catalog = Catalog.LoadEmbedded();
-        return RunScenario("intent", catalog) + RunScenario("pending", catalog);
     }
 
     /// <summary>Executes one crash-window scenario with an isolated temporary journal.</summary>

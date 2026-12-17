@@ -16,8 +16,6 @@ public sealed class RegistryPolicy
     private readonly Dictionary<string, PolicyObservation> values = new(StringComparer.OrdinalIgnoreCase);
     private readonly HashSet<string> uncertainKeys = new(StringComparer.OrdinalIgnoreCase);
 
-    private static string Identity(string key, string name) => key + "\0" + name;
-
     private static readonly UnicodeEncoding Utf16 = new(bigEndian: false, byteOrderMark: false, throwOnInvalidBytes: true);
 
     /// <summary>Gets the number of policy records parsed.</summary>
@@ -226,4 +224,6 @@ public sealed class RegistryPolicy
 
         return value;
     }
+
+    private static string Identity(string key, string name) => key + "\0" + name;
 }
