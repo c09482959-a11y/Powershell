@@ -5,6 +5,7 @@
 namespace Hardening.Windows;
 
 using System.Buffers.Binary;
+using System.Collections.Frozen;
 using System.Globalization;
 using System.Text;
 using Hardening.Domain;
@@ -12,10 +13,10 @@ using Hardening.Domain;
 /// <summary>Provides read-only observations of local registry policy data.</summary>
 public sealed class LocalPolicyReader
 {
-    private static readonly IReadOnlyDictionary<string, CatalogEntry> AdmittedRegistryById =
+    private static readonly FrozenDictionary<string, CatalogEntry> AdmittedRegistryById =
         Catalog.LoadEmbedded()
             .Where(row => string.Equals(row.Kind, "Registry", StringComparison.Ordinal))
-            .ToDictionary(row => row.Id, StringComparer.Ordinal);
+            .ToFrozenDictionary(row => row.Id, StringComparer.Ordinal);
 
     private readonly RegistryPolicy? machine;
     private readonly RegistryPolicy? user;

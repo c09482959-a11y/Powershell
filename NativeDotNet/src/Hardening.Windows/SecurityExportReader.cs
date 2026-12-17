@@ -4,6 +4,8 @@
 
 namespace Hardening.Windows;
 
+using System.Collections.Frozen;
+
 using System.Diagnostics;
 using System.Text;
 using Hardening.Domain;
@@ -12,8 +14,8 @@ using Hardening.Domain;
 public static class SecurityExportReader
 {
     private static readonly IReadOnlyList<CatalogEntry> AdmittedCatalog = Catalog.LoadEmbedded();
-    private static readonly IReadOnlyDictionary<string, CatalogEntry> AdmittedById =
-        AdmittedCatalog.ToDictionary(row => row.Id, StringComparer.Ordinal);
+    private static readonly FrozenDictionary<string, CatalogEntry> AdmittedById =
+        AdmittedCatalog.ToFrozenDictionary(row => row.Id, StringComparer.Ordinal);
 
     private static readonly HashSet<string> BooleanNames = new(StringComparer.Ordinal)
     {

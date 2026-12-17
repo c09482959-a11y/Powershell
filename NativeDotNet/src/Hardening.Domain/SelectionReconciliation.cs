@@ -68,14 +68,17 @@ public sealed record SelectionReconciliation(IReadOnlyList<PlannedControl> Contr
         var planned = new List<PlannedControl>();
         if (managed is not null)
         {
-            foreach (var row in catalog.OrderBy(r => r.Kind switch { "Registry" => 0, "Security" => 1, "Audit" => 2, "Local" => 3, _ => 4 }))
-            {
-                bool want = selected.Contains(row.Id), was = managed.Contains(row.Id);
-                if (want || was)
-                {
-                    planned.Add(new(row.Id, want ? (was ? PlannedDisposition.PreviouslyManagedSelected : PlannedDisposition.NewlySelected) : PlannedDisposition.RestorePreviouslyManaged));
-                }
-            }
+            planned.AddRange(catalog
+                .OrderBy(row => row.Kind switch { "Registry" => 0, "Security" => 1, "Audit" => 2, "Local" => 3, _ => 4 })
+                .Where(row => selected.Contains(row.Id) || managed.Contains(row.Id))
+                .Select(row => new PlannedControl(
+                    row.Id,
+                    (selected.Contains(row.Id), managed.Contains(row.Id)) switch
+                    {
+                        (true, true) => PlannedDisposition.PreviouslyManagedSelected,
+                        (true, false) => PlannedDisposition.NewlySelected,
+                        _ => PlannedDisposition.RestorePreviouslyManaged,
+                    })));
         }
 
         blockers.Add("Verified Windows-default mapping, protected operation journal and trusted native broker qualification required. No mutation authorized.");

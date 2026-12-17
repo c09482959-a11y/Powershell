@@ -126,12 +126,9 @@ public sealed class RuleHelp
     private static void Unique(JsonElement element)
     {
         var names = new HashSet<string>(StringComparer.Ordinal);
-        foreach (var property in element.EnumerateObject())
+        if (element.EnumerateObject().Any(property => !names.Add(property.Name)))
         {
-            if (!names.Add(property.Name))
-            {
-                throw new InvalidDataException("Duplicate help property.");
-            }
+            throw new InvalidDataException("Duplicate help property.");
         }
     }
 }

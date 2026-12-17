@@ -15,106 +15,123 @@ internal static class JournalStoreChecks
     /// <returns>The number of completed checks.</returns>
     public static int Run()
     {
-        int count = 0;
-        void Check(bool ok, string label)
-        {
-            if (!ok)
-            {
-                throw new InvalidOperationException(label);
-            }
-
-            count++;
-            Console.WriteLine("PASS " + label);
-        }
-
-        void Reject(Action action, string label)
-        {
-            try
-            {
-                action();
-            }
-            catch (Exception ex) when (ex is IOException or InvalidOperationException or InvalidDataException or UnauthorizedAccessException)
-            {
-                Check(ok: true, label);
-                return;
-            }
-
-            throw new NotSupportedException("Accepted " + label);
-        }
-
-        var catalog = Catalog.LoadEmbedded(); var original = new byte[] { 80, 82, 101, 103, 1, 0, 0, 0 };
-        var a = Convert.ToHexString(SHA256.HashData(original)); var b = new string('b', 64);
-        var j = RecoveryJournal.Capture(Guid.NewGuid(), Catalog.ExpectedHash, new[] { new CapturedStep("R001", a, b, StepPhase.Captured) }, catalog);
-        var intent = j.RecordIntent("R001", a); var verified = intent.RecordVerification("R001", b);
-        var key = RandomNumberGenerator.GetBytes(32);
+        var catalog = Catalog.LoadEmbedded();
+        byte[] original = [80, 82, 101, 103, 1, 0, 0, 0];
+        var capturedHash = Convert.ToHexString(SHA256.HashData(original));
+        var verifiedHash = new string('b', 64);
+        var captured = RecoveryJournal.Capture(
+            Guid.NewGuid(),
+            Catalog.ExpectedHash,
+            [new CapturedStep("R001", capturedHash, verifiedHash, StepPhase.Captured)],
+            catalog);
+        var intent = captured.RecordIntent("R001", capturedHash);
+        var verified = intent.RecordVerification("R001", verifiedHash);
+        var journalKey = RandomNumberGenerator.GetBytes(32);
         var policyKey = RandomNumberGenerator.GetBytes(32);
-        var dir = Directory.CreateTempSubdirectory("HardeningJournalStoreFixture-").FullName;
+        var directory = Directory.CreateTempSubdirectory("HardeningJournalStoreFixture-").FullName;
         try
         {
-            OriginalPolicySnapshotAnchor receipt;
-            JournalAnchor current;
-            using (var store = new JournalFileStore(dir))
-            {
-                current = store.InitializeAnchored(j, key);
-                receipt = store.StoreOriginalSnapshot(original, current, key, policyKey, catalog);
-                Check(store.Load(j.OperationId, 1, key, catalog).Steps[0].Phase == StepPhase.Captured, "store initial capture");
-                Reject(() => store.Initialize(j, key), "store duplicate initialization");
-                Reject(() => { using var second = new JournalFileStore(dir); }, "store exclusive writer");
-                Reject(
-                    () => store.AdvanceWithVerifiedOriginal(
-                        verified,
-                        current,
-                        receipt,
-                        key,
-                        policyKey,
-                        catalog),
-                    "store skipped intent");
-                current = store.AdvanceWithVerifiedOriginal(intent, current, receipt, key, policyKey, catalog);
-                Check(store.Load(j.OperationId, 2, key, catalog).RequiresReconciliation, "store durable intent");
-                Reject(() => store.Load(j.OperationId, 1, key, catalog), "store stale generation");
-                Reject(
-                    () => store.AdvanceWithVerifiedOriginal(
-                        j,
-                        current,
-                        receipt,
-                        key,
-                        policyKey,
-                        catalog),
-                    "store backward phase");
-            }
-
-            using (var store = new JournalFileStore(dir))
-            {
-                Check(store.Load(j.OperationId, 2, key, catalog).RequiresReconciliation, "store reopen pending intent");
-                current = store.AdvanceWithVerifiedOriginal(
-                    verified, current, receipt, key, policyKey, catalog);
-                current = store.AdvanceWithVerifiedOriginal(
-                    verified.Commit(), current, receipt, key, policyKey, catalog);
-                Check(store.Load(j.OperationId, 4, key, catalog).Committed, "store durable commit");
-                Reject(
-                    () => store.AdvanceWithVerifiedOriginal(
-                        verified,
-                        current,
-                        receipt,
-                        key,
-                        policyKey,
-                        catalog),
-                    "store committed immutable");
-                File.WriteAllBytes(Path.Combine(dir, "journal.pending"), new byte[] { 1 });
-                Reject(() => store.Load(j.OperationId, 4, key, catalog), "store interrupted replacement blocks");
-                Check(File.Exists(Path.Combine(dir, "journal.pending")), "store preserves interrupted evidence");
-                File.Delete(Path.Combine(dir, "journal.pending"));
-                var path = Path.Combine(dir, "journal.bin"); var bytes = File.ReadAllBytes(path); bytes[^1] ^= 1; File.WriteAllBytes(path, bytes);
-                Reject(() => store.Load(j.OperationId, 4, key, catalog), "store tamper rejected");
-            }
+            var (anchor, receipt, firstChecks) = VerifyCapture(
+                directory, captured, intent, verified, original, journalKey, policyKey, catalog);
+            return firstChecks + VerifyReopen(
+                directory, captured, verified, anchor, receipt, journalKey, policyKey, catalog);
         }
         finally
         {
-            CryptographicOperations.ZeroMemory(key);
+            CryptographicOperations.ZeroMemory(journalKey);
             CryptographicOperations.ZeroMemory(policyKey);
-            Directory.Delete(dir, recursive: true);
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    /// <summary>Proves first capture, writer exclusion and durable intent before reopening the store.</summary>
+    private static (JournalAnchor Anchor, OriginalPolicySnapshotAnchor Receipt, int Count) VerifyCapture(
+        string directory,
+        RecoveryJournal captured,
+        RecoveryJournal intent,
+        RecoveryJournal verified,
+        byte[] original,
+        byte[] journalKey,
+        byte[] policyKey,
+        IReadOnlyList<CatalogEntry> catalog)
+    {
+        using var store = new JournalFileStore(directory);
+        var anchor = store.InitializeAnchored(captured, journalKey);
+        var receipt = store.StoreOriginalSnapshot(original, anchor, journalKey, policyKey, catalog);
+        int count = Check(
+            store.Load(captured.OperationId, 1, journalKey, catalog).Steps[0].Phase == StepPhase.Captured,
+            "store initial capture");
+        count += Reject(() => store.Initialize(captured, journalKey), "store duplicate initialization");
+        count += Reject(() => { using var second = new JournalFileStore(directory); }, "store exclusive writer");
+        count += Reject(
+            () => store.AdvanceWithVerifiedOriginal(verified, anchor, receipt, journalKey, policyKey, catalog),
+            "store skipped intent");
+        anchor = store.AdvanceWithVerifiedOriginal(intent, anchor, receipt, journalKey, policyKey, catalog);
+        count += Check(store.Load(captured.OperationId, 2, journalKey, catalog).RequiresReconciliation, "store durable intent");
+        count += Reject(() => store.Load(captured.OperationId, 1, journalKey, catalog), "store stale generation");
+        count += Reject(
+            () => store.AdvanceWithVerifiedOriginal(captured, anchor, receipt, journalKey, policyKey, catalog),
+            "store backward phase");
+        return (anchor, receipt, count);
+    }
+
+    /// <summary>Proves reopen, commit immutability and rejection of interrupted or corrupted evidence.</summary>
+    private static int VerifyReopen(
+        string directory,
+        RecoveryJournal captured,
+        RecoveryJournal verified,
+        JournalAnchor anchor,
+        OriginalPolicySnapshotAnchor receipt,
+        byte[] journalKey,
+        byte[] policyKey,
+        IReadOnlyList<CatalogEntry> catalog)
+    {
+        using var store = new JournalFileStore(directory);
+        int count = Check(
+            store.Load(captured.OperationId, 2, journalKey, catalog).RequiresReconciliation,
+            "store reopen pending intent");
+        anchor = store.AdvanceWithVerifiedOriginal(verified, anchor, receipt, journalKey, policyKey, catalog);
+        anchor = store.AdvanceWithVerifiedOriginal(verified.Commit(), anchor, receipt, journalKey, policyKey, catalog);
+        count += Check(store.Load(captured.OperationId, 4, journalKey, catalog).Committed, "store durable commit");
+        count += Reject(
+            () => store.AdvanceWithVerifiedOriginal(verified, anchor, receipt, journalKey, policyKey, catalog),
+            "store committed immutable");
+        File.WriteAllBytes(Path.Combine(directory, "journal.pending"), [1]);
+        count += Reject(() => store.Load(captured.OperationId, 4, journalKey, catalog), "store interrupted replacement blocks");
+        count += Check(File.Exists(Path.Combine(directory, "journal.pending")), "store preserves interrupted evidence");
+        File.Delete(Path.Combine(directory, "journal.pending"));
+        var journalPath = Path.Combine(directory, "journal.bin");
+        var bytes = File.ReadAllBytes(journalPath);
+        bytes[^1] ^= 1;
+        File.WriteAllBytes(journalPath, bytes);
+        count += Reject(() => store.Load(captured.OperationId, 4, journalKey, catalog), "store tamper rejected");
+        return count;
+    }
+
+    /// <summary>Records the successful isolated fixture invariant.</summary>
+    private static int Check(bool satisfied, string label)
+    {
+        if (!satisfied)
+        {
+            throw new InvalidOperationException(label);
         }
 
-        return count;
+        Console.WriteLine("PASS " + label);
+        return 1;
+    }
+
+    /// <summary>Confirms the expected rejection categories without accepting unrelated failures.</summary>
+    private static int Reject(Action action, string label)
+    {
+        try
+        {
+            action();
+        }
+        catch (Exception ex) when (ex is IOException or InvalidOperationException or InvalidDataException or UnauthorizedAccessException)
+        {
+            return Check(satisfied: true, label);
+        }
+
+        throw new NotSupportedException("Accepted " + label);
     }
 }

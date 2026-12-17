@@ -4,6 +4,8 @@
 
 namespace Hardening.Windows;
 
+using System.Collections.Frozen;
+
 using System.Globalization;
 using System.Security;
 using System.Security.Principal;
@@ -13,10 +15,10 @@ using Microsoft.Win32;
 /// <summary>Provides read-only registry observations and supported value formatting.</summary>
 public static class RegistryReader
 {
-    private static readonly IReadOnlyDictionary<string, CatalogEntry> AdmittedRegistryById =
+    private static readonly FrozenDictionary<string, CatalogEntry> AdmittedRegistryById =
         Catalog.LoadEmbedded()
             .Where(row => string.Equals(row.Kind, "Registry", StringComparison.Ordinal))
-            .ToDictionary(row => row.Id, StringComparer.Ordinal);
+            .ToFrozenDictionary(row => row.Id, StringComparer.Ordinal);
 
     /// <summary>Reads the catalog entry from the applicable registry scope without writing values.</summary>
     /// <param name="row">The catalog entry to observe.</param>

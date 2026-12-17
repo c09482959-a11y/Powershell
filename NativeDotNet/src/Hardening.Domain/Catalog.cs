@@ -110,12 +110,9 @@ public static class Catalog
             }
 
             var keys = new HashSet<string>(StringComparer.Ordinal);
-            foreach (var property in row.EnumerateObject())
+            if (row.EnumerateObject().Any(property => !keys.Add(property.Name)))
             {
-                if (!keys.Add(property.Name))
-                {
-                    throw new InvalidDataException("Duplicate catalog property.");
-                }
+                throw new InvalidDataException("Duplicate catalog property.");
             }
         }
     }
