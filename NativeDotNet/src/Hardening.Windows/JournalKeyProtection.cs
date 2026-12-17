@@ -78,7 +78,7 @@ public static class JournalKeyProtection
         {
             if (output.Data != nint.Zero)
             {
-                if (output.Size > 0 && output.Size <= 16384)
+                if (output.Size is > 0 and <= 16384)
                 {
                     for (int i = 0; i < output.Size; i++)
                     {
