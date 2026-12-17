@@ -23,26 +23,18 @@ internal static class RegistryPriorChecks
             {
                 throw new InvalidOperationException(label);
             }
+
             count++;
             Console.WriteLine("PASS " + label);
         }
+
         var user = catalog.First(r => string.Equals(r.Kind, "Registry", StringComparison.Ordinal) && string.Equals(r.Scope, "User", StringComparison.Ordinal)).Id;
-        static string Fixture(string id, string prior, string had, string live) => $"""
-<Objs xmlns="http://schemas.microsoft.com/powershell/2004/04"><Obj><MS>
-<I32 N="Schema">1</I32><S N="CatalogHash">{Catalog.ExpectedHash}</S><B N="Pending">true</B>
-<S N="Preset">Minimum</S><S N="Mode">Custom</S><S N="RunDir">fixture</S><Obj N="Desired"><LST><S>{id}</S></LST></Obj>
-<Obj N="Managed"><DCT><En><S N="Key">{id}</S><Obj N="Value"><DCT>
-<En><S N="Key">Kind</S><S N="Value">Registry</S></En>
-<En><S N="Key">Prior</S><S N="Value">{prior}</S></En>
-<En><S N="Key">HadPolicy</S><B N="Value">{had}</B></En>
-<En><S N="Key">Live</S>{live}</En>
-</DCT></Obj></En></DCT></Obj></MS></Obj></Objs>
-""";
         RegistryPrior Read(string xml)
         {
             using var stream = new MemoryStream(Encoding.UTF8.GetBytes(xml));
             return LegacyRegistryPrior.Inspect(stream, catalog).Single();
         }
+
         void Reject(string xml, string label)
         {
             try
@@ -54,8 +46,10 @@ internal static class RegistryPriorChecks
                 Check(ok: true, label);
                 return;
             }
+
             throw new InvalidOperationException("Accepted " + label);
         }
+
         const string machine = "<Obj N=\"Value\"><DCT /></Obj>";
         const string nil = "<Nil N=\"Value\" />";
         Check(Read(Fixture("R001", "CLEAR", "false", machine)) is { HadPolicy: false, HasLiveSnapshot: true }, "absent machine policy preserved");
@@ -70,9 +64,22 @@ internal static class RegistryPriorChecks
             using var stream = new MemoryStream(Encoding.UTF8.GetBytes(Fixture(user, prior, had, nil)));
             return LegacyRegistryPrior.InspectTyped(stream, catalog).Single();
         }
+
         CheckTypedPriors(Typed, Check);
         return count;
     }
+
+    private static string Fixture(string id, string prior, string had, string live) => $"""
+<Objs xmlns="http://schemas.microsoft.com/powershell/2004/04"><Obj><MS>
+<I32 N="Schema">1</I32><S N="CatalogHash">{Catalog.ExpectedHash}</S><B N="Pending">true</B>
+<S N="Preset">Minimum</S><S N="Mode">Custom</S><S N="RunDir">fixture</S><Obj N="Desired"><LST><S>{id}</S></LST></Obj>
+<Obj N="Managed"><DCT><En><S N="Key">{id}</S><Obj N="Value"><DCT>
+<En><S N="Key">Kind</S><S N="Value">Registry</S></En>
+<En><S N="Key">Prior</S><S N="Value">{prior}</S></En>
+<En><S N="Key">HadPolicy</S><B N="Value">{had}</B></En>
+<En><S N="Key">Live</S>{live}</En>
+</DCT></Obj></En></DCT></Obj></MS></Obj></Objs>
+""";
 
     private static void CheckTypedPriors(Func<string, string, RegistryPrior> typed, Action<bool, string> check)
     {

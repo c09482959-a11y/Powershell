@@ -21,9 +21,11 @@ internal static class AuditReportChecks
             {
                 throw new InvalidOperationException(label);
             }
+
             count++;
             Console.WriteLine("PASS " + label);
         }
+
         var catalog = Catalog.LoadEmbedded();
         var audit = catalog.Where(r => string.Equals(r.Kind, "Audit", StringComparison.Ordinal)).ToArray();
         var first = audit[0];
@@ -33,23 +35,10 @@ internal static class AuditReportChecks
         var text = header + string.Concat(audit.Select((r, i) => Row(r, i == 0 ? "Success" : "No Auditing")));
         var parsed = AuditReportReader.Parse(text, "host");
         Check(parsed.Count == 19 && string.Equals(parsed[Guid.Parse(first.Key)], "1", StringComparison.Ordinal), "GUID report parse and quoted CSV");
-        void Reject(string s, string label)
-        {
-            try
-            {
-                AuditReportReader.Parse(s);
-            }
-            catch (InvalidDataException)
-            {
-                Check(ok: true, label);
-                return;
-            }
-            throw new InvalidOperationException("Accepted " + label);
-        }
-        Reject(text + Row(first, "Success"), "duplicate audit GUID");
-        Reject(text.Replace("HOST,System", "HOST,User", StringComparison.Ordinal), "non-system audit report");
-        Reject(text.Replace("No Auditing", "Other", StringComparison.Ordinal), "unqualified locale or value");
-        Reject(text.Replace("Machine Name", "Machine", StringComparison.Ordinal), "unsupported report schema");
+        Reject(text + Row(first, "Success"), "duplicate audit GUID", Check);
+        Reject(text.Replace("HOST,System", "HOST,User", StringComparison.Ordinal), "non-system audit report", Check);
+        Reject(text.Replace("No Auditing", "Other", StringComparison.Ordinal), "unqualified locale or value", Check);
+        Reject(text.Replace("Machine Name", "Machine", StringComparison.Ordinal), "unsupported report schema", Check);
         count += CheckMalformedAuditIdentities(header, first.Key);
         try
         {
@@ -60,6 +49,7 @@ internal static class AuditReportChecks
         {
             Check(ok: true, "wrong report host rejected");
         }
+
         var native = audit.ToDictionary(r => r.Id, r => string.Equals(r.Id, first.Id, StringComparison.Ordinal) ? new PolicyObservation("1", Known: true) : new PolicyObservation(AuditReportReader.ZeroFlagMessage, Known: false), StringComparer.Ordinal);
         Check(AuditReportReader.Reconcile(catalog, native, parsed).Values.All(v => v.Known), "reconciled zero flags");
         native[second.Id] = new("Unknown - access denied", Known: false);
@@ -73,6 +63,21 @@ internal static class AuditReportChecks
         var actual = AuditReportReader.Read(catalog);
         Console.WriteLine("READ-ONLY reconciled audit known " + actual.Values.Count(r => r.Known).ToString(System.Globalization.CultureInfo.CurrentCulture) + "/" + audit.Length.ToString(System.Globalization.CultureInfo.CurrentCulture));
         return count;
+    }
+
+    private static void Reject(string text, string label, Action<bool, string> check)
+    {
+        try
+        {
+            AuditReportReader.Parse(text);
+        }
+        catch (InvalidDataException)
+        {
+            check(true, label);
+            return;
+        }
+
+        throw new InvalidOperationException("Accepted " + label);
     }
 
     /// <summary>Confirms that malformed audit CSV identities cannot be used as valid source evidence.</summary>

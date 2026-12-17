@@ -59,9 +59,7 @@ public static class JournalKeyProtection
             pinnedEntropy = GCHandle.Alloc(entropy, GCHandleType.Pinned);
             var data = new Blob { Size = input.Length, Data = pinnedInput.AddrOfPinnedObject() };
             var context = new Blob { Size = entropy.Length, Data = pinnedEntropy.AddrOfPinnedObject() };
-            const uint noUi = 1;
-            bool ok = protect ? CryptProtectData(ref data, "Hardening journal fixture key", ref context, nint.Zero, nint.Zero, noUi, out output) :
-                CryptUnprotectData(ref data, nint.Zero, ref context, nint.Zero, nint.Zero, noUi, out output);
+            bool ok = TransformNative(protect, ref data, ref context, out output);
             if (!ok)
             {
                 throw new CryptographicException("Windows key protection failed.", new Win32Exception(Marshal.GetLastWin32Error()));
@@ -103,6 +101,17 @@ public static class JournalKeyProtection
                 pinnedInput.Free();
             }
         }
+    }
+
+    private static bool TransformNative(bool protect, ref Blob data, ref Blob context, out Blob output)
+    {
+        const uint noUi = 1;
+        if (protect)
+        {
+            return CryptProtectData(ref data, "Hardening journal fixture key", ref context, nint.Zero, nint.Zero, noUi, out output);
+        }
+
+        return CryptUnprotectData(ref data, nint.Zero, ref context, nint.Zero, nint.Zero, noUi, out output);
     }
 
     [DllImport("crypt32.dll", CharSet = CharSet.Unicode, ExactSpelling = true, SetLastError = true)]

@@ -28,22 +28,8 @@ internal static class AuthenticatedJournalChecks
             Console.WriteLine("PASS " + label);
         }
 
-        void Reject(Action action, string label)
-        {
-            try
-            {
-                action();
-            }
-            catch (Exception ex) when (ex is InvalidDataException or ArgumentException)
-            {
-                Check(ok: true, label);
-                return;
-            }
-
-            throw new InvalidOperationException("Accepted " + label);
-        }
-
-        var a = new string('a', 64); var b = new string('b', 64);
+        var a = new string('a', 64);
+        var b = new string('b', 64);
         var j = RecoveryJournal.Capture(Guid.NewGuid(), Catalog.ExpectedHash, new[] { new CapturedStep("R001", a, b, StepPhase.Captured) }, catalog).RecordIntent("R001", a);
         var key = RandomNumberGenerator.GetBytes(32);
         var wrong = RandomNumberGenerator.GetBytes(32);
@@ -57,15 +43,15 @@ internal static class AuthenticatedJournalChecks
             {
                 var changed = (byte[])bytes.Clone();
                 changed[index] ^= 1;
-                Reject(() => Open(changed), "tampered envelope byte " + index.ToString(System.Globalization.CultureInfo.CurrentCulture));
+                Reject(() => Open(changed), "tampered envelope byte " + index.ToString(System.Globalization.CultureInfo.CurrentCulture), Check);
             }
 
-            Reject(() => AuthenticatedJournal.Open(bytes, j.OperationId, 1, wrong, catalog), "wrong key");
-            Reject(() => AuthenticatedJournal.Open(bytes, Guid.NewGuid(), 1, key, catalog), "wrong operation");
-            Reject(() => AuthenticatedJournal.Open(bytes, j.OperationId, 2, key, catalog), "stale generation");
-            Reject(() => AuthenticatedJournal.Seal(j, 0, key), "zero generation");
-            Reject(() => AuthenticatedJournal.Seal(j, 1, new byte[16]), "short key");
-            Reject(() => Open(bytes[..^1]), "truncated envelope");
+            Reject(() => AuthenticatedJournal.Open(bytes, j.OperationId, 1, wrong, catalog), "wrong key", Check);
+            Reject(() => AuthenticatedJournal.Open(bytes, Guid.NewGuid(), 1, key, catalog), "wrong operation", Check);
+            Reject(() => AuthenticatedJournal.Open(bytes, j.OperationId, 2, key, catalog), "stale generation", Check);
+            Reject(() => AuthenticatedJournal.Seal(j, 0, key), "zero generation", Check);
+            Reject(() => AuthenticatedJournal.Seal(j, 1, new byte[16]), "short key", Check);
+            Reject(() => Open(bytes[..^1]), "truncated envelope", Check);
         }
         finally
         {
@@ -74,5 +60,20 @@ internal static class AuthenticatedJournalChecks
         }
 
         return count;
+    }
+
+    private static void Reject(Action action, string label, Action<bool, string> check)
+    {
+        try
+        {
+            action();
+        }
+        catch (Exception ex) when (ex is InvalidDataException or ArgumentException)
+        {
+            check(true, label);
+            return;
+        }
+
+        throw new InvalidOperationException("Accepted " + label);
     }
 }
