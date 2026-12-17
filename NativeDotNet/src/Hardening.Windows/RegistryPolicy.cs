@@ -13,32 +13,13 @@ using Hardening.Domain;
 /// <summary>Represents inspected registry policy records and their observation status.</summary>
 public sealed class RegistryPolicy
 {
+    private static readonly UnicodeEncoding Utf16 = new(bigEndian: false, byteOrderMark: false, throwOnInvalidBytes: true);
+
     private readonly Dictionary<string, PolicyObservation> values = new(StringComparer.OrdinalIgnoreCase);
     private readonly HashSet<string> uncertainKeys = new(StringComparer.OrdinalIgnoreCase);
 
-    private static readonly UnicodeEncoding Utf16 = new(bigEndian: false, byteOrderMark: false, throwOnInvalidBytes: true);
-
     /// <summary>Gets the number of policy records parsed.</summary>
     public int RecordCount { get; private set; }
-
-    /// <summary>Observes the policy entry or reports unresolved policy directives.</summary>
-    /// <param name="key">The registry key.</param>
-    /// <param name="name">The registry value name.</param>
-    /// <returns>The policy observation.</returns>
-    public PolicyObservation Observe(string key, string name)
-    {
-        if (string.IsNullOrWhiteSpace(key) || name is null || MalformedIdentity(key) || MalformedIdentity(name))
-        {
-            return new(Display: "Unknown — malformed registry policy identity", Known: false);
-        }
-
-        if (this.uncertainKeys.Any(k => key.Equals(k, StringComparison.OrdinalIgnoreCase) || key.StartsWith(k + "\\", StringComparison.OrdinalIgnoreCase)))
-        {
-            return new("Unknown — policy directive requires reconciliation", Known: false);
-        }
-
-        return this.values.TryGetValue(Identity(key, name), out var value) ? value : new("Not configured", Known: true);
-    }
 
     /// <summary>Parses supported registry policy records from the supplied bytes.</summary>
     /// <param name="bytes">The registry policy file content.</param>
@@ -101,6 +82,25 @@ public sealed class RegistryPolicy
         return result;
     }
 
+    /// <summary>Observes the policy entry or reports unresolved policy directives.</summary>
+    /// <param name="key">The registry key.</param>
+    /// <param name="name">The registry value name.</param>
+    /// <returns>The policy observation.</returns>
+    public PolicyObservation Observe(string key, string name)
+    {
+        if (string.IsNullOrWhiteSpace(key) || name is null || MalformedIdentity(key) || MalformedIdentity(name))
+        {
+            return new(Display: "Unknown — malformed registry policy identity", Known: false);
+        }
+
+        if (this.uncertainKeys.Any(k => key.Equals(k, StringComparison.OrdinalIgnoreCase) || key.StartsWith(k + "\\", StringComparison.OrdinalIgnoreCase)))
+        {
+            return new("Unknown — policy directive requires reconciliation", Known: false);
+        }
+
+        return this.values.TryGetValue(Identity(key, name), out var value) ? value : new("Not configured", Known: true);
+    }
+
     private static uint ReadNumber(byte[] bytes, ref int position)
     {
         if (position < 0 || position > bytes.Length - 4)
@@ -139,6 +139,47 @@ public sealed class RegistryPolicy
         position += 2;
         return value;
     }
+
+    private static bool MalformedIdentity(string value)
+    {
+        ReadOnlySpan<char> remaining = value.AsSpan();
+        while (!remaining.IsEmpty)
+        {
+            if (Rune.DecodeFromUtf16(remaining, out var scalar, out int consumed) != OperationStatus.Done)
+            {
+                return true;
+            }
+
+            var category = Rune.GetUnicodeCategory(scalar);
+            if (category is UnicodeCategory.Control or UnicodeCategory.Format or
+                UnicodeCategory.LineSeparator or UnicodeCategory.ParagraphSeparator)
+            {
+                return true;
+            }
+
+            remaining = remaining[consumed..];
+        }
+
+        return false;
+    }
+
+    private static string DecodeString(ReadOnlySpan<byte> data)
+    {
+        if (data.Length < 2 || data.Length % 2 != 0 || data[^1] != 0 || data[^2] != 0)
+        {
+            throw new InvalidDataException("Malformed policy string.");
+        }
+
+        var value = Utf16.GetString(data[..^2]);
+        if (value.Contains('\0', StringComparison.Ordinal))
+        {
+            throw new InvalidDataException("Embedded NUL in policy string.");
+        }
+
+        return value;
+    }
+
+    private static string Identity(string key, string name) => key + "\0" + name;
 
     private void AddParsedRecord(string key, string name, uint type, uint length, ReadOnlySpan<byte> data)
     {
@@ -185,45 +226,4 @@ public sealed class RegistryPolicy
             this.values[Identity(key, name)] = new("Unknown — duplicate or conflicting policy records", Known: false);
         }
     }
-
-    private static bool MalformedIdentity(string value)
-    {
-        ReadOnlySpan<char> remaining = value.AsSpan();
-        while (!remaining.IsEmpty)
-        {
-            if (Rune.DecodeFromUtf16(remaining, out var scalar, out int consumed) != OperationStatus.Done)
-            {
-                return true;
-            }
-
-            var category = Rune.GetUnicodeCategory(scalar);
-            if (category is UnicodeCategory.Control or UnicodeCategory.Format or
-                UnicodeCategory.LineSeparator or UnicodeCategory.ParagraphSeparator)
-            {
-                return true;
-            }
-
-            remaining = remaining[consumed..];
-        }
-
-        return false;
-    }
-
-    private static string DecodeString(ReadOnlySpan<byte> data)
-    {
-        if (data.Length < 2 || data.Length % 2 != 0 || data[^1] != 0 || data[^2] != 0)
-        {
-            throw new InvalidDataException("Malformed policy string.");
-        }
-
-        var value = Utf16.GetString(data[..^2]);
-        if (value.Contains('\0', StringComparison.Ordinal))
-        {
-            throw new InvalidDataException("Embedded NUL in policy string.");
-        }
-
-        return value;
-    }
-
-    private static string Identity(string key, string name) => key + "\0" + name;
 }

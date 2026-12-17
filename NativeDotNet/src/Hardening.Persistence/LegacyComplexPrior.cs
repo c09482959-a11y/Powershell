@@ -20,19 +20,34 @@ public static class LegacyComplexPrior
     public static IReadOnlyList<ComplexPrior> Inspect(byte[] input, IReadOnlyList<CatalogEntry> catalog)
     {
         ArgumentNullException.ThrowIfNull(input);
-        if (input.Length > 8_000_000) throw new InvalidDataException("Oversized state.");
+        if (input.Length > 8_000_000)
+        {
+            throw new InvalidDataException("Oversized state.");
+        }
+
         using var memory = new MemoryStream((byte[])input.Clone(), writable: false);
-        _ = LegacyStateInspection.Inspect(memory, catalog); memory.Position = 0;
+        _ = LegacyStateInspection.Inspect(memory, catalog);
+        memory.Position = 0;
         using var reader = XmlReader.Create(memory, new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null, MaxCharactersInDocument = 4_000_000 });
         var doc = XDocument.Load(reader);
         var records = doc.Root!.Element(Ns + "Obj")!.Element(Ns + "MS")!.Elements().Single(x => string.Equals((string?)x.Attribute("N"), "Managed", StringComparison.Ordinal));
-        var result = new List<ComplexPrior>(); var byId = catalog.ToDictionary(r => r.Id, StringComparer.Ordinal);
+        var result = new List<ComplexPrior>();
+        var byId = catalog.ToDictionary(r => r.Id, StringComparer.Ordinal);
         foreach (var (id, obj) in Dictionary(records))
         {
             var row = byId[id];
-            if (id is not ("L002" or "L003") && !string.Equals(row.Kind, "Audit", StringComparison.Ordinal)) continue;
-            var fields = Dictionary(obj); var prior = Scalar(fields, "Prior");
-            if (fields.Count != 3 || !string.Equals(Scalar(fields, "Kind"), row.Kind, StringComparison.Ordinal)) throw new InvalidDataException("Invalid complex prior.");
+            if (id is not ("L002" or "L003") && !string.Equals(row.Kind, "Audit", StringComparison.Ordinal))
+            {
+                continue;
+            }
+
+            var fields = Dictionary(obj);
+            var prior = Scalar(fields, "Prior");
+            if (fields.Count != 3 || !string.Equals(Scalar(fields, "Kind"), row.Kind, StringComparison.Ordinal))
+            {
+                throw new InvalidDataException("Invalid complex prior.");
+            }
+
             if (string.Equals(id, "L002", StringComparison.Ordinal))
             {
                 result.Add(ReadAdapters(id, prior, fields));
@@ -52,31 +67,39 @@ public static class LegacyComplexPrior
             }
             else
             {
-                if (prior is not ("0" or "1" or "2" or "3") || !fields.TryGetValue("AuditRow", out var audit) || audit.Name != Ns + "Obj")
-                    throw new InvalidDataException("Invalid audit prior.");
-                var props = LegacyXmlShape.RequireOne(audit.Elements(Ns + "MS"), "Missing audit row.");
-                var values = new Dictionary<string, string>(StringComparer.Ordinal);
-                foreach (var field in props.Elements())
-                {
-                    if (field.Name != Ns + "S" || field.HasElements || !values.TryAdd((string?)field.Attribute("N") ?? string.Empty, field.Value))
-                    {
-                        throw new InvalidDataException("Invalid audit row property.");
-                    }
-                }
-
-                string[] names = { "Machine Name", "Policy Target", "Subcategory", "Subcategory GUID", "Inclusion Setting", "Exclusion Setting", "Setting Value" };
-                if (values.Count != 7 || !names.All(values.ContainsKey) || !string.Equals(values["Policy Target"], "System", StringComparison.Ordinal) || values["Exclusion Setting"].Length != 0 ||
-                   !Guid.TryParse(values["Subcategory GUID"], out var actual) || actual != Guid.Parse(row.Key) || !string.Equals(values["Setting Value"], prior, StringComparison.Ordinal) ||
-!string.Equals(values["Inclusion Setting"], prior switch { "0" => "No Auditing", "1" => "Success", "2" => "Failure", _ => "Success and Failure" }, StringComparison.Ordinal))
-                {
-                    throw new InvalidDataException("Audit prior identity or setting mismatch.");
-                }
-
-                result.Add(new(id, prior));
+                result.Add(ReadAuditPrior(id, prior, fields, row));
             }
         }
 
         return result.AsReadOnly();
+    }
+
+    private static ComplexPrior ReadAuditPrior(string id, string prior, Dictionary<string, XElement> fields, CatalogEntry row)
+    {
+        if (prior is not ("0" or "1" or "2" or "3") || !fields.TryGetValue("AuditRow", out var audit) || audit.Name != Ns + "Obj")
+        {
+            throw new InvalidDataException("Invalid audit prior.");
+        }
+
+        var props = LegacyXmlShape.RequireOne(audit.Elements(Ns + "MS"), "Missing audit row.");
+        var values = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var field in props.Elements())
+        {
+            if (field.Name != Ns + "S" || field.HasElements || !values.TryAdd((string?)field.Attribute("N") ?? string.Empty, field.Value))
+            {
+                throw new InvalidDataException("Invalid audit row property.");
+            }
+        }
+
+        string[] names = { "Machine Name", "Policy Target", "Subcategory", "Subcategory GUID", "Inclusion Setting", "Exclusion Setting", "Setting Value" };
+        if (values.Count != 7 || !names.All(values.ContainsKey) || !string.Equals(values["Policy Target"], "System", StringComparison.Ordinal) || values["Exclusion Setting"].Length != 0 ||
+           !Guid.TryParse(values["Subcategory GUID"], out var actual) || actual != Guid.Parse(row.Key) || !string.Equals(values["Setting Value"], prior, StringComparison.Ordinal) ||
+!string.Equals(values["Inclusion Setting"], prior switch { "0" => "No Auditing", "1" => "Success", "2" => "Failure", _ => "Success and Failure" }, StringComparison.Ordinal))
+        {
+            throw new InvalidDataException("Audit prior identity or setting mismatch.");
+        }
+
+        return new(id, prior);
     }
 
     private static Dictionary<string, XElement> Dictionary(XElement obj)
