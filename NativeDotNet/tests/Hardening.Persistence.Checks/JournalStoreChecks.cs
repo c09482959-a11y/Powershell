@@ -61,16 +61,18 @@ internal static class JournalStoreChecks
         int count = Check(
             store.Load(captured.OperationId, 1, journalKey, catalog).Steps[0].Phase == StepPhase.Captured,
             "store initial capture");
-        count += Reject(() => store.Initialize(captured, journalKey), "store duplicate initialization");
+        count += Reject(store, currentStore => currentStore.Initialize(captured, journalKey), "store duplicate initialization");
         count += Reject(() => { using var second = new JournalFileStore(directory); }, "store exclusive writer");
         count += Reject(
-            () => store.AdvanceWithVerifiedOriginal(verified, anchor, receipt, journalKey, policyKey, catalog),
+            store,
+            currentStore => currentStore.AdvanceWithVerifiedOriginal(verified, anchor, receipt, journalKey, policyKey, catalog),
             "store skipped intent");
         anchor = store.AdvanceWithVerifiedOriginal(intent, anchor, receipt, journalKey, policyKey, catalog);
         count += Check(store.Load(captured.OperationId, 2, journalKey, catalog).RequiresReconciliation, "store durable intent");
-        count += Reject(() => store.Load(captured.OperationId, 1, journalKey, catalog), "store stale generation");
+        count += Reject(store, currentStore => currentStore.Load(captured.OperationId, 1, journalKey, catalog), "store stale generation");
         count += Reject(
-            () => store.AdvanceWithVerifiedOriginal(captured, anchor, receipt, journalKey, policyKey, catalog),
+            store,
+            currentStore => currentStore.AdvanceWithVerifiedOriginal(captured, anchor, receipt, journalKey, policyKey, catalog),
             "store backward phase");
         return (anchor, receipt, count);
     }
@@ -94,17 +96,18 @@ internal static class JournalStoreChecks
         anchor = store.AdvanceWithVerifiedOriginal(verified.Commit(), anchor, receipt, journalKey, policyKey, catalog);
         count += Check(store.Load(captured.OperationId, 4, journalKey, catalog).Committed, "store durable commit");
         count += Reject(
-            () => store.AdvanceWithVerifiedOriginal(verified, anchor, receipt, journalKey, policyKey, catalog),
+            store,
+            currentStore => currentStore.AdvanceWithVerifiedOriginal(verified, anchor, receipt, journalKey, policyKey, catalog),
             "store committed immutable");
         File.WriteAllBytes(Path.Combine(directory, "journal.pending"), [1]);
-        count += Reject(() => store.Load(captured.OperationId, 4, journalKey, catalog), "store interrupted replacement blocks");
+        count += Reject(store, currentStore => currentStore.Load(captured.OperationId, 4, journalKey, catalog), "store interrupted replacement blocks");
         count += Check(File.Exists(Path.Combine(directory, "journal.pending")), "store preserves interrupted evidence");
         File.Delete(Path.Combine(directory, "journal.pending"));
         var journalPath = Path.Combine(directory, "journal.bin");
         var bytes = File.ReadAllBytes(journalPath);
         bytes[^1] ^= 1;
         File.WriteAllBytes(journalPath, bytes);
-        count += Reject(() => store.Load(captured.OperationId, 4, journalKey, catalog), "store tamper rejected");
+        count += Reject(store, currentStore => currentStore.Load(captured.OperationId, 4, journalKey, catalog), "store tamper rejected");
         return count;
     }
 
@@ -121,6 +124,18 @@ internal static class JournalStoreChecks
     }
 
     /// <summary>Confirms the expected rejection categories without accepting unrelated failures.</summary>
+    /// <summary>Executes a store-specific rejection test synchronously before the supplied store is disposed.</summary>
+    /// <param name="store">The live fixture store.</param>
+    /// <param name="action">The store operation that must be rejected.</param>
+    /// <param name="label">The test expectation.</param>
+    /// <returns>One passing comparison if the operation is rejected.</returns>
+    private static int Reject(JournalFileStore store, Action<JournalFileStore> action, string label)
+    {
+        ArgumentNullException.ThrowIfNull(store);
+        ArgumentNullException.ThrowIfNull(action);
+        return Reject(() => action(store), label);
+    }
+
     private static int Reject(Action action, string label)
     {
         try

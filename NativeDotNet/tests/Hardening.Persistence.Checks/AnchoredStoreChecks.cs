@@ -71,7 +71,8 @@ internal static class AnchoredStoreChecks
         var alternate = AuthenticatedJournal.Seal(intent, 1, journalKey);
         File.WriteAllBytes(path, alternate);
         count += Reject(
-            () => store.AdvanceWithVerifiedOriginal(intent, initial, receipt, journalKey, policyKey, catalog),
+            store,
+            currentStore => currentStore.AdvanceWithVerifiedOriginal(intent, initial, receipt, journalKey, policyKey, catalog),
             "same-generation substitution blocks advance");
         count += Check(File.ReadAllBytes(path).SequenceEqual(alternate), "rejected advance preserves evidence");
         File.WriteAllBytes(path, baseline);
@@ -79,9 +80,10 @@ internal static class AnchoredStoreChecks
         count += Check(
             pending.Generation == 2 && store.LoadAnchored(pending, journalKey, catalog).RequiresReconciliation,
             "durable anchored intent");
-        count += Reject(() => store.LoadAnchored(initial, journalKey, catalog), "old anchor cannot load new generation");
+        count += Reject(store, currentStore => currentStore.LoadAnchored(initial, journalKey, catalog), "old anchor cannot load new generation");
         count += Reject(
-            () => store.AdvanceWithVerifiedOriginal(verified, initial, receipt, journalKey, policyKey, catalog),
+            store,
+            currentStore => currentStore.AdvanceWithVerifiedOriginal(verified, initial, receipt, journalKey, policyKey, catalog),
             "stale anchor cannot advance");
         return (pending, receipt, baseline, count);
     }
@@ -104,7 +106,7 @@ internal static class AnchoredStoreChecks
             "anchored intent survives reopening");
         var saved = File.ReadAllBytes(path);
         File.WriteAllBytes(path, baseline);
-        count += Reject(() => store.LoadAnchored(pending, journalKey, catalog), "actual file rollback rejected");
+        count += Reject(store, currentStore => currentStore.LoadAnchored(pending, journalKey, catalog), "actual file rollback rejected");
         File.WriteAllBytes(path, saved);
         var third = store.AdvanceWithVerifiedOriginal(verified, pending, receipt, journalKey, policyKey, catalog);
         var fourth = store.AdvanceWithVerifiedOriginal(verified.Commit(), third, receipt, journalKey, policyKey, catalog);
@@ -112,11 +114,13 @@ internal static class AnchoredStoreChecks
             fourth.Generation == 4 && store.LoadAnchored(fourth, journalKey, catalog).Committed,
             "anchored verified commit");
         count += Reject(
-            () => store.AdvanceWithVerifiedOriginal(verified, fourth, receipt, journalKey, policyKey, catalog),
+            store,
+            currentStore => currentStore.AdvanceWithVerifiedOriginal(verified, fourth, receipt, journalKey, policyKey, catalog),
             "anchored committed state immutable");
         File.WriteAllBytes(Path.Combine(directory, "journal.pending"), [0]);
         count += Reject(
-            () => store.LoadAnchored(fourth, journalKey, catalog),
+            store,
+            currentStore => currentStore.LoadAnchored(fourth, journalKey, catalog),
             "anchored interrupted replacement rejected");
         return count;
     }
@@ -134,6 +138,18 @@ internal static class AnchoredStoreChecks
     }
 
     /// <summary>Checks that invalid anchored records are rejected with their documented exception.</summary>
+    /// <summary>Executes a store-specific rejection test synchronously before the supplied store is disposed.</summary>
+    /// <param name="store">The live fixture store.</param>
+    /// <param name="action">The store operation that must be rejected.</param>
+    /// <param name="label">The test expectation.</param>
+    /// <returns>One passing comparison if the operation is rejected.</returns>
+    private static int Reject(JournalFileStore store, Action<JournalFileStore> action, string label)
+    {
+        ArgumentNullException.ThrowIfNull(store);
+        ArgumentNullException.ThrowIfNull(action);
+        return Reject(() => action(store), label);
+    }
+
     private static int Reject(Action action, string label)
     {
         try
