@@ -27,6 +27,27 @@ public sealed class MutationWireContracts
         Assert.Contains("no operation may execute", inspected.Blockers[^1], StringComparison.Ordinal);
     }
 
+    /// <summary>Retired Restore requests cannot become reset authority through the native wire parser.</summary>
+    [Fact]
+    public void RetiredRestoreActionFailsClosed()
+    {
+        var input = Encoding.UTF8.GetString(Valid());
+        var retired = input.Replace("\"Action\":\"Apply\"", "\"Action\":\"Restore\"", StringComparison.Ordinal);
+        Assert.Throws<InvalidDataException>(() => MutationEnvelopeWireParser.Parse(Encoding.UTF8.GetBytes(retired)));
+    }
+
+    /// <summary>Even structurally valid Reset intent is never execution authorization.</summary>
+    [Fact]
+    public void ResetWireRemainsBlockedAfterParsing()
+    {
+        var input = Encoding.UTF8.GetString(Valid());
+        var reset = input.Replace("\"Action\":\"Apply\"", "\"Action\":\"Reset\"", StringComparison.Ordinal);
+        var intent = MutationEnvelopeWireParser.Parse(Encoding.UTF8.GetBytes(reset));
+        Assert.Equal("Reset", intent.Action);
+        Assert.True(MutationEnvelopeInspector.Inspect(intent).StructurallyValid);
+        Assert.Contains("no operation may execute", MutationEnvelopeInspector.Inspect(intent).Blockers[^1], StringComparison.Ordinal);
+    }
+
     /// <summary>Rejects duplicate JSON properties rather than silently accepting the last value.</summary>
     [Fact]
     public void DuplicateJsonPropertyFailsClosed()

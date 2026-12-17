@@ -27,15 +27,25 @@ public sealed class MutationStreamContracts
         Assert.Contains("no operation may execute", MutationEnvelopeInspector.Inspect(request).Blockers[^1], StringComparison.Ordinal);
     }
 
-    /// <summary>Valid Restore stream syntax cannot bypass the authority blocker.</summary>
+    /// <summary>Valid Reset stream syntax cannot bypass the privileged authority blocker.</summary>
     /// <returns>A task that completes when this inspection contract finishes.</returns>
     [Fact]
-    public async Task ValidRestoreStreamRemainsUnprivileged()
+    public async Task ValidResetStreamRemainsUnprivileged()
+    {
+        using var source = new MemoryStream(Valid("Reset"));
+        var request = await MutationEnvelopeWireParser.ParseAsync(source, CancellationToken.None);
+        Assert.Equal("Reset", request.Action);
+        Assert.Single(MutationEnvelopeInspector.Inspect(request).Blockers);
+    }
+
+    /// <summary>The retired Restore stream action is structurally invalid under REV009.</summary>
+    /// <returns>A task that completes when this rejection contract finishes.</returns>
+    [Fact]
+    public async Task RetiredRestoreStreamIsRejected()
     {
         using var source = new MemoryStream(Valid("Restore"));
-        var request = await MutationEnvelopeWireParser.ParseAsync(source, CancellationToken.None);
-        Assert.Equal("Restore", request.Action);
-        Assert.Single(MutationEnvelopeInspector.Inspect(request).Blockers);
+        await Assert.ThrowsAsync<InvalidDataException>(
+            () => MutationEnvelopeWireParser.ParseAsync(source, CancellationToken.None));
     }
 
     /// <summary>Fragmented reads cannot drop a byte or bypass exact-schema validation.</summary>

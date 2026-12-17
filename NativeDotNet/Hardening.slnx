@@ -1,6 +1,7 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/Hardening.Application/Hardening.Application.csproj" />
+    <Project Path="src/Hardening.Broker/Hardening.Broker.csproj" />
     <Project Path="src/Hardening.Desktop/Hardening.Desktop.csproj" />
     <Project Path="src/Hardening.Domain/Hardening.Domain.csproj" />
     <Project Path="src/Hardening.Persistence/Hardening.Persistence.csproj" />

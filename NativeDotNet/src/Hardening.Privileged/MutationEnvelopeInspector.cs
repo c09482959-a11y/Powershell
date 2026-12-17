@@ -10,7 +10,7 @@ using Hardening.Domain;
 public static class MutationEnvelopeInspector
 {
     private const int MaximumControlCount = 342;
-    private const string TrustBoundaryBlocked = "Trusted installed executable, caller identity, UAC consent, nonreplayable IPC, protected baseline and recovery remain unqualified; no operation may execute.";
+    private const string TrustBoundaryBlocked = "Trusted installed executable, caller identity, UAC consent, nonreplayable IPC, protected managed-ID journal and Windows-default reset qualification remain unqualified; no operation may execute.";
 
     /// <summary>Determines whether a request has the narrow expected structural shape only.</summary>
     /// <param name="request">The untrusted request, possibly null or forged.</param>
@@ -30,9 +30,9 @@ public static class MutationEnvelopeInspector
             problems.Add("Missing operation correlation identity.");
         }
 
-        if (request.Action is not ("Apply" or "Restore"))
+        if (request.Action is not ("Apply" or "Reset"))
         {
-            problems.Add("Unsupported operation. Only Apply or Restore are declared.");
+            problems.Add("Unsupported operation. Only Apply or Reset are declared.");
         }
 
         if (!string.Equals(request.CatalogHash, Catalog.ExpectedHash, StringComparison.Ordinal))

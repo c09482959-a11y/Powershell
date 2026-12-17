@@ -25,14 +25,14 @@ public sealed class MutationEnvelopeContracts
         Assert.Contains("no operation may execute", outcome.Blockers[0], StringComparison.Ordinal);
     }
 
-    /// <summary>Checks that Restore intent never bypasses baseline and recovery gates.</summary>
+    /// <summary>Checks that Reset intent never bypasses managed journal and Windows-default qualification gates.</summary>
     [Fact]
-    public void ValidRestoreIntentAlsoRemainsBlocked()
+    public void ValidResetIntentAlsoRemainsBlocked()
     {
-        var outcome = MutationEnvelopeInspector.Inspect(Valid("Restore"));
+        var outcome = MutationEnvelopeInspector.Inspect(Valid("Reset"));
         Assert.True(outcome.StructurallyValid);
         Assert.Single(outcome.Blockers);
-        Assert.Contains("protected baseline", outcome.Blockers[0], StringComparison.Ordinal);
+        Assert.Contains("Windows-default reset qualification", outcome.Blockers[0], StringComparison.Ordinal);
     }
 
     /// <summary>Rejects a missing envelope without throwing away the authority blocker.</summary>
@@ -74,6 +74,7 @@ public sealed class MutationEnvelopeContracts
     [InlineData("apply")]
     [InlineData("Run")]
     [InlineData("powershell.exe -Command")]
+    [InlineData("Restore")]
     [InlineData("Restore;Apply")]
     public void OnlyExactlyNamedActionsHaveValidShape(string? name)
     {

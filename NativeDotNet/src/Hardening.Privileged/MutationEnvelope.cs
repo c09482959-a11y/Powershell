@@ -9,7 +9,7 @@ namespace Hardening.Privileged;
 /// policy value overrides, arbitrary executables, elevation or write authority.
 /// </summary>
 /// <param name="OperationId">Untrusted correlation identifier, not an authorization credential.</param>
-/// <param name="Action">Only Apply or Restore is a valid declared operation.</param>
+/// <param name="Action">Only Apply or Reset is a valid declared operation.</param>
 /// <param name="CatalogHash">Exact embedded catalog hash claimed by the caller.</param>
 /// <param name="ControlIds">Untrusted requested controls in original catalog order.</param>
 public sealed record MutationEnvelope(
