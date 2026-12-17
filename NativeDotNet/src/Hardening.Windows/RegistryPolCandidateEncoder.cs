@@ -32,7 +32,10 @@ public static class RegistryPolCandidateEncoder
         using var bytes = new MemoryStream();
         using (var writer = new BinaryWriter(bytes, Encoding.Unicode, leaveOpen: true))
         {
-            writer.Write("PReg"u8);
+            writer.Write((byte)'P');
+            writer.Write((byte)'R');
+            writer.Write((byte)'e');
+            writer.Write((byte)'g');
             writer.Write(1U);
             foreach (var row in selected)
             {
