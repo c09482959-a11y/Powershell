@@ -215,10 +215,12 @@ def benchmarks():
         project = path / harness / "Hardening.Benchmarks.csproj"
         run("dotnet", "restore", project, "-p:RestoreLockedMode=false" if name == "reference" else "--locked-mode", cwd=path)
         run("dotnet", "run", "--project", project, "-c", "Release", "--no-restore", "--", "--filter", "*",
-            "--job", "short", "--exporters", "json", "--artifacts", scratch / ("bench-" + name), cwd=path)
+            "--job", "short", "--exporters", "json-full", "--artifacts", scratch / ("bench-" + name), cwd=path)
     # Retain raw framework measurements in the uploaded qualification evidence,
     # without copying generated .csproj files into the source search tree.
     reports = sorted(scratch.rglob("*-report-full.json"))
+    if len(reports) < 2:
+        raise RuntimeError("BenchmarkDotNet full JSON reports are missing")
     for report in reports:
         target = RESULTS / "benchmark-reports" / report.relative_to(scratch)
         target.parent.mkdir(parents=True, exist_ok=True)

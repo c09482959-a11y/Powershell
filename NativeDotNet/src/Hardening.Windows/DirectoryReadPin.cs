@@ -14,33 +14,6 @@ using Microsoft.Win32.SafeHandles;
 /// <summary>Holds directory handles during inspection without establishing trusted path identity or write authority.</summary>
 public sealed class DirectoryReadPin : IDisposable
 {
-    [StructLayout(LayoutKind.Sequential)]
-    private struct Information
-    {
-        public uint Attributes;
-        public uint CreationLow;
-        public uint CreationHigh;
-        public uint AccessLow;
-        public uint AccessHigh;
-        public uint WriteLow;
-        public uint WriteHigh;
-        public uint Volume;
-        public uint SizeHigh;
-        public uint SizeLow;
-        public uint Links;
-        public uint IndexHigh;
-        public uint IndexLow;
-    }
-
-    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, ExactSpelling = true, SetLastError = true)]
-    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
-    private static extern SafeFileHandle CreateFileW(string path, uint access, uint share, nint security, uint disposition, uint flags, nint template);
-
-    [DllImport("kernel32.dll", ExactSpelling = true, SetLastError = true)]
-    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    private static extern bool GetFileInformationByHandle(SafeFileHandle handle, out Information information);
-
     private readonly List<SafeFileHandle> handles = [];
 
     private DirectoryReadPin()
@@ -115,5 +88,32 @@ public sealed class DirectoryReadPin : IDisposable
         }
 
         this.handles.Clear();
+    }
+
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, ExactSpelling = true, SetLastError = true)]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    private static extern SafeFileHandle CreateFileW(string path, uint access, uint share, nint security, uint disposition, uint flags, nint template);
+
+    [DllImport("kernel32.dll", ExactSpelling = true, SetLastError = true)]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool GetFileInformationByHandle(SafeFileHandle handle, out Information information);
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct Information
+    {
+        public uint Attributes;
+        public uint CreationLow;
+        public uint CreationHigh;
+        public uint AccessLow;
+        public uint AccessHigh;
+        public uint WriteLow;
+        public uint WriteHigh;
+        public uint Volume;
+        public uint SizeHigh;
+        public uint SizeLow;
+        public uint Links;
+        public uint IndexHigh;
+        public uint IndexLow;
     }
 }

@@ -19,58 +19,6 @@ public static class SecurityPolicyReader
             .Where(row => string.Equals(row.Kind, "Security", StringComparison.Ordinal))
             .ToFrozenDictionary(row => row.Id, StringComparer.Ordinal);
 
-    [StructLayout(LayoutKind.Sequential)]
-    private struct LsaObjectAttributes
-    {
-        public uint Length;
-        public nint RootDirectory;
-        public nint ObjectName;
-        public uint Attributes;
-        public nint SecurityDescriptor;
-        public nint SecurityQualityOfService;
-    }
-
-    [StructLayout(LayoutKind.Sequential)]
-    private struct LsaString
-    {
-        public ushort Length;
-        public ushort MaximumLength;
-        public nint Buffer;
-    }
-
-    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
-    [DllImport("advapi32.dll", ExactSpelling = true)]
-    private static extern uint LsaOpenPolicy(nint systemName, ref LsaObjectAttributes attributes, uint desiredAccess, out nint policy);
-
-    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
-    [DllImport("advapi32.dll", ExactSpelling = true)]
-    private static extern uint LsaEnumerateAccountsWithUserRight(nint policy, ref LsaString right, out nint buffer, out uint count);
-
-    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
-    [DllImport("advapi32.dll", ExactSpelling = true)]
-    private static extern uint LsaClose(nint handle);
-
-    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
-    [DllImport("advapi32.dll", ExactSpelling = true)]
-    private static extern uint LsaFreeMemory(nint buffer);
-
-    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
-    [DllImport("advapi32.dll", ExactSpelling = true)]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    private static extern bool IsValidSid(nint sid);
-
-    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
-    [DllImport("netapi32.dll", ExactSpelling = true)]
-    private static extern uint NetUserModalsGet(nint server, uint level, out nint buffer);
-
-    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
-    [DllImport("netapi32.dll", ExactSpelling = true)]
-    private static extern uint NetApiBufferFree(nint buffer);
-
-    private static PolicyObservation Unknown(string reason) => new("Unknown - " + reason, Known: false);
-
-    private static PolicyObservation Numeric(uint value) => new(value.ToString(CultureInfo.InvariantCulture), Known: true);
-
     /// <summary>Interprets a reported policy duration using the supplied unit and unlimited-value convention.</summary>
     /// <param name="seconds">The reported duration in seconds.</param>
     /// <param name="unit">The number of seconds in the output unit.</param>
@@ -260,5 +208,57 @@ public static class SecurityPolicyReader
                 _ = LsaClose(handle);
             }
         }
+    }
+
+    private static PolicyObservation Unknown(string reason) => new("Unknown - " + reason, Known: false);
+
+    private static PolicyObservation Numeric(uint value) => new(value.ToString(CultureInfo.InvariantCulture), Known: true);
+
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    [DllImport("advapi32.dll", ExactSpelling = true)]
+    private static extern uint LsaOpenPolicy(nint systemName, ref LsaObjectAttributes attributes, uint desiredAccess, out nint policy);
+
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    [DllImport("advapi32.dll", ExactSpelling = true)]
+    private static extern uint LsaEnumerateAccountsWithUserRight(nint policy, ref LsaString right, out nint buffer, out uint count);
+
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    [DllImport("advapi32.dll", ExactSpelling = true)]
+    private static extern uint LsaClose(nint handle);
+
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    [DllImport("advapi32.dll", ExactSpelling = true)]
+    private static extern uint LsaFreeMemory(nint buffer);
+
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    [DllImport("advapi32.dll", ExactSpelling = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool IsValidSid(nint sid);
+
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    [DllImport("netapi32.dll", ExactSpelling = true)]
+    private static extern uint NetUserModalsGet(nint server, uint level, out nint buffer);
+
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    [DllImport("netapi32.dll", ExactSpelling = true)]
+    private static extern uint NetApiBufferFree(nint buffer);
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct LsaObjectAttributes
+    {
+        public uint Length;
+        public nint RootDirectory;
+        public nint ObjectName;
+        public uint Attributes;
+        public nint SecurityDescriptor;
+        public nint SecurityQualityOfService;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct LsaString
+    {
+        public ushort Length;
+        public ushort MaximumLength;
+        public nint Buffer;
     }
 }
