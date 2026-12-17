@@ -4,7 +4,7 @@ using Microsoft.Coyote.Specifications;
 using Microsoft.Coyote.SystematicTesting;
 
 var configuration = Configuration.Create().WithTestingIterations(100);
-var engine = TestingEngine.Create(configuration, ConcurrentReads);
+using var engine = TestingEngine.Create(configuration, ConcurrentReads);
 engine.Run();
 Console.WriteLine(engine.TestReport);
 return engine.TestReport.NumOfFoundBugs == 0 ? 0 : 1;

@@ -69,8 +69,8 @@ public sealed record SelectionReconciliation(IReadOnlyList<PlannedControl> Contr
         if (managed is not null)
         {
             planned.AddRange(catalog
-                .OrderBy(row => row.Kind switch { "Registry" => 0, "Security" => 1, "Audit" => 2, "Local" => 3, _ => 4 })
                 .Where(row => selected.Contains(row.Id) || managed.Contains(row.Id))
+                .OrderBy(row => row.Kind switch { "Registry" => 0, "Security" => 1, "Audit" => 2, "Local" => 3, _ => 4 })
                 .Select(row => new PlannedControl(
                     row.Id,
                     (selected.Contains(row.Id), managed.Contains(row.Id)) switch

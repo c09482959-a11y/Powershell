@@ -2,7 +2,16 @@ using BenchmarkDotNet.Attributes;
 using BenchmarkDotNet.Running;
 using Hardening.Domain;
 
-BenchmarkSwitcher.FromAssembly(typeof(NativeBenchmarks).Assembly).Run(args);
+namespace Hardening.Benchmarks;
+
+/// <summary>Starts the framework runner for read-only benchmark workloads.</summary>
+internal static class Program
+{
+    private static void Main(string[] args)
+    {
+        BenchmarkSwitcher.FromAssembly(typeof(NativeBenchmarks).Assembly).Run(args);
+    }
+}
 
 /// <summary>Measures catalog integrity verification and preset calculation without policy writes.</summary>
 [MemoryDiagnoser]
@@ -12,7 +21,7 @@ public class NativeBenchmarks
 
     /// <summary>Measures embedded catalog hash validation and parsing.</summary>
     [Benchmark]
-    public IReadOnlyList<CatalogEntry> LoadCatalog() => Catalog.LoadEmbedded();
+    public static IReadOnlyList<CatalogEntry> LoadCatalog() => Catalog.LoadEmbedded();
 
     /// <summary>Measures maximal preset calculation over the admitted catalog.</summary>
     [Benchmark]
