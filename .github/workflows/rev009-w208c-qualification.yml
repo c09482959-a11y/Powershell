@@ -1,0 +1,116 @@
+name: REV009 W208C exact-source qualification (UNADMITTED)
+on:
+  push:
+    branches:
+      - qualification/rev009-w208c-unadmitted
+  pull_request:
+    paths:
+      - 'UnadmittedCandidates/REV009_W208C/**'
+      - '.github/ci/qualify_rev009_w208c.py'
+      - '.github/ci/rev009-w208c-source-manifest.json'
+      - '.github/workflows/rev009-w208c-qualification.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  candidate:
+    name: ${{ matrix.name }}
+    runs-on: windows-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: "01 Exact source manifest"
+            lane: source
+          - name: "02 Strict compile"
+            lane: strict
+          - name: "03 .NET analyzers"
+            lane: analyzers
+          - name: "04 Formatting"
+            lane: format
+          - name: "05 xUnit framework"
+            lane: framework
+          - name: "06 Domain checks"
+            lane: domain
+          - name: "07 Persistence checks"
+            lane: persistence
+          - name: "08 Windows read-only checks"
+            lane: windows
+          - name: "09 WPF read-only selfcheck"
+            lane: ui
+          - name: "10 Recovery Inspector selfcheck"
+            lane: recovery
+          - name: "11 NuGet advisory"
+            lane: nuget
+          - name: "12 Native self-contained publish"
+            lane: publish
+          - name: "13 Architecture gates"
+            lane: architecture
+          - name: "14 Mutation testing"
+            lane: mutation
+          - name: "15 Performance acceptance"
+            lane: performance
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1
+        with:
+          global-json-file: UnadmittedCandidates/REV009_W208C/global.json
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.13'
+      - name: Verify 199-source SHA manifest and run actual lane
+        run: python .github/ci/qualify_rev009_w208c.py ${{ matrix.lane }}
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: ${{ matrix.lane == 'publish' }}
+        with:
+          name: rev009-w208c-unadmitted-compiled-artifact
+          path: UnadmittedCandidates/REV009_W208C/qualification-results
+          if-no-files-found: error
+  codeql:
+    name: '16 CodeQL security and quality (candidate)'
+    runs-on: windows-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      security-events: write
+      actions: read
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1
+        with:
+          global-json-file: UnadmittedCandidates/REV009_W208C/global.json
+      - uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c
+        with:
+          languages: csharp
+          build-mode: manual
+          queries: security-and-quality
+      - name: Build exact candidate (no policy writes)
+        working-directory: UnadmittedCandidates/REV009_W208C
+        run: dotnet restore Hardening.sln --locked-mode && dotnet build Hardening.sln -c Release --no-restore
+      - uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c
+  semgrep:
+    name: '17 Semgrep (candidate)'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.13'
+      - run: python -m pip install semgrep==1.189.0
+      - run: semgrep scan --config p/csharp --error --strict --metrics off UnadmittedCandidates/REV009_W208C
