@@ -168,28 +168,10 @@ public static class AuditReportReader
 
         using var process = Process.Start(info) ?? throw new InvalidOperationException("Audit query could not start.");
         using var cancellation = new CancellationTokenSource(TimeSpan.FromSeconds(10));
-        async Task<string> Bounded(StreamReader stream)
-        {
-            var builder = new System.Text.StringBuilder();
-            var buffer = new char[4096];
-            int n;
-            while ((n = await stream.ReadAsync(buffer.AsMemory(), cancellation.Token).ConfigureAwait(false)) > 0)
-            {
-                if (builder.Length + n > 200_000)
-                {
-                    throw new InvalidDataException("Audit output limit.");
-                }
-
-                builder.Append(buffer, 0, n);
-            }
-
-            return builder.ToString();
-        }
-
+        var stdout = ReadBoundedAsync(process.StandardOutput, cancellation.Token);
+        var stderr = ReadBoundedAsync(process.StandardError, cancellation.Token);
         try
         {
-            var stdout = Bounded(process.StandardOutput);
-            var stderr = Bounded(process.StandardError);
             await process.WaitForExitAsync(cancellation.Token).ConfigureAwait(false);
             var output = await stdout.ConfigureAwait(false);
             var error = await stderr.ConfigureAwait(false);
@@ -205,9 +187,38 @@ public static class AuditReportReader
             if (!process.HasExited)
             {
                 process.Kill(entireProcessTree: false);
-                await process.WaitForExitAsync().ConfigureAwait(false);
+                await process.WaitForExitAsync(CancellationToken.None).ConfigureAwait(false);
+            }
+
+            // Join both bounded readers before the source, process and its pipes are disposed.
+            // On a failed read, the enclosing caller will fail closed to native-only observations.
+            try
+            {
+                await Task.WhenAll(stdout, stderr).ConfigureAwait(false);
+            }
+            catch (Exception ex) when (ex is OperationCanceledException or IOException or InvalidDataException or ObjectDisposedException)
+            {
+                // Cleanup already observed both tasks; do not overwrite the primary failure.
             }
         }
+    }
+
+    private static async Task<string> ReadBoundedAsync(StreamReader stream, CancellationToken token)
+    {
+        var builder = new System.Text.StringBuilder();
+        var buffer = new char[4096];
+        int n;
+        while ((n = await stream.ReadAsync(buffer.AsMemory(), token).ConfigureAwait(false)) > 0)
+        {
+            if (builder.Length + n > 200_000)
+            {
+                throw new InvalidDataException("Audit output limit.");
+            }
+
+            builder.Append(buffer, 0, n);
+        }
+
+        return builder.ToString();
     }
 
     private static bool InvalidReportIdentity(string value)

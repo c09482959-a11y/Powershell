@@ -6,6 +6,7 @@ import os
 import subprocess
 import shutil
 import tempfile
+import urllib.request
 import zipfile
 import sys
 import xml.etree.ElementTree as ET
@@ -161,19 +162,61 @@ def prepare_baseline():
     global _BASELINE_SOURCE
     if _BASELINE_SOURCE is not None:
         return _BASELINE_SOURCE
-    # This commit is the pinned provisional reference, not a released binary.
+    # This byte-pinned historical commit is a provisional regression reference,
+    # not a released binary or permission to skip the benchmark gate.
     commit = "d014df8d1619a213950263879cf2a958a37434e2"
     workspace = Path(tempfile.mkdtemp(prefix="hardening-reference-"))
     archive = workspace / "reference-source.zip"
-    extract = workspace / "source"
-    run("git", "fetch", "--depth=1", "origin", commit, cwd=ROOT.parent)
-    run("git", "archive", "--format=zip", f"--output={archive}", commit, "NativeDotNet", cwd=ROOT.parent)
+    extract = workspace / "source" / "NativeDotNet"
+    extract.mkdir(parents=True)
+    url = f"https://github.com/c09482959-a11y/Powershell/archive/{commit}.zip"
+    request = urllib.request.Request(url, headers={"User-Agent": "WindowsHardening-ExactSource-Qualification"})
+    with urllib.request.urlopen(request, timeout=45) as response, archive.open("wb") as output:
+        total = 0
+        while True:
+            chunk = response.read(1024 * 1024)
+            if not chunk:
+                break
+            total += len(chunk)
+            if total > 20_000_000:
+                raise RuntimeError("Pinned baseline archive exceeds the bounded download limit")
+            output.write(chunk)
     with zipfile.ZipFile(archive) as source:
-        source.extractall(extract)
-    _BASELINE_SOURCE = extract / "NativeDotNet"
-    if not _BASELINE_SOURCE.is_dir():
-        raise RuntimeError("Exact pinned reference source absent after extraction")
+        entries = [entry for entry in source.infolist() if not entry.is_dir()]
+        roots = {entry.filename.split("/")[0] for entry in entries}
+        if len(roots) != 1:
+            raise RuntimeError("Unexpected pinned baseline archive layout")
+        prefix = roots.pop() + "/NativeDotNet/"
+        admitted = 0
+        for entry in entries:
+            if not entry.filename.startswith(prefix):
+                continue
+            relative = Path(entry.filename[len(prefix):])
+            if not relative.parts or relative.is_absolute() or ".." in relative.parts:
+                raise RuntimeError("Unsafe path in pinned baseline archive")
+            if (entry.external_attr >> 16) & 0o170000 == 0o120000:
+                raise RuntimeError("Symlinks are prohibited in historical source")
+            if entry.file_size > 2_000_000:
+                raise RuntimeError("Unexpected oversized historical source member")
+            target = extract / relative
+            target.parent.mkdir(parents=True, exist_ok=True)
+            with source.open(entry) as source_file, target.open("wb") as copied:
+                shutil.copyfileobj(source_file, copied)
+            admitted += 1
+        if admitted < 10:
+            raise RuntimeError("Pinned source extraction incomplete")
+    required = {
+        "src/Hardening.Domain/Resources/Catalog.json": "2072a5b4a00838d8cdafcaa5694edb03925450e13f284ceadcf4742e832cfe88",
+        "src/Hardening.Domain/Hardening.Domain.csproj": "a356a028c08df197311ceddbb8247ff41d4241dc603a7fbe0b015eff9bcdc414",
+        "src/Hardening.Domain/Catalog.cs": "3484fa1bee75e0bde83c65474ae18c8526a2950634cde916918d7b502fff7bb3",
+    }
+    for relative, expected in required.items():
+        candidate = extract / relative
+        if not candidate.is_file() or hashlib.sha256(candidate.read_bytes()).hexdigest() != expected:
+            raise RuntimeError("Historical reference hash mismatch: " + relative)
+    _BASELINE_SOURCE = extract
     return _BASELINE_SOURCE
+
 
 def api_compat():
     base = prepare_baseline()
@@ -215,7 +258,10 @@ def benchmarks():
             "--job", "short", "--exporters", "json", "--artifacts", RESULTS / ("bench-" + name), cwd=path)
     def means(name):
         output = {}
-        for report in (RESULTS / ("bench-" + name)).rglob("*-report-full.json"):
+        directory = RESULTS / ("bench-" + name)
+        reports = sorted(directory.rglob("*-report-full.json")) + sorted(
+            directory.rglob("*-report-full-compressed.json"))
+        for report in reports:
             for bench in json.loads(report.read_text(encoding="utf-8-sig")).get("Benchmarks", []):
                 stats = bench.get("Statistics") or {}
                 if stats.get("Mean"):
