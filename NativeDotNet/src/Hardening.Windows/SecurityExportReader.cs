@@ -133,14 +133,23 @@ public static class SecurityExportReader
         {
             if (dir is not null)
             {
-                try
-                {
-                    // Delete only known output files and never recurse.
-                    File.Delete(Path.Combine(dir, "policy.inf")); File.Delete(Path.Combine(dir, "export.log")); Directory.Delete(dir, recursive: false);
-                }
-                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Security.SecurityException)
-                { /* Cleanup failure is not evidence of a successful policy read. */ }
+                CleanupExportFiles(dir);
             }
+        }
+    }
+
+    private static void CleanupExportFiles(string directory)
+    {
+        try
+        {
+            // Delete only known output files and never recurse.
+            File.Delete(Path.Combine(directory, "policy.inf"));
+            File.Delete(Path.Combine(directory, "export.log"));
+            Directory.Delete(directory, recursive: false);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Security.SecurityException)
+        {
+            // Cleanup failure is not evidence of a successful policy read.
         }
     }
 
