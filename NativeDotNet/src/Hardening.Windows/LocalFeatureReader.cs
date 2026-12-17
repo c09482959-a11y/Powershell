@@ -159,7 +159,9 @@ public static class LocalFeatureReader
     {
         try
         {
-            using var searcher = new ManagementObjectSearcher(new ManagementScope(@"root\cimv2"), new ObjectQuery("SELECT SettingID,TcpipNetbiosOptions FROM Win32_NetworkAdapterConfiguration WHERE IPEnabled = TRUE"),
+            using var searcher = new ManagementObjectSearcher(
+                new ManagementScope(@"root\cimv2"),
+                new ObjectQuery("SELECT SettingID,TcpipNetbiosOptions FROM Win32_NetworkAdapterConfiguration WHERE IPEnabled = TRUE"),
                 new System.Management.EnumerationOptions { Timeout = TimeSpan.FromSeconds(10), ReturnImmediately = true });
             using var results = searcher.Get();
             var adapters = new List<AdapterOption>();

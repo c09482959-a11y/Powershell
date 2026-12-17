@@ -13,27 +13,10 @@ using Hardening.Domain;
 /// <summary>Provides read-only observations of system audit subcategory policy.</summary>
 public static class AuditPolicyReader
 {
-    [StructLayout(LayoutKind.Sequential)]
-    private struct AuditInformation
-    {
-        public Guid Subcategory;
-        public uint Flags;
-        public Guid Category;
-    }
-
     private static readonly FrozenDictionary<string, CatalogEntry> AdmittedAuditById =
         Catalog.LoadEmbedded()
             .Where(row => string.Equals(row.Kind, "Audit", StringComparison.Ordinal))
             .ToFrozenDictionary(row => row.Id, StringComparer.Ordinal);
-
-    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
-    [DllImport("advapi32.dll", ExactSpelling = true, SetLastError = true)]
-    [return: MarshalAs(UnmanagedType.U1)]
-    private static extern bool AuditQuerySystemPolicy(in Guid subcategory, uint count, out nint policy);
-
-    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
-    [DllImport("advapi32.dll", ExactSpelling = true)]
-    private static extern void AuditFree(nint buffer);
 
     /// <summary>Interprets supported audit-policy flags.</summary>
     /// <param name="flags">The reported audit-policy flags.</param>
@@ -90,5 +73,22 @@ public static class AuditPolicyReader
                 AuditFree(buffer);
             }
         }
+    }
+
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    [DllImport("advapi32.dll", ExactSpelling = true, SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.U1)]
+    private static extern bool AuditQuerySystemPolicy(in Guid subcategory, uint count, out nint policy);
+
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    [DllImport("advapi32.dll", ExactSpelling = true)]
+    private static extern void AuditFree(nint buffer);
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct AuditInformation
+    {
+        public Guid Subcategory;
+        public uint Flags;
+        public Guid Category;
     }
 }

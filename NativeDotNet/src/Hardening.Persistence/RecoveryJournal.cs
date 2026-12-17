@@ -35,10 +35,6 @@ public sealed record RecoveryJournal
     /// <summary>Gets a value indicating whether the recorded phases require reconciliation.</summary>
     public bool RequiresReconciliation => !this.Committed && this.Steps.Any(s => s.Phase != StepPhase.Captured);
 
-    private static bool Digest(string value) => value.Length == 64 && value.All(c => char.IsAsciiHexDigit(c));
-
-    private static int Order(CatalogEntry row) => row.Kind switch { "Registry" => 0, "Security" => 1, "Audit" => 2, "Local" => 3, _ => throw new InvalidDataException("Unknown control kind.") };
-
     /// <summary>Constructs a journal from validated captured-step records.</summary>
     /// <param name="operationId">The operation identifier.</param>
     /// <param name="catalogHash">The recorded catalog hash.</param>
@@ -135,6 +131,10 @@ public sealed record RecoveryJournal
 
         return new(this.OperationId, this.CatalogHash, this.Steps, committed: true);
     }
+
+    private static bool Digest(string value) => value.Length == 64 && value.All(c => char.IsAsciiHexDigit(c));
+
+    private static int Order(CatalogEntry row) => row.Kind switch { "Registry" => 0, "Security" => 1, "Audit" => 2, "Local" => 3, _ => throw new InvalidDataException("Unknown control kind.") };
 
     /// <summary>Validates captured step identity shape and population before accepting recovery evidence.</summary>
     /// <param name="steps">The captured records to validate.</param>

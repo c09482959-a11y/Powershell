@@ -75,50 +75,6 @@ internal static class RegistrySnapshotDecoder
         return new(Exists: true, kind.Value, decoded);
     }
 
-    private static System.Collections.ObjectModel.ReadOnlyCollection<string> DecodeMultiString(XElement value)
-    {
-        if (value.Name != Ns + "Obj")
-        {
-            throw new InvalidDataException("Expected multi-string object.");
-        }
-
-        var list = LegacyXmlShape.RequireOne(value.Elements(Ns + "LST"), "Missing multi-string list.");
-        if (value.Elements().Any(element => element.Name != Ns + "LST" && element.Name != Ns + "TN" && element.Name != Ns + "TNRef"))
-        {
-            throw new InvalidDataException("Unsupported multi-string metadata.");
-        }
-
-        var items = new List<string>();
-        foreach (var item in list.Elements())
-        {
-            if (items.Count >= 65536)
-            {
-                throw new InvalidDataException("Oversized multi-string.");
-            }
-
-            if (item.Name != Ns + "S" || item.HasElements)
-            {
-                throw new InvalidDataException("Unsupported multi-string member.");
-            }
-
-            items.Add(DecodeString(item.Value));
-        }
-
-        return Array.AsReadOnly(items.ToArray());
-    }
-
-    private static string DecodeBinary(string raw)
-    {
-        try
-        {
-            return Convert.ToHexString(Convert.FromBase64String(raw));
-        }
-        catch (FormatException ex)
-        {
-            throw new InvalidDataException("Invalid binary snapshot encoding.", ex);
-        }
-    }
-
     // Single-pass CLIXML code-unit unescaping. An escaped underscore is not decoded twice.
 
     /// <summary>Decodes supported escaped string content in a single pass.</summary>
@@ -172,5 +128,49 @@ internal static class RegistrySnapshotDecoder
         }
 
         return value;
+    }
+
+    private static System.Collections.ObjectModel.ReadOnlyCollection<string> DecodeMultiString(XElement value)
+    {
+        if (value.Name != Ns + "Obj")
+        {
+            throw new InvalidDataException("Expected multi-string object.");
+        }
+
+        var list = LegacyXmlShape.RequireOne(value.Elements(Ns + "LST"), "Missing multi-string list.");
+        if (value.Elements().Any(element => element.Name != Ns + "LST" && element.Name != Ns + "TN" && element.Name != Ns + "TNRef"))
+        {
+            throw new InvalidDataException("Unsupported multi-string metadata.");
+        }
+
+        var items = new List<string>();
+        foreach (var item in list.Elements())
+        {
+            if (items.Count >= 65536)
+            {
+                throw new InvalidDataException("Oversized multi-string.");
+            }
+
+            if (item.Name != Ns + "S" || item.HasElements)
+            {
+                throw new InvalidDataException("Unsupported multi-string member.");
+            }
+
+            items.Add(DecodeString(item.Value));
+        }
+
+        return Array.AsReadOnly(items.ToArray());
+    }
+
+    private static string DecodeBinary(string raw)
+    {
+        try
+        {
+            return Convert.ToHexString(Convert.FromBase64String(raw));
+        }
+        catch (FormatException ex)
+        {
+            throw new InvalidDataException("Invalid binary snapshot encoding.", ex);
+        }
     }
 }
