@@ -51,7 +51,12 @@ public static class GuestAccountReader
             }
         }
 
-        return guests.Count == 1 ? new(guests[0].Disabled ? "0" : "1", Known: true) : new("Unknown - guest SID absent or ambiguous", Known: false);
+        if (guests.Count != 1)
+        {
+            return new("Unknown - guest SID absent or ambiguous", Known: false);
+        }
+
+        return new(guests[0].Disabled ? "0" : "1", Known: true);
     }
 
     /// <summary>Queries local account observations without changing account state.</summary>

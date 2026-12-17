@@ -87,13 +87,11 @@ public static class MutationEnvelopeWireParser
         }
 
         var seen = new HashSet<string>(StringComparer.Ordinal);
-        foreach (var property in root.EnumerateObject())
+        if (root.EnumerateObject().Any(property =>
+            !seen.Add(property.Name) ||
+            property.Name is not ("OperationId" or "Action" or "CatalogHash" or "ControlIds")))
         {
-            if (!seen.Add(property.Name) ||
-                property.Name is not ("OperationId" or "Action" or "CatalogHash" or "ControlIds"))
-            {
-                throw new InvalidDataException("Duplicate or unsupported operation field.");
-            }
+            throw new InvalidDataException("Duplicate or unsupported operation field.");
         }
 
         if (seen.Count != 4)

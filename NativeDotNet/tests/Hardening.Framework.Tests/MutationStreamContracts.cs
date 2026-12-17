@@ -256,10 +256,10 @@ public sealed class MutationStreamContracts
             this.cancellation = cancellation;
         }
 
-        public override ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default)
+        public override async ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default)
         {
-            var result = base.ReadAsync(buffer, CancellationToken.None);
-            this.cancellation.Cancel();
+            var result = await base.ReadAsync(buffer, CancellationToken.None).ConfigureAwait(false);
+            await this.cancellation.CancelAsync().ConfigureAwait(false);
             return result;
         }
     }

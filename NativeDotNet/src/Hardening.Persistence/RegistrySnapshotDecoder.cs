@@ -127,17 +127,19 @@ internal static class RegistrySnapshotDecoder
     internal static string DecodeString(string raw)
     {
         var result = new StringBuilder(raw.Length);
-        for (int i = 0; i < raw.Length; i++)
+        int i = 0;
+        while (i < raw.Length)
         {
             if (raw[i] == '_' && i + 6 < raw.Length && raw[i + 1] == 'x' && raw[i + 6] == '_' &&
                 ushort.TryParse(raw.AsSpan(i + 2, 4), NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out var code))
             {
                 result.Append((char)code);
-                i += 6;
+                i += 7;
             }
             else
             {
                 result.Append(raw[i]);
+                i++;
             }
         }
 
@@ -147,18 +149,25 @@ internal static class RegistrySnapshotDecoder
             throw new InvalidDataException("Embedded NUL is not a qualified registry string.");
         }
 
-        for (int i = 0; i < value.Length; i++)
+        int position = 0;
+        while (position < value.Length)
         {
-            if (char.IsHighSurrogate(value[i]))
+            if (char.IsHighSurrogate(value[position]))
             {
-                if (++i >= value.Length || !char.IsLowSurrogate(value[i]))
+                if (position + 1 >= value.Length || !char.IsLowSurrogate(value[position + 1]))
                 {
                     throw new InvalidDataException("Unpaired UTF-16 surrogate.");
                 }
+
+                position += 2;
             }
-            else if (char.IsLowSurrogate(value[i]))
+            else if (char.IsLowSurrogate(value[position]))
             {
                 throw new InvalidDataException("Unpaired UTF-16 surrogate.");
+            }
+            else
+            {
+                position++;
             }
         }
 

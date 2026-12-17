@@ -54,7 +54,17 @@ public sealed class RegistryPolicy
         var result = new RegistryPolicy();
         int pos = 8;
         void Need(int n) { if (n < 0 || n > bytes.Length - pos) throw new InvalidDataException("Truncated Registry.pol."); }
-        void Token(char c) { Need(2); if (BinaryPrimitives.ReadUInt16LittleEndian(bytes.AsSpan(pos, 2)) != c) throw new InvalidDataException("Malformed Registry.pol separator."); pos += 2; }
+        void Token(char c)
+        {
+            Need(2);
+            if (BinaryPrimitives.ReadUInt16LittleEndian(bytes.AsSpan(pos, 2)) != c)
+            {
+                throw new InvalidDataException("Malformed Registry.pol separator.");
+            }
+
+            pos += 2;
+        }
+
         uint Number() { Need(4); var n = BinaryPrimitives.ReadUInt32LittleEndian(bytes.AsSpan(pos, 4)); pos += 4; return n; }
 
         while (pos < bytes.Length)

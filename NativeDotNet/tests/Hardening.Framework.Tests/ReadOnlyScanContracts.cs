@@ -132,7 +132,7 @@ public sealed class ReadOnlyScanContracts
             concurrency: 2,
             stop.Token);
         await started.Task.WaitAsync(TimeSpan.FromSeconds(5));
-        stop.Cancel();
+        await stop.CancelAsync();
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => scan);
     }
 
@@ -146,14 +146,14 @@ public sealed class ReadOnlyScanContracts
         await Assert.ThrowsAnyAsync<OperationCanceledException>(
             () => ReadOnlyScanCoordinator.ScanAsync(
                 Catalog.LoadEmbedded(),
-                (_, _) =>
+                async (_, _) =>
                 {
                     if (Interlocked.Increment(ref visited) == 342)
                     {
-                        stop.Cancel();
+                        await stop.CancelAsync().ConfigureAwait(true);
                     }
 
-                    return Task.FromResult((new PolicyObservation("Configured", Known: true), new RegistryObservation("Live", Known: true)));
+                    return (new PolicyObservation("Configured", Known: true), new RegistryObservation("Live", Known: true));
                 },
                 concurrency: 1,
                 stop.Token));
@@ -180,7 +180,7 @@ public sealed class ReadOnlyScanContracts
         try
         {
             await started.Task.WaitAsync(TimeSpan.FromSeconds(5));
-            stop.Cancel();
+            await stop.CancelAsync();
             await Assert.ThrowsAnyAsync<OperationCanceledException>(
                 () => scan.WaitAsync(TimeSpan.FromSeconds(5)));
         }
@@ -260,7 +260,7 @@ public sealed class ReadOnlyScanContracts
     public async Task PrecanceledScanDoesNotInvokeObserver()
     {
         using var stop = new CancellationTokenSource();
-        stop.Cancel();
+        await stop.CancelAsync();
         int called = 0;
         await Assert.ThrowsAnyAsync<OperationCanceledException>(
             () => ReadOnlyScanCoordinator.ScanAsync(
