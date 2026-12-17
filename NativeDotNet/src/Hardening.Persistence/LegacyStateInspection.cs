@@ -25,16 +25,70 @@ public static class LegacyStateInspection
         using var reader = XmlReader.Create(input, settings);
         var doc = XDocument.Load(reader, LoadOptions.None);
         LegacyXmlShape.ValidateDepth(doc);
+        var fields = ReadFields(doc);
+
+        string Scalar(string name, string tag)
+        {
+            if (!fields.TryGetValue(name, out var field) || field.Name != Ns + tag || field.HasElements)
+            {
+                throw new InvalidDataException("Invalid state property: " + name);
+            }
+
+            return field.Value;
+        }
+
+        if (fields.Count != 8 || !string.Equals(Scalar("Schema", "I32"), "1", StringComparison.Ordinal))
+        {
+            throw new InvalidDataException("Unsupported state schema or property set.");
+        }
+
+        var hash = Scalar("CatalogHash", "S");
+        if (!hash.Equals(Catalog.ExpectedHash, StringComparison.OrdinalIgnoreCase))
+        {
+            throw new InvalidDataException("Legacy catalog hash mismatch.");
+        }
+
+        var pending = Scalar("Pending", "B") switch { "true" => true, "false" => false, _ => throw new InvalidDataException("Invalid pending marker.") };
+        var preset = Scalar("Preset", "S");
+        var mode = Scalar("Mode", "S");
+        if (preset is not ("Minimum" or "Medium" or "Maximal") || mode is not ("Minimum" or "Medium" or "Maximal" or "Custom"))
+        {
+            throw new InvalidDataException("Invalid selection mode.");
+        }
+
+        _ = Scalar("RunDir", "S"); // never follow or execute a path from state.
+        var ids = catalog.Select(r => r.Id).ToFrozenSet(StringComparer.Ordinal);
+        XElement Container(string name, string tag)
+        {
+            if (!fields.TryGetValue(name, out var field) || field.Name != Ns + "Obj")
+            {
+                throw new InvalidDataException("Invalid state container: " + name);
+            }
+
+            return LegacyXmlShape.RequireOne(field.Elements(Ns + tag), "Unsupported state container: " + name);
+        }
+
+        var desired = ReadDesiredIds(Container("Desired", "LST"), ids);
+        var managed = ReadManagedIds(Container("Managed", "DCT"), ids);
+
+        // Nested prior values, ACLs and journal reconciliation remain unqualified.
+        return new(1, hash, pending, preset, mode, desired.Count, managed.Count, Array.AsReadOnly(desired.Order(StringComparer.Ordinal).ToArray()), Array.AsReadOnly(managed.Order(StringComparer.Ordinal).ToArray()));
+    }
+
+    private static Dictionary<string, XElement> ReadFields(XDocument doc)
+    {
         var root = doc.Root ?? throw new InvalidDataException("Missing state root.");
         if (root.Name != Ns + "Objs")
         {
             throw new InvalidDataException("Unsupported CLIXML root.");
         }
+
         var obj = LegacyXmlShape.RequireOne(root.Elements(), "Expected one state object.");
         if (obj.Name != Ns + "Obj")
         {
             throw new InvalidDataException("Expected one state object.");
         }
+
         var props = LegacyXmlShape.RequireOne(obj.Elements(Ns + "MS"), "Missing state properties.");
         var fields = new Dictionary<string, XElement>(StringComparer.Ordinal);
         foreach (var child in props.Elements())
@@ -46,47 +100,7 @@ public static class LegacyStateInspection
             }
         }
 
-        string Scalar(string name, string tag)
-        {
-            if (!fields.TryGetValue(name, out var field) || field.Name != Ns + tag || field.HasElements)
-            {
-                throw new InvalidDataException("Invalid state property: " + name);
-            }
-            return field.Value;
-        }
-
-        if (fields.Count != 8 || !string.Equals(Scalar("Schema", "I32"), "1", StringComparison.Ordinal))
-        {
-            throw new InvalidDataException("Unsupported state schema or property set.");
-        }
-        var hash = Scalar("CatalogHash", "S");
-        if (!hash.Equals(Catalog.ExpectedHash, StringComparison.OrdinalIgnoreCase))
-        {
-            throw new InvalidDataException("Legacy catalog hash mismatch.");
-        }
-        var pending = Scalar("Pending", "B") switch { "true" => true, "false" => false, _ => throw new InvalidDataException("Invalid pending marker.") };
-        var preset = Scalar("Preset", "S");
-        var mode = Scalar("Mode", "S");
-        if (preset is not ("Minimum" or "Medium" or "Maximal") || mode is not ("Minimum" or "Medium" or "Maximal" or "Custom"))
-        {
-            throw new InvalidDataException("Invalid selection mode.");
-        }
-        _ = Scalar("RunDir", "S"); // never follow or execute a path from state.
-        var ids = catalog.Select(r => r.Id).ToFrozenSet(StringComparer.Ordinal);
-        XElement Container(string name, string tag)
-        {
-            if (!fields.TryGetValue(name, out var field) || field.Name != Ns + "Obj")
-            {
-                throw new InvalidDataException("Invalid state container: " + name);
-            }
-            return LegacyXmlShape.RequireOne(field.Elements(Ns + tag), "Unsupported state container: " + name);
-        }
-
-        var desired = ReadDesiredIds(Container("Desired", "LST"), ids);
-        var managed = ReadManagedIds(Container("Managed", "DCT"), ids);
-
-        // Nested prior values, ACLs and journal reconciliation remain unqualified.
-        return new(1, hash, pending, preset, mode, desired.Count, managed.Count, Array.AsReadOnly(desired.Order(StringComparer.Ordinal).ToArray()), Array.AsReadOnly(managed.Order(StringComparer.Ordinal).ToArray()));
+        return fields;
     }
 
     private static HashSet<string> ReadDesiredIds(XElement list, FrozenSet<string> admitted)

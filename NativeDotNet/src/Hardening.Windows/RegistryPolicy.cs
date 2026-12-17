@@ -63,6 +63,7 @@ public sealed class RegistryPolicy
                 throw new InvalidDataException("Truncated Registry.pol.");
             }
         }
+
         void Token(char c)
         {
             Need(2);
@@ -74,13 +75,7 @@ public sealed class RegistryPolicy
             pos += 2;
         }
 
-        uint Number()
-        {
-            Need(4);
-            var number = BinaryPrimitives.ReadUInt32LittleEndian(bytes.AsSpan(pos, 4));
-            pos += 4;
-            return number;
-        }
+        uint Number() => ReadNumber(bytes, ref pos);
 
         while (pos < bytes.Length)
         {
@@ -106,6 +101,18 @@ public sealed class RegistryPolicy
         }
 
         return result;
+    }
+
+    private static uint ReadNumber(byte[] bytes, ref int position)
+    {
+        if (position < 0 || position > bytes.Length - 4)
+        {
+            throw new InvalidDataException("Truncated Registry.pol.");
+        }
+
+        var number = BinaryPrimitives.ReadUInt32LittleEndian(bytes.AsSpan(position, 4));
+        position += 4;
+        return number;
     }
 
     private static string ReadField(byte[] bytes, ref int position)
