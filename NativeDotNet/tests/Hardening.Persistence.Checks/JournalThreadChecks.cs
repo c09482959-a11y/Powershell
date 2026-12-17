@@ -68,7 +68,7 @@ internal static class JournalThreadChecks
 
             var first = Task.Run(Attempt);
             var second = Task.Run(Attempt);
-            Task.WaitAll(new Task[] { first, second });
+            Task.WaitAll(first, second);
             var results = new[] { first.Result, second.Result };
             check(results.Where(r => r is not null).Take(2).Count() == 1, "same-instance concurrent advancement serialized");
             var anchor = results.OfType<JournalAnchor>().Single();

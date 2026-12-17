@@ -41,7 +41,7 @@ internal static class LocalFeatureChecks
         Check(LocalFeatureReader.DecodeAdapter(id: null, option: 2u) is null, "missing NetBIOS adapter identifier rejected");
         Check(LocalFeatureReader.DecodeAdapter(id: a.ToString(), option: null) is null, "missing NetBIOS setting rejected");
         Check(LocalFeatureReader.DecodeAdapter(a.ToString(), 3u) is null, "invalid NetBIOS setting rejected");
-        Check(LocalFeatureReader.DecodeAdapter(default(Guid).ToString(), 2u) is null, "empty NetBIOS adapter identifier rejected");
+        Check(LocalFeatureReader.DecodeAdapter(Guid.Empty.ToString(), 2u) is null, "empty NetBIOS adapter identifier rejected");
         Check(LocalFeatureReader.DecodeAdapter("not-a-guid", 2u) is null, "malformed NetBIOS adapter identifier rejected");
         Check(LocalFeatureReader.DecodeAdapter(a.ToString(), "2") is null, "string NetBIOS setting type rejected");
         Check(LocalFeatureReader.DecodeAdapter(a.ToString(), 2) is null, "signed NetBIOS setting type rejected");

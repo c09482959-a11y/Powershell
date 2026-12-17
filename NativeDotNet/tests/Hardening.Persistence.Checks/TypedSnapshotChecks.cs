@@ -30,7 +30,7 @@ internal static class TypedSnapshotChecks
             Console.WriteLine("PASS " + label);
         }
 
-        string Fixture(string exists, string kind, string value) => $"""
+        static string Fixture(string exists, string kind, string value) => $"""
 <Objs xmlns="http://schemas.microsoft.com/powershell/2004/04"><Obj><MS>
 <I32 N="Schema">1</I32><S N="CatalogHash">{Catalog.ExpectedHash}</S><B N="Pending">true</B>
 <S N="Preset">Minimum</S><S N="Mode">Custom</S><S N="RunDir">fixture</S><Obj N="Desired"><LST><S>R001</S></LST></Obj>
@@ -61,7 +61,7 @@ internal static class TypedSnapshotChecks
             throw new InvalidOperationException("Accepted " + label);
         }
 
-        string K(string k) => "<S N=\"Value\">" + k + "</S>";
+        static string K(string k) => "<S N=\"Value\">" + k + "</S>";
         const string nil = "<Nil N=\"Value\"/>";
         Check(Read(Fixture("false", nil, nil)) == new RegistrySnapshotValue(Exists: false, Kind: null, Value: null), "absent live value");
         Check(string.Equals(Read(Fixture("true", K("DWord"), "<I32 N=\"Value\">-1</I32>")).Value, "4294967295", StringComparison.Ordinal), "DWORD bit preservation");

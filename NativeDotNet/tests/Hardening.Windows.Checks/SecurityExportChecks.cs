@@ -28,7 +28,7 @@ internal static class SecurityExportChecks
         }
 
         var catalog = Catalog.LoadEmbedded();
-        byte[] Encode(string text) => Encoding.Unicode.GetPreamble().Concat(Encoding.Unicode.GetBytes(text)).ToArray();
+        static byte[] Encode(string text) => Encoding.Unicode.GetPreamble().Concat(Encoding.Unicode.GetBytes(text)).ToArray();
         const string text = "[System Access]\r\nPasswordComplexity = 1\r\nClearTextPassword = 0\r\nAllowAdministratorLockout = 1\r\n";
         var result = SecurityExportReader.Parse(Encode(text), catalog);
         Check(result.Count == 11 && result.Values.Count(r => r.Known) == 3, "export eleven supported security controls with three observed Boolean values");

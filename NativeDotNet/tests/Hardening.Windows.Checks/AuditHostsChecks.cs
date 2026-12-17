@@ -38,7 +38,7 @@ internal static class AuditHostsChecks
             Check(!AuditPolicyReader.Decode(f).Known, "audit ambiguous " + f);
         }
 
-        PolicyObservation H(string s) => HostsObservation.Parse(Encoding.UTF8.GetBytes(s));
+        static PolicyObservation H(string s) => HostsObservation.Parse(Encoding.UTF8.GetBytes(s));
         Check(string.Equals(H("127.0.0.1 localhost # wpad").Display, "WPAD entry absent", StringComparison.Ordinal), "hosts comment ignored");
         Check(string.Equals(H("255.255.255.255 WPAD\r\n").Display, "WPAD entry present", StringComparison.Ordinal), "hosts case insensitive");
         Check(!H("127.0.0.1 wpad\n255.255.255.255 wpad").Known, "hosts conflicting entry");

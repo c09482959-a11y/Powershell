@@ -26,7 +26,7 @@ internal static class AclInspectionChecks
             Console.WriteLine("PASS " + label);
         }
 
-        bool Accept(string s) => ProtectedAclInspection.Evaluate(new RawSecurityDescriptor(s)).Accepted;
+        static bool Accept(string s) => ProtectedAclInspection.Evaluate(new RawSecurityDescriptor(s)).Accepted;
         Check(Accept("O:BAG:BAD:P(A;;FA;;;SY)(A;;FA;;;BA)"), "strict protected descriptor");
         Check(!Accept("O:BUG:BAD:P(A;;FA;;;SY)(A;;FA;;;BA)"), "untrusted owner rejected");
         Check(!Accept("O:BAG:BAD:(A;;FA;;;SY)(A;;FA;;;BA)"), "unprotected DACL rejected");

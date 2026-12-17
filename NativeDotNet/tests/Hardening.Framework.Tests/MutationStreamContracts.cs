@@ -147,7 +147,7 @@ public sealed class MutationStreamContracts
         try
         {
             await source.Started.WaitAsync(TimeSpan.FromSeconds(5));
-            stop.Cancel();
+            await stop.CancelAsync();
             await Assert.ThrowsAnyAsync<OperationCanceledException>(
                 () => parsing.WaitAsync(TimeSpan.FromSeconds(5)));
         }
@@ -173,6 +173,15 @@ public sealed class MutationStreamContracts
         finally
         {
             source.Complete();
+            try
+            {
+                // The parser task must finish before its caller-owned stream is disposed.
+                await parsing.ConfigureAwait(true);
+            }
+            catch (OperationCanceledException)
+            {
+                Assert.True(parsing.IsCanceled);
+            }
         }
     }
 

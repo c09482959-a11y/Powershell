@@ -29,9 +29,9 @@ internal static class PriorReportChecks
             Console.WriteLine("PASS " + label);
         }
 
-        string Pair(string k, string v) => $"<En><S N=\"Key\">{k}</S><S N=\"Value\">{v}</S></En>";
-        string Record(string id, string prior) => $"<En><S N=\"Key\">{id}</S><Obj N=\"Value\"><DCT>{Pair("Kind", "Security")}{Pair("Prior", prior)}</DCT></Obj></En>";
-        string Fixture(string records) => $"<Objs xmlns=\"http://schemas.microsoft.com/powershell/2004/04\"><Obj><MS><I32 N=\"Schema\">1</I32><S N=\"CatalogHash\">{Catalog.ExpectedHash}</S><B N=\"Pending\">true</B><S N=\"Preset\">Minimum</S><S N=\"Mode\">Custom</S><S N=\"RunDir\">fixture</S><Obj N=\"Desired\"><LST/></Obj><Obj N=\"Managed\"><DCT>{records}</DCT></Obj></MS></Obj></Objs>";
+        static string Pair(string k, string v) => $"<En><S N=\"Key\">{k}</S><S N=\"Value\">{v}</S></En>";
+        static string Record(string id, string prior) => $"<En><S N=\"Key\">{id}</S><Obj N=\"Value\"><DCT>{Pair("Kind", "Security")}{Pair("Prior", prior)}</DCT></Obj></En>";
+        static string Fixture(string records) => $"<Objs xmlns=\"http://schemas.microsoft.com/powershell/2004/04\"><Obj><MS><I32 N=\"Schema\">1</I32><S N=\"CatalogHash\">{Catalog.ExpectedHash}</S><B N=\"Pending\">true</B><S N=\"Preset\">Minimum</S><S N=\"Mode\">Custom</S><S N=\"RunDir\">fixture</S><Obj N=\"Desired\"><LST/></Obj><Obj N=\"Managed\"><DCT>{records}</DCT></Obj></MS></Obj></Objs>";
         LegacyPriorReport Read(string records) => LegacyPriorReport.Inspect(Encoding.UTF8.GetBytes(Fixture(records)), catalog);
         var xml = Fixture(Record("S010", "*S-1-5-32-544") + Record("S011", "Administrators") + Record("S014", string.Empty));
         var bytes = Encoding.UTF8.GetBytes(xml);

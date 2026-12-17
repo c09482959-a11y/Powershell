@@ -28,7 +28,7 @@ internal static class AuditReportChecks
         var audit = catalog.Where(r => string.Equals(r.Kind, "Audit", StringComparison.Ordinal)).ToArray();
         var first = audit[0]; var second = audit[1];
         const string header = "Machine Name,Policy Target,Subcategory,Subcategory GUID,Inclusion Setting,Exclusion Setting\r\n";
-        string Row(CatalogEntry r, string setting) => $"HOST,System,\"Audit, test\",{r.Key},{setting},\r\n";
+        static string Row(CatalogEntry r, string setting) => $"HOST,System,\"Audit, test\",{r.Key},{setting},\r\n";
         var text = header + string.Concat(audit.Select((r, i) => Row(r, i == 0 ? "Success" : "No Auditing")));
         var parsed = AuditReportReader.Parse(text, "host");
         Check(parsed.Count == 19 && string.Equals(parsed[Guid.Parse(first.Key)], "1", StringComparison.Ordinal), "GUID report parse and quoted CSV");

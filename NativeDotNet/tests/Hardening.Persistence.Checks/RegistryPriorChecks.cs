@@ -26,7 +26,7 @@ internal static class RegistryPriorChecks
             Console.WriteLine("PASS " + label);
         }
         var user = catalog.First(r => string.Equals(r.Kind, "Registry", StringComparison.Ordinal) && string.Equals(r.Scope, "User", StringComparison.Ordinal)).Id;
-        string Fixture(string id, string prior, string had, string live) => $"""
+        static string Fixture(string id, string prior, string had, string live) => $"""
 <Objs xmlns="http://schemas.microsoft.com/powershell/2004/04"><Obj><MS>
 <I32 N="Schema">1</I32><S N="CatalogHash">{Catalog.ExpectedHash}</S><B N="Pending">true</B>
 <S N="Preset">Minimum</S><S N="Mode">Custom</S><S N="RunDir">fixture</S><Obj N="Desired"><LST><S>{id}</S></LST></Obj>

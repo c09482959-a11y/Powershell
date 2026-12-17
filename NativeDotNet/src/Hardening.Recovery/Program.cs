@@ -27,8 +27,8 @@ try
 
     if (args.Length != 2 || args[0] is not ("--inspect-legacy-copy" or "--inspect-typed-copy"))
     {
-        Console.Error.WriteLine("Usage: WindowsSecurityHardening.RecoveryInspector --inspect-legacy-copy|--inspect-typed-copy <copied XML file>");
-        Console.Error.WriteLine("Read-only inspection; never grants restoration authority.");
+        await Console.Error.WriteLineAsync("Usage: WindowsSecurityHardening.RecoveryInspector --inspect-legacy-copy|--inspect-typed-copy <copied XML file>").ConfigureAwait(false);
+        await Console.Error.WriteLineAsync("Read-only inspection; never grants restoration authority.").ConfigureAwait(false);
         return 2;
     }
 
@@ -76,6 +76,6 @@ try
 }
 catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException or InvalidOperationException or ArgumentException or System.Xml.XmlException or System.Security.SecurityException or System.ComponentModel.Win32Exception)
 {
-    Console.Error.WriteLine("State inspection failed; no changes made.");
+    await Console.Error.WriteLineAsync("State inspection failed; no changes made.").ConfigureAwait(false);
     return 3;
 }

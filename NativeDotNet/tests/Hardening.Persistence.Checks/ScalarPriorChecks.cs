@@ -28,7 +28,7 @@ internal static class ScalarPriorChecks
             Console.WriteLine("PASS " + label);
         }
 
-        string Fixture(string id, string kind, string value) => $"""
+        static string Fixture(string id, string kind, string value) => $"""
 <Objs xmlns="http://schemas.microsoft.com/powershell/2004/04"><Obj><MS>
 <I32 N="Schema">1</I32><S N="CatalogHash">{Catalog.ExpectedHash}</S><B N="Pending">true</B>
 <S N="Preset">Minimum</S><S N="Mode">Custom</S><S N="RunDir">fixture</S><Obj N="Desired"><LST><S>{id}</S></LST></Obj>

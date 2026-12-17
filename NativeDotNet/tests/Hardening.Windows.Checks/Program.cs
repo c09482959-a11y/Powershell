@@ -19,7 +19,7 @@ if (args.SequenceEqual(new[] { "--compare-gpo" }))
     return;
 }
 
-void Check(bool result, string name)
+static void Check(bool result, string name)
 {
     if (!result)
     {
