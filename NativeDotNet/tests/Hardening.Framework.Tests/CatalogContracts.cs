@@ -4,6 +4,7 @@
 
 namespace Hardening.Framework.Tests;
 
+using System.Collections.Frozen;
 using System.Text;
 using Hardening.Domain;
 using Xunit;
@@ -192,7 +193,7 @@ public sealed class CatalogContracts
         var catalog = Catalog.LoadEmbedded();
         var duplicate = catalog.Append(catalog[0]).ToArray();
         var selected = new HashSet<string>(StringComparer.Ordinal) { catalog[0].Id };
-        var observed = new Dictionary<string, (string Current, bool Known, string Live, bool LiveKnown)>(StringComparer.Ordinal);
+        IReadOnlyDictionary<string, (string Current, bool Known, string Live, bool LiveKnown)> observed = FrozenDictionary<string, (string Current, bool Known, string Live, bool LiveKnown)>.Empty;
         Assert.Throws<InvalidDataException>(() => SelectionPreview.Build(duplicate, selected, 26300, observed));
         Assert.Throws<InvalidDataException>(() => SelectionReconciliation.Build(duplicate, selected, managed: null, pending: false, build: 26300));
     }
@@ -222,8 +223,8 @@ public sealed class CatalogContracts
     public void NullPreviewInputsAreRejected()
     {
         var catalog = Catalog.LoadEmbedded();
-        var selected = new HashSet<string>(StringComparer.Ordinal);
-        var observed = new Dictionary<string, (string Current, bool Known, string Live, bool LiveKnown)>(StringComparer.Ordinal);
+        IReadOnlySet<string> selected = FrozenSet<string>.Empty;
+        IReadOnlyDictionary<string, (string Current, bool Known, string Live, bool LiveKnown)> observed = FrozenDictionary<string, (string Current, bool Known, string Live, bool LiveKnown)>.Empty;
         Assert.Throws<ArgumentNullException>(() => SelectionPreview.Build(null!, selected, 26300, observed));
         Assert.Throws<ArgumentNullException>(() => SelectionPreview.Build(catalog, null!, 26300, observed));
         Assert.Throws<ArgumentNullException>(() => SelectionPreview.Build(catalog, selected, 26300, null!));
@@ -277,7 +278,7 @@ public sealed class CatalogContracts
     public void NullSelectionInputsAreRejected()
     {
         var catalog = Catalog.LoadEmbedded();
-        var selected = new HashSet<string>(StringComparer.Ordinal);
+        IReadOnlySet<string> selected = FrozenSet<string>.Empty;
         Assert.Throws<ArgumentNullException>("records", () => Selection.ForPreset(null!, Preset.Minimum, 26300));
         Assert.Throws<ArgumentNullException>("records", () => Selection.Warnings(null!, selected));
         Assert.Throws<ArgumentNullException>("selected", () => Selection.Warnings(catalog, null!));
