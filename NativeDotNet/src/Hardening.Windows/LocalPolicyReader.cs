@@ -51,7 +51,9 @@ public sealed class LocalPolicyReader
             return (RegistryPolicy.Parse(bytes), string.Empty);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Security.SecurityException or DecoderFallbackException or InvalidDataException)
-        { return (null, ex.Message); }
+        {
+            return (null, ex.Message);
+        }
     }
 
     /// <summary>Observes the recorded local policy value for a registry catalog entry.</summary>

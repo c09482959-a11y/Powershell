@@ -110,8 +110,17 @@ public static class SecurityPolicyReader
                 return Unknown("invalid SID");
             }
 
-            try { if (!values.Add(new SecurityIdentifier(sid).Value)) return Unknown("duplicate SID"); }
-            catch (ArgumentException) { return Unknown("invalid SID"); }
+            try
+            {
+                if (!values.Add(new SecurityIdentifier(sid).Value))
+                {
+                    return Unknown("duplicate SID");
+                }
+            }
+            catch (ArgumentException)
+            {
+                return Unknown("invalid SID");
+            }
         }
 
         return new(string.Join(',', values.Select(s => "*" + s)), Known: true);
@@ -176,7 +185,13 @@ public static class SecurityPolicyReader
             uint value = unchecked((uint)Marshal.ReadInt32(buffer, index * 4));
             return level == 0 && index == 1 ? MaximumPasswordAge(value) : unit == 1 ? Numeric(value) : Duration(value, unit, unlimitedMeansZero);
         }
-        finally { if (buffer != nint.Zero) _ = NetApiBufferFree(buffer); }
+        finally
+        {
+            if (buffer != nint.Zero)
+            {
+                _ = NetApiBufferFree(buffer);
+            }
+        }
     }
 
     private static PolicyObservation ReadRight(string right)
@@ -225,9 +240,20 @@ public static class SecurityPolicyReader
         }
         finally
         {
-            if (name != nint.Zero) Marshal.FreeHGlobal(name);
-            if (buffer != nint.Zero) _ = LsaFreeMemory(buffer);
-            if (handle != nint.Zero) _ = LsaClose(handle);
+            if (name != nint.Zero)
+            {
+                Marshal.FreeHGlobal(name);
+            }
+
+            if (buffer != nint.Zero)
+            {
+                _ = LsaFreeMemory(buffer);
+            }
+
+            if (handle != nint.Zero)
+            {
+                _ = LsaClose(handle);
+            }
         }
     }
 }

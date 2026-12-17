@@ -86,7 +86,14 @@ internal sealed partial class MainWindow : Window
     /// <summary>Checks compiled WPF construction and article bindings without showing the window or scanning live policy.</summary>
     internal void CheckPreviewUi()
     {
-        void Require(bool ok, string label) { if (!ok) throw new InvalidOperationException(label); }
+        void Require(bool ok, string label)
+        {
+            if (!ok)
+            {
+                throw new InvalidOperationException(label);
+            }
+        }
+
         Require(this.RefreshButton.IsEnabled && string.Equals(this.RefreshButton.Content as string, "Refresh current", StringComparison.Ordinal), "read-only refresh startup state");
         this.CheckNavigationAndSearch(Require);
         Require(this.rows.TrueForAll(r => !r.Selected), "no startup selection");
@@ -431,35 +438,80 @@ string.Equals(popup.ArticleText, this.help.Find(row.Entry.Id)!.Article, StringCo
     private async void InspectLegacyClick(object sender, RoutedEventArgs e)
     {
         var dialog = new Microsoft.Win32.OpenFileDialog { Title = "Inspect a copied legacy state file (read-only)", Filter = "XML files (*.xml)|*.xml", CheckFileExists = true, Multiselect = false };
-        if (dialog.ShowDialog(this) != true) return;
+        if (dialog.ShowDialog(this) != true)
+        {
+            return;
+        }
+
         try
         {
-            var header = await Task.Run(() => { var read = HandleFileInspection.ReadBounded(dialog.FileName, 8_000_000, requireProtectedAcl: false); using var stream = new MemoryStream(read.Content, writable: false); return LegacyStateInspection.Inspect(stream, this.records); }).ConfigureAwait(true);
+            var header = await Task.Run(() =>
+            {
+                var read = HandleFileInspection.ReadBounded(dialog.FileName, 8_000_000, requireProtectedAcl: false);
+                using var stream = new MemoryStream(read.Content, writable: false);
+                return LegacyStateInspection.Inspect(stream, this.records);
+            }).ConfigureAwait(true);
             MessageBox.Show(this, string.Create(System.Globalization.CultureInfo.CurrentCulture, $"Schema {header.Schema}; {header.ManagedCount} managed controls; {header.DesiredCount} selected; pending: {header.Pending}.\nMetadata only. File trust, nested values and restoration are not qualified. No changes made."), "Legacy state inspection");
         }
-        catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException or ArgumentException or InvalidOperationException or System.Xml.XmlException or System.Security.SecurityException or System.ComponentModel.Win32Exception or System.Management.ManagementException or System.Runtime.InteropServices.COMException) { MessageBox.Show(this, "State could not be validated. No changes made.", "Legacy state inspection"); }
+        catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException or ArgumentException or InvalidOperationException or System.Xml.XmlException or System.Security.SecurityException or System.ComponentModel.Win32Exception or System.Management.ManagementException or System.Runtime.InteropServices.COMException)
+        {
+            MessageBox.Show(this, "State could not be validated. No changes made.", "Legacy state inspection");
+        }
     }
 
     private void RemoveSelectedClick(object sender, RoutedEventArgs e)
     {
-        foreach (var row in this.RowsGrid.SelectedItems.OfType<PreviewRow>()) row.Selected = false;
+        foreach (var row in this.RowsGrid.SelectedItems.OfType<PreviewRow>())
+        {
+            row.Selected = false;
+        }
     }
 
     private async void LoadCopiedSelectionClick(object sender, RoutedEventArgs e)
     {
         var dialog = new Microsoft.Win32.OpenFileDialog { Title = "Choose copied legacy state (selection only)", Filter = "XML files (*.xml)|*.xml", CheckFileExists = true };
-        if (dialog.ShowDialog(this) != true) return;
+        if (dialog.ShowDialog(this) != true)
+        {
+            return;
+        }
+
         try
         {
-            var header = await Task.Run(() => { var read = HandleFileInspection.ReadBounded(dialog.FileName, 8_000_000, requireProtectedAcl: false); using var stream = new MemoryStream(read.Content, writable: false); return LegacyStateInspection.Inspect(stream, this.records); }).ConfigureAwait(true);
-            if (header.Pending) { MessageBox.Show(this, "Pending recovery state: selection import blocked."); return; }
+            var header = await Task.Run(() =>
+            {
+                var read = HandleFileInspection.ReadBounded(dialog.FileName, 8_000_000, requireProtectedAcl: false);
+                using var stream = new MemoryStream(read.Content, writable: false);
+                return LegacyStateInspection.Inspect(stream, this.records);
+            }).ConfigureAwait(true);
+            if (header.Pending)
+            {
+                MessageBox.Show(this, "Pending recovery state: selection import blocked.");
+                return;
+            }
+
             var selected = header.DesiredIds.ToHashSet(StringComparer.Ordinal);
-            if (this.rows.Exists(r => selected.Contains(r.Entry.Id) && !r.CanSelect)) { MessageBox.Show(this, "REV005 independent policy qualification is pending. Saved selection rejected; no changes made."); return; }
-            if (MessageBox.Show(this, $"Replace the preview selection with {selected.Count} copied IDs? No policy or recovery state will be changed.", "Load selection", MessageBoxButton.YesNo) != MessageBoxResult.Yes) return;
-            foreach (var row in this.rows) row.Selected = selected.Contains(row.Entry.Id);
+            if (this.rows.Exists(r => selected.Contains(r.Entry.Id) && !r.CanSelect))
+            {
+                MessageBox.Show(this, "REV005 independent policy qualification is pending. Saved selection rejected; no changes made.");
+                return;
+            }
+
+            if (MessageBox.Show(this, $"Replace the preview selection with {selected.Count} copied IDs? No policy or recovery state will be changed.", "Load selection", MessageBoxButton.YesNo) != MessageBoxResult.Yes)
+            {
+                return;
+            }
+
+            foreach (var row in this.rows)
+            {
+                row.Selected = selected.Contains(row.Entry.Id);
+            }
+
             this.UpdateStatus();
         }
-        catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException or ArgumentException or InvalidOperationException or System.Xml.XmlException or System.Security.SecurityException or System.ComponentModel.Win32Exception or System.Management.ManagementException or System.Runtime.InteropServices.COMException) { MessageBox.Show(this, "Copied selection invalid or unreadable. No changes made."); }
+        catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException or ArgumentException or InvalidOperationException or System.Xml.XmlException or System.Security.SecurityException or System.ComponentModel.Win32Exception or System.Management.ManagementException or System.Runtime.InteropServices.COMException)
+        {
+            MessageBox.Show(this, "Copied selection invalid or unreadable. No changes made.");
+        }
     }
 
     private void InspectExploitXmlClick(object sender, RoutedEventArgs e)
@@ -470,11 +522,25 @@ string.Equals(popup.ArticleText, this.help.Find(row.Entry.Id)!.Article, StringCo
 
     private async void ReadinessClick(object sender, RoutedEventArgs e)
     {
-        if (sender is not Button button) return;
+        if (sender is not Button button)
+        {
+            return;
+        }
+
         button.IsEnabled = false;
-        try { var report = await Task.Run(ReadinessReport.Build).ConfigureAwait(true); MessageBox.Show(this, string.Join(Environment.NewLine, report), "Read-only readiness"); }
-        catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException or ArgumentException or InvalidOperationException or System.Xml.XmlException or System.Security.SecurityException or System.ComponentModel.Win32Exception or System.Management.ManagementException or System.Runtime.InteropServices.COMException) { MessageBox.Show(this, "Readiness unavailable; no changes made.", "Read-only readiness"); }
-        finally { button.IsEnabled = true; }
+        try
+        {
+            var report = await Task.Run(ReadinessReport.Build).ConfigureAwait(true);
+            MessageBox.Show(this, string.Join(Environment.NewLine, report), "Read-only readiness");
+        }
+        catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException or ArgumentException or InvalidOperationException or System.Xml.XmlException or System.Security.SecurityException or System.ComponentModel.Win32Exception or System.Management.ManagementException or System.Runtime.InteropServices.COMException)
+        {
+            MessageBox.Show(this, "Readiness unavailable; no changes made.", "Read-only readiness");
+        }
+        finally
+        {
+            button.IsEnabled = true;
+        }
     }
 
     private void FilterChanged(object sender, TextChangedEventArgs e)

@@ -85,20 +85,40 @@ public static class JournalKeyProtection
             }
 
             if (output.Data == nint.Zero || output.Size < 1 || output.Size > 16384 || (!protect && output.Size != 32))
+            {
                 throw new CryptographicException("Unexpected protected-key output.");
-            var result = new byte[output.Size]; Marshal.Copy(output.Data, result, 0, result.Length); return result;
+            }
+
+            var result = new byte[output.Size];
+            Marshal.Copy(output.Data, result, 0, result.Length);
+            return result;
         }
         finally
         {
             if (output.Data != nint.Zero)
             {
-                if (output.Size > 0 && output.Size <= 16384) for (int i = 0; i < output.Size; i++) Marshal.WriteByte(output.Data, i, 0);
+                if (output.Size > 0 && output.Size <= 16384)
+                {
+                    for (int i = 0; i < output.Size; i++)
+                    {
+                        Marshal.WriteByte(output.Data, i, 0);
+                    }
+                }
+
                 _ = LocalFree(output.Data);
             }
 
-            CryptographicOperations.ZeroMemory(input); CryptographicOperations.ZeroMemory(entropy);
-            if (pinnedEntropy.IsAllocated) pinnedEntropy.Free();
-            if (pinnedInput.IsAllocated) pinnedInput.Free();
+            CryptographicOperations.ZeroMemory(input);
+            CryptographicOperations.ZeroMemory(entropy);
+            if (pinnedEntropy.IsAllocated)
+            {
+                pinnedEntropy.Free();
+            }
+
+            if (pinnedInput.IsAllocated)
+            {
+                pinnedInput.Free();
+            }
         }
     }
 }

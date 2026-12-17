@@ -52,7 +52,8 @@ internal static class PolicyChecks
         Check(string.Equals(p.Observe("Software\\Test", "D").Display, "Not configured", StringComparison.Ordinal), "absent policy");
         Check(!RegistryPolicy.Parse(Fixture(("K", "**DeleteValues", 1, Encoding.Unicode.GetBytes("A\0")))).Observe("K", "A").Known, "unqualified directive");
         Check(!RegistryPolicy.Parse(Fixture(("K", "A", 4, new byte[4]), ("K", "a", 4, new byte[4]))).Observe("K", "A").Known, "conflicting duplicate");
-        Reject(bytes[..^1], "truncated policy"); Reject(new byte[8], "invalid signature");
+        Reject(bytes[..^1], "truncated policy");
+        Reject(new byte[8], "invalid signature");
         Reject(Fixture(("K", "A", 4, new byte[3])), "invalid DWORD width");
         Reject(Fixture(("K", "A", 1, new byte[] { 65, 0 })), "unterminated string");
         var inf = SecurityInf.Parse("[System Access]\nMaximumPasswordAge = 365\n[Privilege Rights]\nSeDenyInteractiveLogonRight =\n");
@@ -187,7 +188,8 @@ internal static class PolicyChecks
     private static byte[] Fixture(params (string Key, string Name, uint Type, byte[] Data)[] rows)
     {
         using var ms = new MemoryStream();
-        ms.Write(Encoding.ASCII.GetBytes("PReg")); Number(1);
+        ms.Write(Encoding.ASCII.GetBytes("PReg"));
+        Number(1);
         void Number(uint value)
         {
             var b = new byte[4];

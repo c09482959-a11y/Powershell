@@ -17,7 +17,8 @@ internal static class TypedSnapshotChecks
     /// <returns>The number of completed checks.</returns>
     public static int Run()
     {
-        var catalog = Catalog.LoadEmbedded(); int count = 0;
+        var catalog = Catalog.LoadEmbedded();
+        int count = 0;
         void Check(bool ok, string label)
         {
             if (!ok)

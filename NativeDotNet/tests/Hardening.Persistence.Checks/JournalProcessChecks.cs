@@ -86,7 +86,8 @@ internal static class JournalProcessChecks
             return 2;
         }
 
-        Console.WriteLine(new System.Resources.ResourceManager("Hardening.Persistence.Checks.Messages", typeof(JournalProcessChecks).Assembly).GetString("Ready", System.Globalization.CultureInfo.InvariantCulture)); Console.Out.Flush();
+        Console.WriteLine(new System.Resources.ResourceManager("Hardening.Persistence.Checks.Messages", typeof(JournalProcessChecks).Assembly).GetString("Ready", System.Globalization.CultureInfo.InvariantCulture));
+        Console.Out.Flush();
         Thread.Sleep(Timeout.Infinite);
         return 5;
     }

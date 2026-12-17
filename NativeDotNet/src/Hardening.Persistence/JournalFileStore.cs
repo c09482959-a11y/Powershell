@@ -25,7 +25,11 @@ public sealed class JournalFileStore : IDisposable
         this.directory = Path.GetFullPath(existingDirectory);
         CheckPath(this.directory, directoryExpected: true);
         var path = Path.Combine(this.directory, "writer.lock");
-        if (File.Exists(path)) CheckPath(path, directoryExpected: false);
+        if (File.Exists(path))
+        {
+            CheckPath(path, directoryExpected: false);
+        }
+
         this.writer = new FileStream(path, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
     }
 
@@ -33,7 +37,10 @@ public sealed class JournalFileStore : IDisposable
     {
         var attributes = File.GetAttributes(path);
         if (attributes.HasFlag(FileAttributes.ReparsePoint) || attributes.HasFlag(FileAttributes.Directory) != directoryExpected)
+        {
             throw new InvalidDataException("Unexpected storage object.");
+        }
+
         for (var parent = Directory.GetParent(path); parent is not null; parent = parent.Parent)
         {
             if (parent.Attributes.HasFlag(FileAttributes.ReparsePoint))
@@ -64,14 +71,16 @@ public sealed class JournalFileStore : IDisposable
 
     private byte[] ReadEnvelope()
     {
-        this.Ready(); CheckPath(this.Target, directoryExpected: false);
+        this.Ready();
+        CheckPath(this.Target, directoryExpected: false);
         using var stream = new FileStream(this.Target, FileMode.Open, FileAccess.Read, FileShare.Read);
         if (stream.Length is < 64 or > 500064)
         {
             throw new InvalidDataException("Invalid journal file length.");
         }
 
-        var bytes = new byte[(int)stream.Length]; stream.ReadExactly(bytes);
+        var bytes = new byte[(int)stream.Length];
+        stream.ReadExactly(bytes);
         if (stream.ReadByte() != -1)
         {
             throw new InvalidDataException("Journal length changed.");
@@ -87,7 +96,12 @@ public sealed class JournalFileStore : IDisposable
     /// <param name="catalog">The catalog used for validation.</param>
     /// <returns>The loaded journal representation.</returns>
     public RecoveryJournal Load(Guid operation, ulong generation, ReadOnlySpan<byte> key, IReadOnlyList<CatalogEntry> catalog)
-    { lock (this.gate) return AuthenticatedJournal.Open(this.ReadEnvelope(), operation, generation, key, catalog); }
+    {
+        lock (this.gate)
+        {
+            return AuthenticatedJournal.Open(this.ReadEnvelope(), operation, generation, key, catalog);
+        }
+    }
 
     /// <summary>Loads the journal against a supplied anchor.</summary>
     /// <param name="expected">The independently supplied expected anchor.</param>
@@ -95,7 +109,12 @@ public sealed class JournalFileStore : IDisposable
     /// <param name="catalog">The catalog used for validation.</param>
     /// <returns>The loaded journal representation.</returns>
     public RecoveryJournal LoadAnchored(JournalAnchor expected, ReadOnlySpan<byte> key, IReadOnlyList<CatalogEntry> catalog)
-    { lock (this.gate) return JournalAnchorValidation.Open(this.ReadEnvelope(), expected, key, catalog); }
+    {
+        lock (this.gate)
+        {
+            return JournalAnchorValidation.Open(this.ReadEnvelope(), expected, key, catalog);
+        }
+    }
 
     private static JournalAnchor Anchor(RecoveryJournal journal, ulong generation, byte[] bytes)
         => new(journal.OperationId, generation, Convert.ToHexString(SHA256.HashData(bytes)));
@@ -118,7 +137,10 @@ public sealed class JournalFileStore : IDisposable
         {
             this.Ready();
             if (journal.Committed || journal.Steps.Any(s => s.Phase != StepPhase.Captured))
+            {
                 throw new InvalidDataException("Initial state must be captured.");
+            }
+
             if (File.Exists(this.Target) || Directory.Exists(this.Target))
             {
                 throw new InvalidOperationException("Existing journal must not be overwritten.");
@@ -167,25 +189,38 @@ public sealed class JournalFileStore : IDisposable
     private JournalAnchor AdvanceCore(RecoveryJournal old, RecoveryJournal proposed, ulong currentGeneration, ReadOnlySpan<byte> key, IReadOnlyList<CatalogEntry> catalog)
     {
         if (old.Committed || !string.Equals(old.CatalogHash, proposed.CatalogHash, StringComparison.Ordinal) || old.Steps.Count != proposed.Steps.Count)
+        {
             throw new InvalidDataException("Invalid transition identity.");
+        }
+
         int changes = 0;
         for (int i = 0; i < old.Steps.Count; i++)
         {
-            var a = old.Steps[i]; var b = proposed.Steps[i];
+            var a = old.Steps[i];
+            var b = proposed.Steps[i];
             if (!string.Equals(a.Id, b.Id, StringComparison.Ordinal) || !string.Equals(a.BeforeDigest, b.BeforeDigest, StringComparison.Ordinal) || !string.Equals(a.DesiredDigest, b.DesiredDigest, StringComparison.Ordinal))
+            {
                 throw new InvalidDataException("Captured data changed.");
+            }
+
             if (a.Phase == b.Phase)
             {
                 continue;
             }
 
             if ((a.Phase, b.Phase) is not ((StepPhase.Captured, StepPhase.IntentRecorded) or (StepPhase.IntentRecorded, StepPhase.Verified)))
+            {
                 throw new InvalidDataException("Invalid phase transition.");
+            }
+
             changes++;
         }
 
         if (proposed.Committed ? changes != 0 || old.Steps.Any(s => s.Phase != StepPhase.Verified) : changes != 1)
+        {
             throw new InvalidDataException("Exactly one durable transition required.");
+        }
+
         var bytes = AuthenticatedJournal.Seal(proposed, checked(currentGeneration + 1), key);
 
         // Reconstruct the proposed state to validate ordering and phase coherence.
@@ -197,7 +232,11 @@ public sealed class JournalFileStore : IDisposable
     private void Persist(byte[] bytes, bool replace)
     {
         using (var stream = new FileStream(this.Pending, FileMode.CreateNew, FileAccess.Write, FileShare.None, 4096, FileOptions.WriteThrough))
-        { stream.Write(bytes); stream.Flush(flushToDisk: true); }
+        {
+            stream.Write(bytes);
+            stream.Flush(flushToDisk: true);
+        }
+
         if (replace)
         {
             CheckPath(this.Target, directoryExpected: false);
@@ -422,5 +461,17 @@ public sealed class JournalFileStore : IDisposable
     }
 
     /// <summary>Releases the held storage resources.</summary>
-    public void Dispose() { lock (this.gate) { if (this.disposed) return; this.disposed = true; this.writer.Dispose(); } }
+    public void Dispose()
+    {
+        lock (this.gate)
+        {
+            if (this.disposed)
+            {
+                return;
+            }
+
+            this.disposed = true;
+            this.writer.Dispose();
+        }
+    }
 }

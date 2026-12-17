@@ -50,6 +50,14 @@ internal sealed partial class App : Application
             this.MainWindow = new MainWindow(records);
             this.MainWindow.Show();
         }
-        catch (Exception ex) when (ex is System.IO.IOException or System.IO.InvalidDataException or System.Text.Json.JsonException or InvalidOperationException or FormatException or OverflowException or ArgumentException or System.Windows.Markup.XamlParseException) { if (!e.Args.Contains("--catalog-self-check", StringComparer.Ordinal) && !e.Args.Contains("--recovery-self-check", StringComparer.Ordinal) && !e.Args.Contains("--ui-self-check", StringComparer.Ordinal)) MessageBox.Show(ex.Message, "Catalog startup failed"); this.Shutdown(1); }
+        catch (Exception ex) when (ex is System.IO.IOException or System.IO.InvalidDataException or System.Text.Json.JsonException or InvalidOperationException or FormatException or OverflowException or ArgumentException or System.Windows.Markup.XamlParseException)
+        {
+            if (!e.Args.Contains("--catalog-self-check", StringComparer.Ordinal) && !e.Args.Contains("--recovery-self-check", StringComparer.Ordinal) && !e.Args.Contains("--ui-self-check", StringComparer.Ordinal))
+            {
+                MessageBox.Show(ex.Message, "Catalog startup failed");
+            }
+
+            this.Shutdown(1);
+        }
     }
 }

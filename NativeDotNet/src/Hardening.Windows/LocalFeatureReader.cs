@@ -67,7 +67,8 @@ public static class LocalFeatureReader
         lock (DismLock)
         {
             bool initialized = false, opened = false;
-            uint session = 0; nint features = nint.Zero;
+            uint session = 0;
+            nint features = nint.Zero;
             try
             {
                 int status = DismInitialize(0, logFile: null, scratchDirectory: null);
@@ -94,12 +95,25 @@ public static class LocalFeatureReader
                 return DecodeFeature(feature.State);
             }
             catch (Exception ex) when (ex is DllNotFoundException or EntryPointNotFoundException or BadImageFormatException)
-            { return Unknown("DISM API unavailable"); }
+            {
+                return Unknown("DISM API unavailable");
+            }
             finally
             {
-                if (features != nint.Zero) _ = DismDelete(features);
-                if (opened) _ = DismCloseSession(session);
-                if (initialized) _ = DismShutdown();
+                if (features != nint.Zero)
+                {
+                    _ = DismDelete(features);
+                }
+
+                if (opened)
+                {
+                    _ = DismCloseSession(session);
+                }
+
+                if (initialized)
+                {
+                    _ = DismShutdown();
+                }
             }
         }
     }
@@ -111,7 +125,10 @@ public static class LocalFeatureReader
     {
         var list = adapters.ToArray();
         if (list.Any(a => a.Id == Guid.Empty || a.Option > 2) || list.Select(a => a.Id).Distinct().Take(list.Length + 1).Count() != list.Length)
+        {
             return Unknown("invalid or duplicate adapter snapshot");
+        }
+
         if (list.Length == 0)
         {
             return Unknown("no eligible IP-enabled adapters");
@@ -163,6 +180,8 @@ public static class LocalFeatureReader
             return SummarizeAdapters(adapters);
         }
         catch (Exception ex) when (ex is ManagementException or UnauthorizedAccessException or COMException or System.Security.SecurityException)
-        { return Unknown("adapter query unavailable"); }
+        {
+            return Unknown("adapter query unavailable");
+        }
     }
 }
