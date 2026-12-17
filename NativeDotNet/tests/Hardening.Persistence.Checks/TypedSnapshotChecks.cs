@@ -67,7 +67,7 @@ internal static class TypedSnapshotChecks
         Check(string.Equals(Read(Fixture("true", K("DWord"), "<I32 N=\"Value\">-1</I32>")).Value, "4294967295", StringComparison.Ordinal), "DWORD bit preservation");
         Check(string.Equals(Read(Fixture("true", K("QWord"), "<I64 N=\"Value\">-1</I64>")).Value, "18446744073709551615", StringComparison.Ordinal), "QWORD bit preservation");
         Check(Read(Fixture("true", K("String"), "<S N=\"Value\"></S>")).Value is { Length: 0 }, "empty string preserved");
-        Check(string.Equals(Read(Fixture("true", K("ExpandString"), "<S N=\"Value\">%TEMP%</S>")).Value, "%TEMP%", StringComparison.Ordinal), "expand string unexpanded");
+        Check(string.Equals(Read(Fixture("true", K("ExpandString"), "<S N=\"Value\">%SystemRoot%</S>")).Value, "%SystemRoot%", StringComparison.Ordinal), "expand string unexpanded");
         Check(string.Equals(Read(Fixture("true", K("Binary"), "<BA N=\"Value\">AAH/</BA>")).Value, "0001FF", StringComparison.Ordinal), "binary preserved");
         Reject(Fixture("false", K("String"), nil), "absent with kind");
         Reject(Fixture("true", K("DWord"), "<S N=\"Value\">1</S>"), "wrong scalar tag");

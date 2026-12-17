@@ -218,7 +218,7 @@ public sealed class ReadOnlyParserContracts
         Assert.Null(LocalFeatureReader.DecodeAdapter(id: identifier.ToString(), option: null));
         Assert.Null(LocalFeatureReader.DecodeAdapter(id: identifier.ToString(), option: 3u));
         Assert.Null(LocalFeatureReader.DecodeAdapter(id: identifier.ToString(), option: "2"));
-        Assert.Null(LocalFeatureReader.DecodeAdapter(id: default(Guid).ToString(), option: 2u));
+        Assert.Null(LocalFeatureReader.DecodeAdapter(id: Guid.Empty.ToString(), option: 2u));
         var accepted = LocalFeatureReader.DecodeAdapter(id: identifier.ToString(), option: 2u);
         Assert.NotNull(accepted);
         Assert.Equal(identifier, accepted.Id);

@@ -32,7 +32,7 @@ static void Check(bool result, string name)
 Check(string.Equals(RegistryReader.Format(RegistryValueKind.DWord, -1), "DWORD:4294967295", StringComparison.Ordinal), "unsigned DWORD");
 Check(string.Equals(RegistryReader.Format(RegistryValueKind.QWord, -1L), "QWORD:18446744073709551615", StringComparison.Ordinal), "unsigned QWORD");
 Check(string.Equals(RegistryReader.Format(RegistryValueKind.String, "test"), "SZ:test", StringComparison.Ordinal), "SZ");
-Check(string.Equals(RegistryReader.Format(RegistryValueKind.ExpandString, "%TEMP%"), "EXSZ:%TEMP%", StringComparison.Ordinal), "unexpanded string");
+Check(string.Equals(RegistryReader.Format(RegistryValueKind.ExpandString, "%SystemRoot%"), "EXSZ:%SystemRoot%", StringComparison.Ordinal), "unexpanded string");
 Check(!RegistryReader.Observe(Catalog.LoadEmbedded().First(r => string.Equals(r.Kind, "Audit", StringComparison.Ordinal))).Known, "nonregistry unknown");
 try
 {

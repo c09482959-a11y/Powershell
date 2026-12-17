@@ -5,6 +5,7 @@ import json
 import os
 import subprocess
 import shutil
+import tempfile
 import zipfile
 import sys
 import xml.etree.ElementTree as ET
@@ -134,24 +135,45 @@ def verify_il():
     refs = {}
     for p in [*runtime.glob("*.dll"), *desktop.glob("*.dll"), *assemblies]:
         refs[p.name.casefold()] = p
+    # WMI implementation is supplied by the locked System.Management NuGet package,
+    # not the Microsoft.NETCore.App shared framework. Never skip verification.
+    packages = Path(os.environ.get("NUGET_PACKAGES", Path.home() / ".nuget/packages"))
+    management = sorted(packages.glob("system.management/*/runtimes/win/lib/net10.0/System.Management.dll"))
+    if not management:
+        raise RuntimeError("ILVerify requires the restored System.Management runtime assembly")
+    refs["system.management.dll"] = management[-1]
+    # Verify the desktop against the exact built first-party dependency graph.
+    # The desktop consumes Persistence and Application in addition to Domain/Windows.
+    for p in sorted(ROOT.glob("src/*/bin/Release/**/*.dll")):
+        if p.name.startswith(("Hardening.", "WindowsSecurityHardening.")):
+            refs[p.name.casefold()] = p
     for assembly in assemblies:
         args = []
         for ref in refs.values():
             if ref != assembly:
                 args.extend(["-r", ref])
         run(verify, assembly, "-s", "System.Private.CoreLib", *args)
+# A private external staging root prevents BenchmarkDotNet MSBuild discovery from
+# mistaking nested reference projects for duplicate canonical project identities.
+_BASELINE_SOURCE: Path | None = None
+
 def prepare_baseline():
-    # The first independently byte-verified published native source is a
-    # provisional regression reference, not a qualified or released binary.
+    global _BASELINE_SOURCE
+    if _BASELINE_SOURCE is not None:
+        return _BASELINE_SOURCE
+    # This commit is the pinned provisional reference, not a released binary.
     commit = "d014df8d1619a213950263879cf2a958a37434e2"
-    base = RESULTS / "reference-source"
-    archive = RESULTS / "reference-source.zip"
-    if not base.exists():
-        run("git", "fetch", "--depth=1", "origin", commit, cwd=ROOT.parent)
-        run("git", "archive", "--format=zip", f"--output={archive}", commit, "NativeDotNet", cwd=ROOT.parent)
-        with zipfile.ZipFile(archive) as source:
-            source.extractall(base)
-    return base / "NativeDotNet"
+    workspace = Path(tempfile.mkdtemp(prefix="hardening-reference-"))
+    archive = workspace / "reference-source.zip"
+    extract = workspace / "source"
+    run("git", "fetch", "--depth=1", "origin", commit, cwd=ROOT.parent)
+    run("git", "archive", "--format=zip", f"--output={archive}", commit, "NativeDotNet", cwd=ROOT.parent)
+    with zipfile.ZipFile(archive) as source:
+        source.extractall(extract)
+    _BASELINE_SOURCE = extract / "NativeDotNet"
+    if not _BASELINE_SOURCE.is_dir():
+        raise RuntimeError("Exact pinned reference source absent after extraction")
+    return _BASELINE_SOURCE
 
 def api_compat():
     base = prepare_baseline()
@@ -183,7 +205,9 @@ def concurrency():
 def benchmarks():
     base = prepare_baseline()
     harness = "tests/Hardening.Benchmarks"
-    shutil.copytree(ROOT / harness, base / harness, dirs_exist_ok=True, ignore=shutil.ignore_patterns("bin","obj","BenchmarkDotNet.Artifacts"))
+    for relative in (harness, "tests/Hardening.BenchmarkWorkloads"):
+        shutil.copytree(ROOT / relative, base / relative, dirs_exist_ok=True,
+                        ignore=shutil.ignore_patterns("bin", "obj", "BenchmarkDotNet.Artifacts"))
     for name, path in (("reference", base), ("candidate", ROOT)):
         project = path / harness / "Hardening.Benchmarks.csproj"
         run("dotnet", "restore", project, "-p:RestoreLockedMode=false" if name == "reference" else "--locked-mode", cwd=path)

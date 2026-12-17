@@ -86,7 +86,7 @@ internal sealed partial class MainWindow : Window
     /// <summary>Checks compiled WPF construction and article bindings without showing the window or scanning live policy.</summary>
     internal void CheckPreviewUi()
     {
-        void Require(bool ok, string label)
+        static void Require(bool ok, string label)
         {
             if (!ok)
             {
@@ -445,12 +445,14 @@ string.Equals(popup.ArticleText, this.help.Find(row.Entry.Id)!.Article, StringCo
 
         try
         {
-            var header = await Task.Run(() =>
-            {
-                var read = HandleFileInspection.ReadBounded(dialog.FileName, 8_000_000, requireProtectedAcl: false);
-                using var stream = new MemoryStream(read.Content, writable: false);
-                return LegacyStateInspection.Inspect(stream, this.records);
-            }).ConfigureAwait(true);
+            var header = await Task.Run(
+                () =>
+                {
+                    var read = HandleFileInspection.ReadBounded(dialog.FileName, 8_000_000, requireProtectedAcl: false);
+                    using var stream = new MemoryStream(read.Content, writable: false);
+                    return LegacyStateInspection.Inspect(stream, this.records);
+                },
+                CancellationToken.None).ConfigureAwait(true);
             MessageBox.Show(this, string.Create(System.Globalization.CultureInfo.CurrentCulture, $"Schema {header.Schema}; {header.ManagedCount} managed controls; {header.DesiredCount} selected; pending: {header.Pending}.\nMetadata only. File trust, nested values and restoration are not qualified. No changes made."), "Legacy state inspection");
         }
         catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException or ArgumentException or InvalidOperationException or System.Xml.XmlException or System.Security.SecurityException or System.ComponentModel.Win32Exception or System.Management.ManagementException or System.Runtime.InteropServices.COMException)
@@ -477,12 +479,14 @@ string.Equals(popup.ArticleText, this.help.Find(row.Entry.Id)!.Article, StringCo
 
         try
         {
-            var header = await Task.Run(() =>
-            {
-                var read = HandleFileInspection.ReadBounded(dialog.FileName, 8_000_000, requireProtectedAcl: false);
-                using var stream = new MemoryStream(read.Content, writable: false);
-                return LegacyStateInspection.Inspect(stream, this.records);
-            }).ConfigureAwait(true);
+            var header = await Task.Run(
+                () =>
+                {
+                    var read = HandleFileInspection.ReadBounded(dialog.FileName, 8_000_000, requireProtectedAcl: false);
+                    using var stream = new MemoryStream(read.Content, writable: false);
+                    return LegacyStateInspection.Inspect(stream, this.records);
+                },
+                CancellationToken.None).ConfigureAwait(true);
             if (header.Pending)
             {
                 MessageBox.Show(this, "Pending recovery state: selection import blocked.");
@@ -530,7 +534,7 @@ string.Equals(popup.ArticleText, this.help.Find(row.Entry.Id)!.Article, StringCo
         button.IsEnabled = false;
         try
         {
-            var report = await Task.Run(ReadinessReport.Build).ConfigureAwait(true);
+            var report = await Task.Run(ReadinessReport.Build, CancellationToken.None).ConfigureAwait(true);
             MessageBox.Show(this, string.Join(Environment.NewLine, report), "Read-only readiness");
         }
         catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException or ArgumentException or InvalidOperationException or System.Xml.XmlException or System.Security.SecurityException or System.ComponentModel.Win32Exception or System.Management.ManagementException or System.Runtime.InteropServices.COMException)
@@ -591,7 +595,7 @@ string.Equals(popup.ArticleText, this.help.Find(row.Entry.Id)!.Article, StringCo
     {
         if (this.activeRefresh is not null)
         {
-            this.activeRefresh.Cancel();
+            await this.activeRefresh.CancelAsync().ConfigureAwait(true);
             this.RefreshButton.IsEnabled = false;
             return;
         }

@@ -10,6 +10,7 @@
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Hardening.Benchmarks/Hardening.Benchmarks.csproj" />
+    <Project Path="tests/Hardening.BenchmarkWorkloads/Hardening.BenchmarkWorkloads.csproj" />
     <Project Path="tests/Hardening.Concurrency/Hardening.Concurrency.csproj" />
     <Project Path="tests/Hardening.Domain.Checks/Hardening.Domain.Checks.csproj" />
     <Project Path="tests/Hardening.Framework.Tests/Hardening.Framework.Tests.csproj" />
