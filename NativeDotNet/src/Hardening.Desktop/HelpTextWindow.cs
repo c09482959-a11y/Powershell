@@ -11,9 +11,6 @@ using System.Windows.Input;
 /// <summary>Displays a scrollable read-only offline help article.</summary>
 internal sealed class HelpTextWindow : Window
 {
-    /// <summary>Gets the supplied article text.</summary>
-    internal string ArticleText { get; }
-
     /// <summary>Initializes a new instance of the <see cref="HelpTextWindow"/> class with the supplied title and article text.</summary>
     /// <param name="title">The dialog title.</param>
     /// <param name="body">The article text to display.</param>
@@ -41,4 +38,7 @@ internal sealed class HelpTextWindow : Window
             }
         };
     }
+
+    /// <summary>Gets the supplied article text.</summary>
+    internal string ArticleText { get; }
 }

@@ -35,7 +35,10 @@ public sealed class RegistryPolicy
         }
 
         if (this.uncertainKeys.Any(k => key.Equals(k, StringComparison.OrdinalIgnoreCase) || key.StartsWith(k + "\\", StringComparison.OrdinalIgnoreCase)))
+        {
             return new("Unknown — policy directive requires reconciliation", Known: false);
+        }
+
         return this.values.TryGetValue(Identity(key, name), out var value) ? value : new("Not configured", Known: true);
     }
 
@@ -53,7 +56,13 @@ public sealed class RegistryPolicy
 
         var result = new RegistryPolicy();
         int pos = 8;
-        void Need(int n) { if (n < 0 || n > bytes.Length - pos) throw new InvalidDataException("Truncated Registry.pol."); }
+        void Need(int n)
+        {
+            if (n < 0 || n > bytes.Length - pos)
+            {
+                throw new InvalidDataException("Truncated Registry.pol.");
+            }
+        }
         void Token(char c)
         {
             Need(2);
@@ -65,13 +74,34 @@ public sealed class RegistryPolicy
             pos += 2;
         }
 
-        uint Number() { Need(4); var n = BinaryPrimitives.ReadUInt32LittleEndian(bytes.AsSpan(pos, 4)); pos += 4; return n; }
+        uint Number()
+        {
+            Need(4);
+            var number = BinaryPrimitives.ReadUInt32LittleEndian(bytes.AsSpan(pos, 4));
+            pos += 4;
+            return number;
+        }
 
         while (pos < bytes.Length)
         {
-            Token('['); var key = ReadField(bytes, ref pos); Token(';'); var name = ReadField(bytes, ref pos); Token(';'); var type = Number(); Token(';'); var length = Number(); Token(';');
-            if (length > int.MaxValue) throw new InvalidDataException("Invalid policy data length.");
-            Need((int)length); var data = bytes.AsSpan(pos, (int)length); pos += (int)length; Token(']');
+            Token('[');
+            var key = ReadField(bytes, ref pos);
+            Token(';');
+            var name = ReadField(bytes, ref pos);
+            Token(';');
+            var type = Number();
+            Token(';');
+            var length = Number();
+            Token(';');
+            if (length > int.MaxValue)
+            {
+                throw new InvalidDataException("Invalid policy data length.");
+            }
+
+            Need((int)length);
+            var data = bytes.AsSpan(pos, (int)length);
+            pos += (int)length;
+            Token(']');
             result.AddParsedRecord(key, name, type, length, data);
         }
 
@@ -145,7 +175,10 @@ public sealed class RegistryPolicy
 
     private void Add(string key, string name, PolicyObservation value)
     {
-        if (!this.values.TryAdd(Identity(key, name), value)) this.values[Identity(key, name)] = new("Unknown — duplicate or conflicting policy records", Known: false);
+        if (!this.values.TryAdd(Identity(key, name), value))
+        {
+            this.values[Identity(key, name)] = new("Unknown — duplicate or conflicting policy records", Known: false);
+        }
     }
 
     private static bool MalformedIdentity(string value)

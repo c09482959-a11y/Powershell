@@ -26,35 +26,59 @@ public static class LegacyStateInspection
         var doc = XDocument.Load(reader, LoadOptions.None);
         LegacyXmlShape.ValidateDepth(doc);
         var root = doc.Root ?? throw new InvalidDataException("Missing state root.");
-        if (root.Name != Ns + "Objs") throw new InvalidDataException("Unsupported CLIXML root.");
+        if (root.Name != Ns + "Objs")
+        {
+            throw new InvalidDataException("Unsupported CLIXML root.");
+        }
         var obj = LegacyXmlShape.RequireOne(root.Elements(), "Expected one state object.");
-        if (obj.Name != Ns + "Obj") throw new InvalidDataException("Expected one state object.");
+        if (obj.Name != Ns + "Obj")
+        {
+            throw new InvalidDataException("Expected one state object.");
+        }
         var props = LegacyXmlShape.RequireOne(obj.Elements(Ns + "MS"), "Missing state properties.");
         var fields = new Dictionary<string, XElement>(StringComparer.Ordinal);
         foreach (var child in props.Elements())
         {
             var name = (string?)child.Attribute("N") ?? throw new InvalidDataException("Unnamed state property.");
-            if (!fields.TryAdd(name, child)) throw new InvalidDataException("Duplicate state property.");
+            if (!fields.TryAdd(name, child))
+            {
+                throw new InvalidDataException("Duplicate state property.");
+            }
         }
 
         string Scalar(string name, string tag)
         {
-            if (!fields.TryGetValue(name, out var field) || field.Name != Ns + tag || field.HasElements) throw new InvalidDataException("Invalid state property: " + name);
+            if (!fields.TryGetValue(name, out var field) || field.Name != Ns + tag || field.HasElements)
+            {
+                throw new InvalidDataException("Invalid state property: " + name);
+            }
             return field.Value;
         }
 
-        if (fields.Count != 8 || !string.Equals(Scalar("Schema", "I32"), "1", StringComparison.Ordinal)) throw new InvalidDataException("Unsupported state schema or property set.");
+        if (fields.Count != 8 || !string.Equals(Scalar("Schema", "I32"), "1", StringComparison.Ordinal))
+        {
+            throw new InvalidDataException("Unsupported state schema or property set.");
+        }
         var hash = Scalar("CatalogHash", "S");
-        if (!hash.Equals(Catalog.ExpectedHash, StringComparison.OrdinalIgnoreCase)) throw new InvalidDataException("Legacy catalog hash mismatch.");
+        if (!hash.Equals(Catalog.ExpectedHash, StringComparison.OrdinalIgnoreCase))
+        {
+            throw new InvalidDataException("Legacy catalog hash mismatch.");
+        }
         var pending = Scalar("Pending", "B") switch { "true" => true, "false" => false, _ => throw new InvalidDataException("Invalid pending marker.") };
-        var preset = Scalar("Preset", "S"); var mode = Scalar("Mode", "S");
+        var preset = Scalar("Preset", "S");
+        var mode = Scalar("Mode", "S");
         if (preset is not ("Minimum" or "Medium" or "Maximal") || mode is not ("Minimum" or "Medium" or "Maximal" or "Custom"))
+        {
             throw new InvalidDataException("Invalid selection mode.");
+        }
         _ = Scalar("RunDir", "S"); // never follow or execute a path from state.
         var ids = catalog.Select(r => r.Id).ToFrozenSet(StringComparer.Ordinal);
         XElement Container(string name, string tag)
         {
-            if (!fields.TryGetValue(name, out var field) || field.Name != Ns + "Obj") throw new InvalidDataException("Invalid state container: " + name);
+            if (!fields.TryGetValue(name, out var field) || field.Name != Ns + "Obj")
+            {
+                throw new InvalidDataException("Invalid state container: " + name);
+            }
             return LegacyXmlShape.RequireOne(field.Elements(Ns + tag), "Unsupported state container: " + name);
         }
 

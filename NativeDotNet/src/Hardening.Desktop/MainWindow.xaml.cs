@@ -22,11 +22,11 @@ internal sealed partial class MainWindow : Window
     private readonly IReadOnlyList<CatalogEntry> records;
     private readonly List<PreviewRow> rows;
     private readonly ICollectionView view;
+    private readonly int build = Environment.OSVersion.Version.Build;
     private IReadOnlySet<string>? navigationIds;
     private CancellationTokenSource? activeRefresh;
     private bool updatingPreset;
     private string presetLabel = "Custom";
-    private readonly int build = Environment.OSVersion.Version.Build;
 
     /// <summary>Initializes a new instance of the <see cref="MainWindow"/> class with preview rows and selection and navigation bindings.</summary>
     /// <param name="catalog">The admitted catalog records.</param>

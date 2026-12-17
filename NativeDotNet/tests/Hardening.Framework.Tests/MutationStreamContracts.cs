@@ -117,7 +117,7 @@ public sealed class MutationStreamContracts
     public async Task CancellationBeforeReadDoesNotConsumeRequest()
     {
         using var cancellation = new CancellationTokenSource();
-        cancellation.Cancel();
+        await cancellation.CancelAsync();
         using var source = new MemoryStream(Valid("Apply"));
         await Assert.ThrowsAnyAsync<OperationCanceledException>(
             () => MutationEnvelopeWireParser.ParseAsync(source, cancellation.Token));

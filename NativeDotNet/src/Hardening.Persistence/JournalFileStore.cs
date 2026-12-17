@@ -15,8 +15,8 @@ public sealed class JournalFileStore : IDisposable
 {
     private readonly string directory;
     private readonly FileStream writer;
-    private bool disposed;
     private readonly System.Threading.Lock gate = new();
+    private bool disposed;
 
     /// <summary>Initializes a new instance of the <see cref="JournalFileStore"/> class for the supplied directory.</summary>
     /// <param name="existingDirectory">The existing storage directory.</param>
