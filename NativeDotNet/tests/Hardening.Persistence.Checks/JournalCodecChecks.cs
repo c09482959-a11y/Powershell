@@ -28,9 +28,15 @@ internal static class JournalCodecChecks
             Console.WriteLine("PASS " + label);
         }
 
-        var catalog = Catalog.LoadEmbedded(); var a = new string('a', 64); var b = new string('b', 64);
-        var j = RecoveryJournal.Capture(Guid.NewGuid(), Catalog.ExpectedHash, new[] { new CapturedStep("R001", a, b, StepPhase.Captured), new CapturedStep("S001", a, b, StepPhase.Captured) }, catalog);
-        RecoveryJournal Round(RecoveryJournal x) => JournalCodec.Decode(JournalCodec.Encode(x), catalog);
+        var catalog = Catalog.LoadEmbedded();
+        var a = new string('a', 64);
+        var b = new string('b', 64);
+        var journal = RecoveryJournal.Capture(
+            Guid.NewGuid(),
+            Catalog.ExpectedHash,
+            new[] { new CapturedStep("R001", a, b, StepPhase.Captured), new CapturedStep("S001", a, b, StepPhase.Captured) },
+            catalog);
+        RecoveryJournal Round(RecoveryJournal value) => JournalCodec.Decode(JournalCodec.Encode(value), catalog);
         void Reject(byte[] bytes, string label)
         {
             try
@@ -46,57 +52,70 @@ internal static class JournalCodecChecks
             throw new NotSupportedException("Accepted " + label);
         }
 
-        Check(Round(j).Steps.All(s => s.Phase == StepPhase.Captured), "captured roundtrip");
-        var intent = j.RecordIntent("R001", a);
+        Check(Round(journal).Steps.All(s => s.Phase == StepPhase.Captured), "captured roundtrip");
+        var intent = journal.RecordIntent("R001", a);
         Check(Round(intent).RequiresReconciliation && Round(intent).Steps[0].Phase == StepPhase.IntentRecorded, "interrupted intent roundtrip");
         var verified = intent.RecordVerification("R001", b);
         Check(Round(verified).RequiresReconciliation, "partial verification roundtrip");
         var done = verified.RecordIntent("S001", a).RecordVerification("S001", b).Commit();
-        Check(Round(done).Committed && Round(done).OperationId == j.OperationId, "commit roundtrip");
-        var text = Encoding.UTF8.GetString(JournalCodec.Encode(j));
+        Check(Round(done).Committed && Round(done).OperationId == journal.OperationId, "commit roundtrip");
+
+        var text = Encoding.UTF8.GetString(JournalCodec.Encode(journal));
         byte[] Change(string from, string to) => Encoding.UTF8.GetBytes(text.Replace(from, to, StringComparison.Ordinal));
         Reject(Change("\"Schema\":1", "\"Schema\":2"), "journal schema");
         Reject(Change("\"Schema\":1", "\"Schema\":1,\"Schema\":1"), "duplicate journal key");
         Reject(Change("\"Phase\":0", "\"Phase\":99"), "invalid journal phase");
         Reject(Change("\"Committed\":false", "\"Committed\":true"), "false commit rejected");
         Reject(Change("\"Schema\":1", "\"Schema\":1,\"Unexpected\":0"), "unknown journal property");
-        Reject(JournalCodec.Encode(j)[..^1], "truncated journal");
+        Reject(JournalCodec.Encode(journal)[..^1], "truncated journal");
         Reject(new byte[500001], "oversized journal");
 
-        // Isolated temporary-file exercise only, not a production protected store.
-        var dir = Path.Combine(Path.GetTempPath(), "HardeningJournalFixture-" + Guid.NewGuid().ToString("N"));
-        Directory.CreateDirectory(dir);
+        VerifyIsolatedAtomicReplacement(journal, intent, done, catalog, Check);
+        return count;
+    }
+
+    /// <summary>Exercises flushed writes and atomic replacement in a temporary fixture, not a protected production store.</summary>
+    private static void VerifyIsolatedAtomicReplacement(
+        RecoveryJournal captured,
+        RecoveryJournal intent,
+        RecoveryJournal committed,
+        IReadOnlyList<CatalogEntry> catalog,
+        Action<bool, string> check)
+    {
+        var directory = Path.Combine(Path.GetTempPath(), "HardeningJournalFixture-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(directory);
         try
         {
-            var target = Path.Combine(dir, "state.json"); var temp = Path.Combine(dir, "pending.json");
-            void Persist(RecoveryJournal x)
+            var target = Path.Combine(directory, "state.json");
+            var temporary = Path.Combine(directory, "pending.json");
+
+            void Persist(RecoveryJournal journal)
             {
-                using (var stream = new FileStream(temp, FileMode.CreateNew, FileAccess.Write, FileShare.None, 4096, FileOptions.WriteThrough))
+                using (var stream = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write, FileShare.None, 4096, FileOptions.WriteThrough))
                 {
-                    stream.Write(JournalCodec.Encode(x));
+                    stream.Write(JournalCodec.Encode(journal));
                     stream.Flush(flushToDisk: true);
                 }
 
                 if (File.Exists(target))
                 {
-                    File.Replace(temp, target, destinationBackupFileName: null);
+                    File.Replace(temporary, target, destinationBackupFileName: null);
                 }
                 else
                 {
-                    File.Move(temp, target);
+                    File.Move(temporary, target);
                 }
             }
 
-            Persist(j); Persist(intent);
-            Check(JournalCodec.Decode(File.ReadAllBytes(target), catalog).RequiresReconciliation, "isolated flushed intent reload");
-            Persist(done);
-            Check(JournalCodec.Decode(File.ReadAllBytes(target), catalog).Committed && !File.Exists(temp), "isolated atomic replacement");
+            Persist(captured);
+            Persist(intent);
+            check(JournalCodec.Decode(File.ReadAllBytes(target), catalog).RequiresReconciliation, "isolated flushed intent reload");
+            Persist(committed);
+            check(JournalCodec.Decode(File.ReadAllBytes(target), catalog).Committed && !File.Exists(temporary), "isolated atomic replacement");
         }
         finally
         {
-            Directory.Delete(dir, recursive: true);
+            Directory.Delete(directory, recursive: true);
         }
-
-        return count;
     }
 }
