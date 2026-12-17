@@ -63,7 +63,7 @@ public static class LegacyStateInspection
         return new(1, hash, pending, preset, mode, desired.Count, managed.Count, Array.AsReadOnly(desired.Order(StringComparer.Ordinal).ToArray()), Array.AsReadOnly(managed.Order(StringComparer.Ordinal).ToArray()));
     }
 
-    private static HashSet<string> ReadDesiredIds(XElement list, IReadOnlySet<string> admitted)
+    private static HashSet<string> ReadDesiredIds(XElement list, HashSet<string> admitted)
     {
         var desired = new HashSet<string>(StringComparer.Ordinal);
         foreach (var element in list.Elements())
@@ -77,7 +77,7 @@ public static class LegacyStateInspection
         return desired;
     }
 
-    private static HashSet<string> ReadManagedIds(XElement entries, IReadOnlySet<string> admitted)
+    private static HashSet<string> ReadManagedIds(XElement entries, HashSet<string> admitted)
     {
         var managed = new HashSet<string>(StringComparer.Ordinal);
         foreach (var entry in entries.Elements())

@@ -8,7 +8,7 @@ namespace Hardening.Domain;
 public static class DefaultResetMapping
 {
     private static readonly IReadOnlyList<CatalogEntry> Original = Catalog.LoadEmbedded();
-    private static readonly IReadOnlyDictionary<string, CatalogEntry> OriginalById =
+    private static readonly Dictionary<string, CatalogEntry> OriginalById =
         Original.ToDictionary(row => row.Id, StringComparer.Ordinal);
 
     /// <summary>Inspects the immutable original control; no Windows default or reset operation is admitted yet.</summary>

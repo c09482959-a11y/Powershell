@@ -13,7 +13,7 @@ using Microsoft.Win32;
 /// <summary>Provides read-only registry observations and supported value formatting.</summary>
 public static class RegistryReader
 {
-    private static readonly IReadOnlyDictionary<string, CatalogEntry> AdmittedRegistryById =
+    private static readonly Dictionary<string, CatalogEntry> AdmittedRegistryById =
         Catalog.LoadEmbedded()
             .Where(row => string.Equals(row.Kind, "Registry", StringComparison.Ordinal))
             .ToDictionary(row => row.Id, StringComparer.Ordinal);

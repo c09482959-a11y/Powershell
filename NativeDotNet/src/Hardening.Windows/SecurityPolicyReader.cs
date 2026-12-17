@@ -12,7 +12,7 @@ using Hardening.Domain;
 /// <summary>Provides read-only observations of supported security policy settings.</summary>
 public static class SecurityPolicyReader
 {
-    private static readonly IReadOnlyDictionary<string, CatalogEntry> AdmittedSecurityById =
+    private static readonly Dictionary<string, CatalogEntry> AdmittedSecurityById =
         Catalog.LoadEmbedded()
             .Where(row => string.Equals(row.Kind, "Security", StringComparison.Ordinal))
             .ToDictionary(row => row.Id, StringComparer.Ordinal);

@@ -19,7 +19,7 @@ public static class AuditPolicyReader
         public Guid Category;
     }
 
-    private static readonly IReadOnlyDictionary<string, CatalogEntry> AdmittedAuditById =
+    private static readonly Dictionary<string, CatalogEntry> AdmittedAuditById =
         Catalog.LoadEmbedded()
             .Where(row => string.Equals(row.Kind, "Audit", StringComparison.Ordinal))
             .ToDictionary(row => row.Id, StringComparer.Ordinal);

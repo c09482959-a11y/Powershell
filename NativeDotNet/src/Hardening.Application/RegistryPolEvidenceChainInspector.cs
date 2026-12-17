@@ -32,6 +32,7 @@ public static class RegistryPolEvidenceChainInspector
         ReadOnlySpan<byte> policyKey,
         byte[]? observed)
     {
+        ArgumentNullException.ThrowIfNull(anchor);
         return AssessCore(
             rehearsal,
             journalEnvelope,

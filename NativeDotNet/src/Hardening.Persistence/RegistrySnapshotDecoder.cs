@@ -75,7 +75,7 @@ internal static class RegistrySnapshotDecoder
         return new(Exists: true, kind.Value, decoded);
     }
 
-    private static IReadOnlyList<string> DecodeMultiString(XElement value)
+    private static System.Collections.ObjectModel.ReadOnlyCollection<string> DecodeMultiString(XElement value)
     {
         if (value.Name != Ns + "Obj")
         {

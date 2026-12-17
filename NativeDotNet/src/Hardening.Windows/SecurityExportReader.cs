@@ -12,7 +12,7 @@ using Hardening.Domain;
 public static class SecurityExportReader
 {
     private static readonly IReadOnlyList<CatalogEntry> AdmittedCatalog = Catalog.LoadEmbedded();
-    private static readonly IReadOnlyDictionary<string, CatalogEntry> AdmittedById =
+    private static readonly Dictionary<string, CatalogEntry> AdmittedById =
         AdmittedCatalog.ToDictionary(row => row.Id, StringComparer.Ordinal);
 
     private static readonly HashSet<string> BooleanNames = new(StringComparer.Ordinal)

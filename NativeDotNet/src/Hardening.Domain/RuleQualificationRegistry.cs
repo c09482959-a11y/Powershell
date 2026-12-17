@@ -10,7 +10,7 @@ using System.Collections.Frozen;
 public static class RuleQualificationRegistry
 {
     private static readonly IReadOnlyList<CatalogEntry> Original = Catalog.LoadEmbedded();
-    private static readonly IReadOnlyDictionary<string, CatalogEntry> OriginalById =
+    private static readonly Dictionary<string, CatalogEntry> OriginalById =
         Original.ToDictionary(row => row.Id, StringComparer.Ordinal);
 
     /// <summary>Examines one row against its exact original identity without granting selection authority.</summary>
