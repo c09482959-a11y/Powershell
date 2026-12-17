@@ -18,10 +18,11 @@ internal static class Program
 public class NativeBenchmarks
 {
     private readonly IReadOnlyList<CatalogEntry> records = Catalog.LoadEmbedded();
+    private readonly Func<IReadOnlyList<CatalogEntry>> loadCatalog = Catalog.LoadEmbedded;
 
     /// <summary>Measures embedded catalog hash validation and parsing.</summary>
     [Benchmark]
-    public static IReadOnlyList<CatalogEntry> LoadCatalog() => Catalog.LoadEmbedded();
+    public IReadOnlyList<CatalogEntry> LoadCatalog() => this.loadCatalog();
 
     /// <summary>Measures maximal preset calculation over the admitted catalog.</summary>
     [Benchmark]

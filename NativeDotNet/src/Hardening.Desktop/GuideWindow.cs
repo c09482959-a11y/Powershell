@@ -69,6 +69,28 @@ internal sealed class GuideWindow : Window
         this.PreviewKeyDown += this.CloseOnEscape;
     }
 
+    /// <summary>Gets the number of available guide chapters.</summary>
+    internal int ChapterCount => this.chapters.Items.Count;
+
+    /// <summary>Gets the currently displayed guide or article text.</summary>
+    internal string VisibleText => this.text.Text;
+
+    /// <summary>Gets the number of visible catalog search results.</summary>
+    internal int VisibleCount => this.index.Items.Count;
+
+    /// <summary>Selects the unique visible result matching an exact catalog identifier.</summary>
+    /// <param name="id">The identifier to select.</param>
+    internal void SelectExactResult(string id) =>
+        this.index.SelectedItem = this.index.Items.Cast<CatalogEntry>().Single(row => string.Equals(row.Id, id, StringComparison.Ordinal));
+
+    /// <summary>Selects a chapter by its index.</summary>
+    /// <param name="chapter">The chapter index.</param>
+    internal void SelectChapter(int chapter) => this.chapters.SelectedIndex = chapter;
+
+    /// <summary>Updates the guide search field to filter the catalog index.</summary>
+    /// <param name="query">The search text.</param>
+    internal void SearchFor(string query) => this.search.Text = query;
+
     private void ConfigureIndex()
     {
         this.index.FontSize = 15;
@@ -148,26 +170,4 @@ internal sealed class GuideWindow : Window
         this.index.ItemsSource = this.catalog.Where(r => this.help.Find(r.Id) is not null &&
             (r.Id.Contains(query, StringComparison.OrdinalIgnoreCase) || r.Label.Contains(query, StringComparison.OrdinalIgnoreCase) || r.Topic.Contains(query, StringComparison.OrdinalIgnoreCase))).ToArray();
     }
-
-    /// <summary>Selects the unique visible result matching an exact catalog identifier.</summary>
-    /// <param name="id">The identifier to select.</param>
-    internal void SelectExactResult(string id) =>
-        this.index.SelectedItem = this.index.Items.Cast<CatalogEntry>().Single(row => string.Equals(row.Id, id, StringComparison.Ordinal));
-
-    /// <summary>Gets the number of available guide chapters.</summary>
-    internal int ChapterCount => this.chapters.Items.Count;
-
-    /// <summary>Selects a chapter by its index.</summary>
-    /// <param name="chapter">The chapter index.</param>
-    internal void SelectChapter(int chapter) => this.chapters.SelectedIndex = chapter;
-
-    /// <summary>Gets the currently displayed guide or article text.</summary>
-    internal string VisibleText => this.text.Text;
-
-    /// <summary>Gets the number of visible catalog search results.</summary>
-    internal int VisibleCount => this.index.Items.Count;
-
-    /// <summary>Updates the guide search field to filter the catalog index.</summary>
-    /// <param name="query">The search text.</param>
-    internal void SearchFor(string query) => this.search.Text = query;
 }

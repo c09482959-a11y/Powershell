@@ -13,8 +13,6 @@ using Hardening.Domain;
 /// <summary>Serializes and inspects journal representations without establishing authentication.</summary>
 public static class JournalCodec
 {
-    private sealed record Envelope(int Schema, Guid OperationId, string CatalogHash, CapturedStep[] Steps, bool Committed);
-
     private static readonly JsonSerializerOptions Options = new() { UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow, RespectNullableAnnotations = true, RespectRequiredConstructorParameters = true, MaxDepth = 12 };
 
     /// <summary>Encodes the journal in the supported serialization format.</summary>
@@ -98,4 +96,6 @@ public static class JournalCodec
             }
         }
     }
+
+    private sealed record Envelope(int Schema, Guid OperationId, string CatalogHash, CapturedStep[] Steps, bool Committed);
 }

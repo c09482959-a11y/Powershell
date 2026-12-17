@@ -12,6 +12,14 @@ public sealed record RecoveryJournal
 {
     private static readonly IReadOnlyList<CatalogEntry> AdmittedCatalog = Catalog.LoadEmbedded();
 
+    private RecoveryJournal(Guid operationId, string catalogHash, IEnumerable<CapturedStep> steps, bool committed)
+    {
+        this.OperationId = operationId;
+        this.CatalogHash = catalogHash;
+        this.Steps = new ReadOnlyCollection<CapturedStep>(steps.ToArray());
+        this.Committed = committed;
+    }
+
     /// <summary>Gets the recorded operation identifier.</summary>
     public Guid OperationId { get; }
 
@@ -26,14 +34,6 @@ public sealed record RecoveryJournal
 
     /// <summary>Gets a value indicating whether the recorded phases require reconciliation.</summary>
     public bool RequiresReconciliation => !this.Committed && this.Steps.Any(s => s.Phase != StepPhase.Captured);
-
-    private RecoveryJournal(Guid operationId, string catalogHash, IEnumerable<CapturedStep> steps, bool committed)
-    {
-        this.OperationId = operationId;
-        this.CatalogHash = catalogHash;
-        this.Steps = new ReadOnlyCollection<CapturedStep>(steps.ToArray());
-        this.Committed = committed;
-    }
 
     private static bool Digest(string value) => value.Length == 64 && value.All(c => char.IsAsciiHexDigit(c));
 

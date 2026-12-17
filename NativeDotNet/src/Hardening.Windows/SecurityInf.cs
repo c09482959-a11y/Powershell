@@ -83,7 +83,8 @@ public sealed class SecurityInf
         }
 
         return this.values.TryGetValue(section + "\0" + name, out var value)
-            ? new(value, Known: true) : new("Not configured", Known: true);
+            ? new(value, Known: true)
+            : new("Not configured", Known: true);
     }
 
     private static bool InvalidLookupIdentity(string? text) =>

@@ -15,7 +15,8 @@ internal static class AuthenticatedJournalChecks
     /// <returns>The number of completed checks.</returns>
     public static int Run()
     {
-        var catalog = Catalog.LoadEmbedded(); int count = 0;
+        var catalog = Catalog.LoadEmbedded();
+        int count = 0;
         void Check(bool ok, string label)
         {
             if (!ok)
@@ -54,7 +55,8 @@ internal static class AuthenticatedJournalChecks
             Check(Open(bytes).OperationId == j.OperationId, "authenticated operation identity");
             foreach (var index in new[] { 0, 4, 20, 28, 32, bytes.Length - 1 })
             {
-                var changed = (byte[])bytes.Clone(); changed[index] ^= 1;
+                var changed = (byte[])bytes.Clone();
+                changed[index] ^= 1;
                 Reject(() => Open(changed), "tampered envelope byte " + index.ToString(System.Globalization.CultureInfo.CurrentCulture));
             }
 

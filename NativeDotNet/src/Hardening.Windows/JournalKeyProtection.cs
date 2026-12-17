@@ -15,7 +15,11 @@ using System.Security.Cryptography;
 public static class JournalKeyProtection
 {
     [StructLayout(LayoutKind.Sequential)]
-    private struct Blob { public int Size; public nint Data; }
+    private struct Blob
+    {
+        public int Size;
+        public nint Data;
+    }
 
     [DllImport("crypt32.dll", CharSet = CharSet.Unicode, ExactSpelling = true, SetLastError = true)]
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]

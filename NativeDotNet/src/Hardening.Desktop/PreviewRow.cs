@@ -20,6 +20,12 @@ using Hardening.Windows;
 internal sealed class PreviewRow(CatalogEntry entry, int build) : INotifyPropertyChanged
 {
     private readonly RuleQualificationResult qualification = RuleQualificationRegistry.Inspect(entry);
+    private bool selected;
+    private RegistryObservation live = new("Not scanned", Known: false);
+    private PolicyObservation policy = new("Not scanned", Known: false);
+
+    /// <summary>Occurs when a bound row property changes.</summary>
+    public event PropertyChangedEventHandler? PropertyChanged;
 
     /// <summary>Gets the represented catalog entry.</summary>
     public CatalogEntry Entry { get; } = entry;
@@ -35,9 +41,6 @@ internal sealed class PreviewRow(CatalogEntry entry, int build) : INotifyPropert
 
     /// <summary>Gets the reason the policy cannot yet be selected.</summary>
     public string ExclusionReason => this.qualification.Reason;
-
-    private bool selected;
-    private RegistryObservation live = new("Not scanned", Known: false);
 
     /// <summary>Gets or sets a value indicating whether the applicable row is selected for preview.</summary>
     public bool Selected
@@ -61,8 +64,6 @@ internal sealed class PreviewRow(CatalogEntry entry, int build) : INotifyPropert
             this.Changed(nameof(this.RowStatus));
         }
     }
-
-    private PolicyObservation policy = new("Not scanned", Known: false);
 
     /// <summary>Gets the current policy display value.</summary>
     public string CurrentPolicy => this.policy.Display;
@@ -96,9 +97,6 @@ internal sealed class PreviewRow(CatalogEntry entry, int build) : INotifyPropert
 
     /// <summary>Gets the comparison status based on the available observations.</summary>
     public string RowStatus => PolicyComparison.Status(this.Entry, this.Applicable, this.Selected, this.policy.Known, this.policy.Display, this.live.Known, this.live.Display);
-
-    /// <summary>Occurs when a bound row property changes.</summary>
-    public event PropertyChangedEventHandler? PropertyChanged;
 
     private void Changed([CallerMemberName] string? name = null) => this.PropertyChanged?.Invoke(this, new(name));
 }

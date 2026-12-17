@@ -86,8 +86,9 @@ public static class ProtectedAclInspection
                 }
             }
 
-            FileSystemSecurity acl = directory ? new DirectoryInfo(full).GetAccessControl(AccessControlSections.Owner | AccessControlSections.Access) :
-                new FileInfo(full).GetAccessControl(AccessControlSections.Owner | AccessControlSections.Access);
+            FileSystemSecurity acl = directory
+                ? new DirectoryInfo(full).GetAccessControl(AccessControlSections.Owner | AccessControlSections.Access)
+                : new FileInfo(full).GetAccessControl(AccessControlSections.Owner | AccessControlSections.Access);
             return Evaluate(new RawSecurityDescriptor(acl.GetSecurityDescriptorBinaryForm(), 0));
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Security.SecurityException or ArgumentException)

@@ -26,7 +26,8 @@ internal static class AuditReportChecks
         }
         var catalog = Catalog.LoadEmbedded();
         var audit = catalog.Where(r => string.Equals(r.Kind, "Audit", StringComparison.Ordinal)).ToArray();
-        var first = audit[0]; var second = audit[1];
+        var first = audit[0];
+        var second = audit[1];
         const string header = "Machine Name,Policy Target,Subcategory,Subcategory GUID,Inclusion Setting,Exclusion Setting\r\n";
         static string Row(CatalogEntry r, string setting) => $"HOST,System,\"Audit, test\",{r.Key},{setting},\r\n";
         var text = header + string.Concat(audit.Select((r, i) => Row(r, i == 0 ? "Success" : "No Auditing")));
