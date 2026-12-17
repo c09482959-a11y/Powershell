@@ -68,7 +68,7 @@ public static class GuestAccountReader
             using var query = new ManagementObjectSearcher(
                 new ManagementScope(@"root\cimv2"),
                 new ObjectQuery("SELECT SID,Domain,LocalAccount,Disabled FROM Win32_UserAccount WHERE LocalAccount = TRUE"),
-                new System.Management.EnumerationOptions { Timeout = TimeSpan.FromSeconds(10), ReturnImmediately = true });
+                new EnumerationOptions { Timeout = TimeSpan.FromSeconds(10), ReturnImmediately = true });
             using var results = query.Get();
             var rows = new List<AccountObservation>();
             foreach (ManagementBaseObject row in results)

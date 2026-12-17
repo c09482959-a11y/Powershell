@@ -43,7 +43,7 @@ public static class ReadinessProbes
             using var search = new ManagementObjectSearcher(
                 new ManagementScope(scope),
                 new ObjectQuery(query),
-                new System.Management.EnumerationOptions { Timeout = TimeSpan.FromSeconds(5), ReturnImmediately = true });
+                new EnumerationOptions { Timeout = TimeSpan.FromSeconds(5), ReturnImmediately = true });
             using var results = search.Get();
             var values = new List<string>();
             foreach (ManagementBaseObject row in results)

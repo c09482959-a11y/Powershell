@@ -206,7 +206,7 @@ public static class AuditReportReader
 
     private static async Task<string> ReadBoundedAsync(StreamReader stream, CancellationToken token)
     {
-        var builder = new System.Text.StringBuilder();
+        var builder = new StringBuilder();
         var buffer = new char[4096];
         int n;
         while ((n = await stream.ReadAsync(buffer.AsMemory(), token).ConfigureAwait(false)) > 0)

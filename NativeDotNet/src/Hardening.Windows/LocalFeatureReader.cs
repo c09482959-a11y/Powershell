@@ -11,7 +11,7 @@ using System.Runtime.InteropServices;
 /// <summary>Provides read-only observations of supported local feature and adapter states.</summary>
 public static class LocalFeatureReader
 {
-    private static readonly System.Threading.Lock DismLock = new();
+    private static readonly Lock DismLock = new();
 
     /// <summary>Interprets a reported feature state.</summary>
     /// <param name="state">The reported feature state code.</param>
@@ -102,7 +102,7 @@ public static class LocalFeatureReader
         }
 
         int enabled = list.Count(a => a.Option != 2);
-        return enabled == 0 ? new(string.Create(System.Globalization.CultureInfo.CurrentCulture, $"Disabled ({list.Length} adapters)"), Known: true) : new(string.Create(System.Globalization.CultureInfo.CurrentCulture, $"Not disabled ({enabled}/{list.Length})"), Known: true);
+        return enabled == 0 ? new(string.Create(CultureInfo.CurrentCulture, $"Disabled ({list.Length} adapters)"), Known: true) : new(string.Create(CultureInfo.CurrentCulture, $"Not disabled ({enabled}/{list.Length})"), Known: true);
     }
 
     /// <summary>Decodes one adapter response without discarding incomplete or invalid records.</summary>
@@ -129,7 +129,7 @@ public static class LocalFeatureReader
             using var searcher = new ManagementObjectSearcher(
                 new ManagementScope(@"root\cimv2"),
                 new ObjectQuery("SELECT SettingID,TcpipNetbiosOptions FROM Win32_NetworkAdapterConfiguration WHERE IPEnabled = TRUE"),
-                new System.Management.EnumerationOptions { Timeout = TimeSpan.FromSeconds(10), ReturnImmediately = true });
+                new EnumerationOptions { Timeout = TimeSpan.FromSeconds(10), ReturnImmediately = true });
             using var results = searcher.Get();
             var adapters = new List<AdapterOption>();
             foreach (ManagementBaseObject row in results)

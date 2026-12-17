@@ -454,7 +454,7 @@ string.Equals(popup.ArticleText, this.help.Find(row.Entry.Id)!.Article, StringCo
                 CancellationToken.None).ConfigureAwait(true);
             MessageBox.Show(this, string.Create(System.Globalization.CultureInfo.CurrentCulture, $"Schema {header.Schema}; {header.ManagedCount} managed controls; {header.DesiredCount} selected; pending: {header.Pending}.\nMetadata only. File trust, nested values and restoration are not qualified. No changes made."), "Legacy state inspection");
         }
-        catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException or ArgumentException or InvalidOperationException or System.Xml.XmlException or System.Security.SecurityException or System.ComponentModel.Win32Exception or System.Management.ManagementException or System.Runtime.InteropServices.COMException)
+        catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException or ArgumentException or InvalidOperationException or System.Xml.XmlException or System.Security.SecurityException or Win32Exception or System.Management.ManagementException or System.Runtime.InteropServices.COMException)
         {
             MessageBox.Show(this, "State could not be validated. No changes made.", "Legacy state inspection");
         }
@@ -511,7 +511,7 @@ string.Equals(popup.ArticleText, this.help.Find(row.Entry.Id)!.Article, StringCo
 
             this.UpdateStatus();
         }
-        catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException or ArgumentException or InvalidOperationException or System.Xml.XmlException or System.Security.SecurityException or System.ComponentModel.Win32Exception or System.Management.ManagementException or System.Runtime.InteropServices.COMException)
+        catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException or ArgumentException or InvalidOperationException or System.Xml.XmlException or System.Security.SecurityException or Win32Exception or System.Management.ManagementException or System.Runtime.InteropServices.COMException)
         {
             MessageBox.Show(this, "Copied selection invalid or unreadable. No changes made.");
         }
@@ -536,7 +536,7 @@ string.Equals(popup.ArticleText, this.help.Find(row.Entry.Id)!.Article, StringCo
             var report = await Task.Run(ReadinessReport.Build, CancellationToken.None).ConfigureAwait(true);
             MessageBox.Show(this, string.Join(Environment.NewLine, report), "Read-only readiness");
         }
-        catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException or ArgumentException or InvalidOperationException or System.Xml.XmlException or System.Security.SecurityException or System.ComponentModel.Win32Exception or System.Management.ManagementException or System.Runtime.InteropServices.COMException)
+        catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException or ArgumentException or InvalidOperationException or System.Xml.XmlException or System.Security.SecurityException or Win32Exception or System.Management.ManagementException or System.Runtime.InteropServices.COMException)
         {
             MessageBox.Show(this, "Readiness unavailable; no changes made.", "Read-only readiness");
         }
@@ -622,7 +622,7 @@ string.Equals(popup.ArticleText, this.help.Find(row.Entry.Id)!.Article, StringCo
         {
             this.Status.Text = "Read-only scan canceled. Previous observations retained.";
         }
-        catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException or ArgumentException or InvalidOperationException or System.Xml.XmlException or System.Security.SecurityException or System.ComponentModel.Win32Exception or System.Management.ManagementException or System.Runtime.InteropServices.COMException)
+        catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException or ArgumentException or InvalidOperationException or System.Xml.XmlException or System.Security.SecurityException or Win32Exception or System.Management.ManagementException or System.Runtime.InteropServices.COMException)
         {
             MessageBox.Show(ex.Message, "Read-only scan failed");
         }

@@ -33,7 +33,7 @@ public sealed class JournalContracts
         };
         var field = owner.GetField(fieldName, flags);
         Assert.NotNull(field);
-        Assert.Equal(typeof(System.Threading.Lock), field.FieldType);
+        Assert.Equal(typeof(Lock), field.FieldType);
     }
 
     /// <summary>Checks that commit requires recorded intent and verification and that completed journals reject new intent.</summary>
