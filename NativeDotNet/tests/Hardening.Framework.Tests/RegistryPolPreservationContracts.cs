@@ -22,7 +22,7 @@ public sealed class RegistryPolPreservationContracts
     public void EmptyFileWithExactNewControlPreservesUnmanaged()
     {
         var check = RegistryPolPreservationInspector.Inspect(
-            Header(), RegistryPolCandidateEncoder.Encode(new[] { Machine[0] }, "Computer"), new[] { Machine[0] }, "Computer");
+            Header(), RegistryPolCandidateEncoder.Encode([Machine[0]], "Computer"), [Machine[0]], "Computer");
         Assert.True(check.StructurallyPreserves);
         Assert.Single(check.Blockers);
         Assert.Contains("no policy write is authorized", check.Blockers[0], StringComparison.Ordinal);
@@ -32,9 +32,9 @@ public sealed class RegistryPolPreservationContracts
     [Fact]
     public void ExistingUnmanagedRecordIsPreservedWhenAddingTarget()
     {
-        var before = RegistryPolCandidateEncoder.Encode(new[] { Machine[0] }, "Computer");
-        var candidate = RegistryPolCandidateEncoder.Encode(new[] { Machine[0], Machine[1] }, "Computer");
-        var check = RegistryPolPreservationInspector.Inspect(before, candidate, new[] { Machine[1] }, "Computer");
+        var before = RegistryPolCandidateEncoder.Encode([Machine[0]], "Computer");
+        var candidate = RegistryPolCandidateEncoder.Encode([Machine[0], Machine[1]], "Computer");
+        var check = RegistryPolPreservationInspector.Inspect(before, candidate, [Machine[1]], "Computer");
         Assert.True(check.StructurallyPreserves);
         Assert.Single(check.Blockers);
     }
@@ -43,9 +43,9 @@ public sealed class RegistryPolPreservationContracts
     [Fact]
     public void UnmanagedRecordRemovalFailsClosed()
     {
-        var before = RegistryPolCandidateEncoder.Encode(new[] { Machine[0] }, "Computer");
-        var candidate = RegistryPolCandidateEncoder.Encode(new[] { Machine[1] }, "Computer");
-        var report = RegistryPolPreservationInspector.Inspect(before, candidate, new[] { Machine[1] }, "Computer");
+        var before = RegistryPolCandidateEncoder.Encode([Machine[0]], "Computer");
+        var candidate = RegistryPolCandidateEncoder.Encode([Machine[1]], "Computer");
+        var report = RegistryPolPreservationInspector.Inspect(before, candidate, [Machine[1]], "Computer");
         Assert.False(report.StructurallyPreserves);
         Assert.Contains(report.Blockers, problem => problem.Contains("removed", StringComparison.Ordinal));
     }
@@ -54,13 +54,13 @@ public sealed class RegistryPolPreservationContracts
     [Fact]
     public void UnmanagedValueChangeFailsClosed()
     {
-        var before = RegistryPolCandidateEncoder.Encode(new[] { Machine[0], Machine[1] }, "Computer");
+        var before = RegistryPolCandidateEncoder.Encode([Machine[0], Machine[1]], "Computer");
         var after = (byte[])before.Clone();
-        var oldRecord = RegistryPolCandidateEncoder.Encode(new[] { Machine[0] }, "Computer");
+        var oldRecord = RegistryPolCandidateEncoder.Encode([Machine[0]], "Computer");
         int valueOffset = oldRecord.Length - 6;
         BinaryPrimitives.WriteUInt32LittleEndian(after.AsSpan(valueOffset, 4), 22U);
         Assert.Equal(2, RegistryPolicy.Parse(after).RecordCount);
-        var report = RegistryPolPreservationInspector.Inspect(before, after, new[] { Machine[1] }, "Computer");
+        var report = RegistryPolPreservationInspector.Inspect(before, after, [Machine[1]], "Computer");
         Assert.False(report.StructurallyPreserves);
     }
 
@@ -68,7 +68,7 @@ public sealed class RegistryPolPreservationContracts
     [Fact]
     public void SelectedControlMayChangeToExactCatalogValue()
     {
-        var before = RegistryPolCandidateEncoder.Encode(new[] { Machine[0] }, "Computer");
+        var before = RegistryPolCandidateEncoder.Encode([Machine[0]], "Computer");
         var changed = (byte[])before.Clone();
         BinaryPrimitives.WriteUInt32LittleEndian(changed.AsSpan(changed.Length - 6, 4), 19U);
         var report = RegistryPolPreservationInspector.Inspect(
@@ -82,11 +82,11 @@ public sealed class RegistryPolPreservationContracts
     public void MissingOrIncorrectSelectedTargetFailsClosed()
     {
         var before = Header();
-        var target = RegistryPolCandidateEncoder.Encode(new[] { Machine[0] }, "Computer");
+        var target = RegistryPolCandidateEncoder.Encode([Machine[0]], "Computer");
         var altered = (byte[])target.Clone();
         BinaryPrimitives.WriteUInt32LittleEndian(altered.AsSpan(altered.Length - 6, 4), 19U);
-        Assert.False(RegistryPolPreservationInspector.Inspect(before, Header(), new[] { Machine[0] }, "Computer").StructurallyPreserves);
-        Assert.False(RegistryPolPreservationInspector.Inspect(before, altered, new[] { Machine[0] }, "Computer").StructurallyPreserves);
+        Assert.False(RegistryPolPreservationInspector.Inspect(before, Header(), [Machine[0]], "Computer").StructurallyPreserves);
+        Assert.False(RegistryPolPreservationInspector.Inspect(before, altered, [Machine[0]], "Computer").StructurallyPreserves);
     }
 
     /// <summary>Rejects newly added unmanaged controls even when their binary representation is valid.</summary>
@@ -94,8 +94,8 @@ public sealed class RegistryPolPreservationContracts
     public void UnmanagedNewRecordFailsClosed()
     {
         var before = Header();
-        var candidate = RegistryPolCandidateEncoder.Encode(new[] { Machine[0], Machine[1] }, "Computer");
-        var report = RegistryPolPreservationInspector.Inspect(before, candidate, new[] { Machine[1] }, "Computer");
+        var candidate = RegistryPolCandidateEncoder.Encode([Machine[0], Machine[1]], "Computer");
+        var report = RegistryPolPreservationInspector.Inspect(before, candidate, [Machine[1]], "Computer");
         Assert.False(report.StructurallyPreserves);
         Assert.Contains(report.Blockers, problem => problem.Contains("inserted", StringComparison.Ordinal));
     }
@@ -104,12 +104,12 @@ public sealed class RegistryPolPreservationContracts
     [Fact]
     public void UnmanagedOrderChangeFailsClosed()
     {
-        var original = RegistryPolCandidateEncoder.Encode(new[] { Machine[0], Machine[1] }, "Computer");
+        var original = RegistryPolCandidateEncoder.Encode([Machine[0], Machine[1]], "Computer");
         var reordered = Combine(
-            RegistryPolCandidateEncoder.Encode(new[] { Machine[1] }, "Computer"),
-            RegistryPolCandidateEncoder.Encode(new[] { Machine[0] }, "Computer"),
-            RegistryPolCandidateEncoder.Encode(new[] { Machine[2] }, "Computer"));
-        var report = RegistryPolPreservationInspector.Inspect(original, reordered, new[] { Machine[2] }, "Computer");
+            RegistryPolCandidateEncoder.Encode([Machine[1]], "Computer"),
+            RegistryPolCandidateEncoder.Encode([Machine[0]], "Computer"),
+            RegistryPolCandidateEncoder.Encode([Machine[2]], "Computer"));
+        var report = RegistryPolPreservationInspector.Inspect(original, reordered, [Machine[2]], "Computer");
         Assert.False(report.StructurallyPreserves);
         Assert.Contains(report.Blockers, problem => problem.Contains("order", StringComparison.Ordinal));
     }
@@ -118,10 +118,10 @@ public sealed class RegistryPolPreservationContracts
     [Fact]
     public void ExistingSelectedRecordCannotMoveBeforeUnmanaged()
     {
-        var original = RegistryPolCandidateEncoder.Encode(new[] { Machine[0], Machine[1] }, "Computer");
+        var original = RegistryPolCandidateEncoder.Encode([Machine[0], Machine[1]], "Computer");
         var reordered = Combine(
-            RegistryPolCandidateEncoder.Encode(new[] { Machine[1] }, "Computer"),
-            RegistryPolCandidateEncoder.Encode(new[] { Machine[0] }, "Computer"));
+            RegistryPolCandidateEncoder.Encode([Machine[1]], "Computer"),
+            RegistryPolCandidateEncoder.Encode([Machine[0]], "Computer"));
         Assert.False(RegistryPolPreservationInspector.Inspect(
             original, reordered, new[] { Machine[1] }, "Computer").StructurallyPreserves);
     }
@@ -130,10 +130,10 @@ public sealed class RegistryPolPreservationContracts
     [Fact]
     public void ExistingSelectedRecordCannotMoveAfterUnmanaged()
     {
-        var original = RegistryPolCandidateEncoder.Encode(new[] { Machine[0], Machine[1] }, "Computer");
+        var original = RegistryPolCandidateEncoder.Encode([Machine[0], Machine[1]], "Computer");
         var reordered = Combine(
-            RegistryPolCandidateEncoder.Encode(new[] { Machine[1] }, "Computer"),
-            RegistryPolCandidateEncoder.Encode(new[] { Machine[0] }, "Computer"));
+            RegistryPolCandidateEncoder.Encode([Machine[1]], "Computer"),
+            RegistryPolCandidateEncoder.Encode([Machine[0]], "Computer"));
         Assert.False(RegistryPolPreservationInspector.Inspect(
             original, reordered, new[] { Machine[0] }, "Computer").StructurallyPreserves);
     }
@@ -142,10 +142,10 @@ public sealed class RegistryPolPreservationContracts
     [Fact]
     public void NewSelectedRecordCannotPrecedeUnmanaged()
     {
-        var original = RegistryPolCandidateEncoder.Encode(new[] { Machine[0] }, "Computer");
+        var original = RegistryPolCandidateEncoder.Encode([Machine[0]], "Computer");
         var reordered = Combine(
-            RegistryPolCandidateEncoder.Encode(new[] { Machine[1] }, "Computer"),
-            RegistryPolCandidateEncoder.Encode(new[] { Machine[0] }, "Computer"));
+            RegistryPolCandidateEncoder.Encode([Machine[1]], "Computer"),
+            RegistryPolCandidateEncoder.Encode([Machine[0]], "Computer"));
         Assert.False(RegistryPolPreservationInspector.Inspect(
             original, reordered, new[] { Machine[1] }, "Computer").StructurallyPreserves);
     }
@@ -156,8 +156,8 @@ public sealed class RegistryPolPreservationContracts
     {
         var original = Header();
         var reordered = Combine(
-            RegistryPolCandidateEncoder.Encode(new[] { Machine[1] }, "Computer"),
-            RegistryPolCandidateEncoder.Encode(new[] { Machine[0] }, "Computer"));
+            RegistryPolCandidateEncoder.Encode([Machine[1]], "Computer"),
+            RegistryPolCandidateEncoder.Encode([Machine[0]], "Computer"));
         Assert.False(RegistryPolPreservationInspector.Inspect(
             original, reordered, new[] { Machine[0], Machine[1] }, "Computer").StructurallyPreserves);
     }
@@ -166,10 +166,10 @@ public sealed class RegistryPolPreservationContracts
     [Fact]
     public void DuplicateRecordFailsClosed()
     {
-        var record = RegistryPolCandidateEncoder.Encode(new[] { Machine[0] }, "Computer");
+        var record = RegistryPolCandidateEncoder.Encode([Machine[0]], "Computer");
         var duplicate = Combine(record, record);
         Assert.Throws<InvalidDataException>(() =>
-            RegistryPolPreservationInspector.Inspect(Header(), duplicate, new[] { Machine[0] }, "Computer"));
+            RegistryPolPreservationInspector.Inspect(Header(), duplicate, [Machine[0]], "Computer"));
     }
 
     /// <summary>Rejects opaque legacy wildcard/deletion directives rather than reinterpreting their semantics.</summary>
@@ -178,7 +178,7 @@ public sealed class RegistryPolPreservationContracts
     {
         var record = Directive();
         Assert.Throws<InvalidDataException>(() =>
-            RegistryPolPreservationInspector.Inspect(record, record, new[] { Machine[0] }, "Computer"));
+            RegistryPolPreservationInspector.Inspect(record, record, [Machine[0]], "Computer"));
     }
 
     /// <summary>Rejects untrusted altered catalog identities and crossed user/machine scopes.</summary>
@@ -188,7 +188,7 @@ public sealed class RegistryPolPreservationContracts
         var user = Catalog.LoadEmbedded().First(row => string.Equals(row.Kind, "Registry", StringComparison.Ordinal) &&
             string.Equals(row.Scope, "User", StringComparison.Ordinal));
         Assert.Throws<InvalidDataException>(() =>
-            RegistryPolPreservationInspector.Inspect(Header(), Header(), new[] { user }, "Computer"));
+            RegistryPolPreservationInspector.Inspect(Header(), Header(), [user], "Computer"));
         Assert.Throws<InvalidDataException>(() =>
             RegistryPolPreservationInspector.Inspect(Header(), Header(), new[] { Machine[0] with { Value = "DWORD:0" } }, "Computer"));
     }
@@ -197,11 +197,11 @@ public sealed class RegistryPolPreservationContracts
     [Fact]
     public void InputArraysAreNotMutated()
     {
-        var before = RegistryPolCandidateEncoder.Encode(new[] { Machine[0] }, "Computer");
-        var candidate = RegistryPolCandidateEncoder.Encode(new[] { Machine[0], Machine[1] }, "Computer");
+        var before = RegistryPolCandidateEncoder.Encode([Machine[0]], "Computer");
+        var candidate = RegistryPolCandidateEncoder.Encode([Machine[0], Machine[1]], "Computer");
         var first = (byte[])before.Clone();
         var second = (byte[])candidate.Clone();
-        var report = RegistryPolPreservationInspector.Inspect(before, candidate, new[] { Machine[1] }, "Computer");
+        var report = RegistryPolPreservationInspector.Inspect(before, candidate, [Machine[1]], "Computer");
         Assert.True(report.StructurallyPreserves);
         Assert.Equal(first, before);
         Assert.Equal(second, candidate);
@@ -220,9 +220,9 @@ public sealed class RegistryPolPreservationContracts
     [Fact]
     public void ComposerPreservesUnmanagedRecordBytes()
     {
-        var before = RegistryPolCandidateEncoder.Encode(new[] { Machine[0] }, "Computer");
-        var actual = RegistryPolPreservationInspector.ComposeCandidate(before, new[] { Machine[1] }, "Computer");
-        var expected = RegistryPolCandidateEncoder.Encode(new[] { Machine[0], Machine[1] }, "Computer");
+        var before = RegistryPolCandidateEncoder.Encode([Machine[0]], "Computer");
+        var actual = RegistryPolPreservationInspector.ComposeCandidate(before, [Machine[1]], "Computer");
+        var expected = RegistryPolCandidateEncoder.Encode([Machine[0], Machine[1]], "Computer");
         Assert.Equal(expected, actual);
         Assert.Equal(2, RegistryPolicy.Parse(actual).RecordCount);
     }
@@ -231,9 +231,9 @@ public sealed class RegistryPolPreservationContracts
     [Fact]
     public void ComposerReplacesSelectedValueWithoutChangingUnmanaged()
     {
-        var previous = RegistryPolCandidateEncoder.Encode(new[] { Machine[0], Machine[1] }, "Computer");
+        var previous = RegistryPolCandidateEncoder.Encode([Machine[0], Machine[1]], "Computer");
         var changed = (byte[])previous.Clone();
-        int dwordOffset = RegistryPolCandidateEncoder.Encode(new[] { Machine[0] }, "Computer").Length - 6;
+        int dwordOffset = RegistryPolCandidateEncoder.Encode([Machine[0]], "Computer").Length - 6;
         BinaryPrimitives.WriteUInt32LittleEndian(changed.AsSpan(dwordOffset, 4), 22U);
         var selected = new[] { Machine[0] };
         var restored = RegistryPolPreservationInspector.ComposeCandidate(changed, selected, "Computer");
@@ -245,7 +245,7 @@ public sealed class RegistryPolPreservationContracts
     [Fact]
     public void ComposerIsIdempotent()
     {
-        var input = RegistryPolCandidateEncoder.Encode(new[] { Machine[0] }, "Computer");
+        var input = RegistryPolCandidateEncoder.Encode([Machine[0]], "Computer");
         var selected = new[] { Machine[1], Machine[2] };
         var first = RegistryPolPreservationInspector.ComposeCandidate(input, selected, "Computer");
         var second = RegistryPolPreservationInspector.ComposeCandidate(first, selected, "Computer");
@@ -257,7 +257,7 @@ public sealed class RegistryPolPreservationContracts
     [Fact]
     public void ComposerFailsOnDuplicateBaselineIdentity()
     {
-        var record = RegistryPolCandidateEncoder.Encode(new[] { Machine[0] }, "Computer");
+        var record = RegistryPolCandidateEncoder.Encode([Machine[0]], "Computer");
         Assert.Throws<InvalidDataException>(() => RegistryPolPreservationInspector.ComposeCandidate(
             Combine(record, record), new[] { Machine[1] }, "Computer"));
     }
@@ -282,11 +282,11 @@ public sealed class RegistryPolPreservationContracts
     [Fact]
     public void ComposerDoesNotMutateBaselineBuffer()
     {
-        var original = RegistryPolCandidateEncoder.Encode(new[] { Machine[0] }, "Computer");
+        var original = RegistryPolCandidateEncoder.Encode([Machine[0]], "Computer");
         var snapshot = (byte[])original.Clone();
-        var composed = RegistryPolPreservationInspector.ComposeCandidate(original, new[] { Machine[1] }, "Computer");
+        var composed = RegistryPolPreservationInspector.ComposeCandidate(original, [Machine[1]], "Computer");
         Assert.Equal(snapshot, original);
-        Assert.True(RegistryPolPreservationInspector.Inspect(original, composed, new[] { Machine[1] }, "Computer").StructurallyPreserves);
+        Assert.True(RegistryPolPreservationInspector.Inspect(original, composed, [Machine[1]], "Computer").StructurallyPreserves);
     }
 
     /// <summary>Unrelated opaque binary policy records are retained exactly, without normalization.</summary>
@@ -294,7 +294,7 @@ public sealed class RegistryPolPreservationContracts
     public void ComposerPreservesForeignOpaqueBinaryRecord()
     {
         var before = OpaqueBinaryRecord();
-        var proposed = RegistryPolPreservationInspector.ComposeCandidate(before, new[] { Machine[0] }, "Computer");
+        var proposed = RegistryPolPreservationInspector.ComposeCandidate(before, [Machine[0]], "Computer");
         Assert.True(proposed.AsSpan(8, before.Length - 8).SequenceEqual(before.AsSpan(8)));
         Assert.Equal(2, RegistryPolicy.Parse(proposed).RecordCount);
         Assert.True(RegistryPolPreservationInspector.Inspect(
