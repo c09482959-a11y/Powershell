@@ -49,25 +49,10 @@ internal static class JournalThreadChecks
             var initial = store.InitializeAnchored(journal, key);
             var receipt = store.StoreOriginalSnapshot(original, initial, key, policyKey, catalog);
             using var barrier = new Barrier(2);
-            JournalAnchor? Attempt()
-            {
-                if (!barrier.SignalAndWait(TimeSpan.FromSeconds(10)))
-                {
-                    throw new InvalidOperationException("Fixture barrier timeout.");
-                }
-
-                try
-                {
-                    return store.AdvanceWithVerifiedOriginal(intent, initial, receipt, key, policyKey, catalog);
-                }
-                catch (InvalidDataException)
-                {
-                    return null;
-                }
-            }
-
-            var first = Task.Run(Attempt);
-            var second = Task.Run(Attempt);
+            var attempt = new ConcurrentAdvanceAttempt(
+                barrier, store, intent, initial, receipt, key, policyKey, catalog);
+            var first = Task.Run(attempt.TryAdvance);
+            var second = Task.Run(attempt.TryAdvance);
             Task.WaitAll(first, second);
             var results = new[] { first.Result, second.Result };
             check(results.Where(r => r is not null).Take(2).Count() == 1, "same-instance concurrent advancement serialized");
@@ -80,6 +65,37 @@ internal static class JournalThreadChecks
             CryptographicOperations.ZeroMemory(key);
             CryptographicOperations.ZeroMemory(policyKey);
             Directory.Delete(dir, recursive: true);
+        }
+    }
+
+    /// <summary>Owns the concurrent fixture's shared references while both worker tasks are joined.</summary>
+    private sealed class ConcurrentAdvanceAttempt(
+        Barrier barrier,
+        JournalFileStore store,
+        RecoveryJournal intent,
+        JournalAnchor initial,
+        OriginalPolicySnapshotAnchor receipt,
+        byte[] journalKey,
+        byte[] policyKey,
+        IReadOnlyList<CatalogEntry> catalog)
+    {
+        /// <summary>Performs one attempted advancement after both workers reach the barrier.</summary>
+        public JournalAnchor? TryAdvance()
+        {
+            if (!barrier.SignalAndWait(TimeSpan.FromSeconds(10)))
+            {
+                throw new InvalidOperationException("Fixture barrier timeout.");
+            }
+
+            try
+            {
+                return store.AdvanceWithVerifiedOriginal(
+                    intent, initial, receipt, journalKey, policyKey, catalog);
+            }
+            catch (InvalidDataException)
+            {
+                return null;
+            }
         }
     }
 }
