@@ -2,6 +2,7 @@
 from pathlib import Path
 import hashlib
 import json
+import math
 import os
 import subprocess
 import shutil
@@ -419,11 +420,15 @@ def benchmarks():
             "--job", "short", "--exporters", "json", "--artifacts", RESULTS / ("bench-" + name), cwd=path)
     def means(name):
         output = {}
-        for report in (RESULTS / ("bench-" + name)).rglob("*-report-full.json"):
+        for report in (RESULTS / ("bench-" + name)).rglob("*-report-full-compressed.json"):
             for bench in json.loads(report.read_text(encoding="utf-8-sig")).get("Benchmarks", []):
-                stats = bench.get("Statistics") or {}
-                if stats.get("Mean"):
-                    output[bench.get("Method") or bench["FullName"]] = stats["Mean"]
+                statistics = bench.get("Statistics") or {}
+                mean = statistics.get("Mean")
+                if isinstance(mean, (int, float)) and math.isfinite(mean) and mean > 0:
+                    method = bench.get("Method") or bench.get("FullName")
+                    if not isinstance(method, str) or not method or method in output:
+                        raise RuntimeError("Benchmark report contains duplicate or unnamed methods")
+                    output[method] = mean
         if len(output) != 2:
             raise RuntimeError("BenchmarkDotNet did not produce both measured methods: " + name)
         return output
