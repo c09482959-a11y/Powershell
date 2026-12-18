@@ -47,7 +47,7 @@ Check(string.Equals(records.Single(r => string.Equals(r.Id, "L001", StringCompar
 Check(string.Equals(records.Single(r => string.Equals(r.Id, "L002", StringComparison.Ordinal)).EffectiveDesired, "Disabled on adapters", StringComparison.Ordinal), "NetBIOS effective target");
 Check(string.Equals(records.Single(r => string.Equals(r.Id, "L003", StringComparison.Ordinal)).EffectiveDesired, "WPAD entry present", StringComparison.Ordinal), "WPAD effective target");
 Check(Selection.Warnings(records, new HashSet<string>(StringComparer.Ordinal) { "R219", "R105" }).Any(w => w.StartsWith("INVALID", StringComparison.Ordinal)), "conflict warning");
-Reject(Encoding.UTF8.GetBytes("[[]]"), "nested array");
+Reject("[[]]"u8.ToArray(), "nested array");
 var json = JsonSerializer.Serialize(records);
 Reject(Encoding.UTF8.GetBytes(json.Replace("\"MinBuild\":22621", "\"MinBuild\":[22621]", StringComparison.Ordinal)), "array MinBuild");
 Reject(Encoding.UTF8.GetBytes(json.Replace("\"MinBuild\":22621", "\"MinBuild\":2147483648", StringComparison.Ordinal)), "integer overflow");

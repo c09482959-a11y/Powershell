@@ -234,7 +234,7 @@ public sealed class CatalogContracts
     [Fact]
     public void NestedCatalogIsRejected()
     {
-        Assert.Throws<InvalidDataException>(() => Catalog.Parse(Encoding.UTF8.GetBytes("[[]]")));
+        Assert.Throws<InvalidDataException>(() => Catalog.Parse("[[]]"u8.ToArray()));
     }
 
     /// <summary>Rejects truncated and mismatched UTF-8 markers as malformed JSON.</summary>

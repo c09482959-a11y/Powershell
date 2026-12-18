@@ -102,7 +102,7 @@ public sealed class MutationStreamContracts
     [Fact]
     public async Task TruncatedStreamCannotAuthorize()
     {
-        var source = new FragmentedReadStream(Encoding.UTF8.GetBytes("{\"Action\":"));
+        var source = new FragmentedReadStream("{\"Action\":"u8.ToArray());
         await using var disposeSource = source.ConfigureAwait(false);
         await Assert.ThrowsAsync<InvalidDataException>(
             () => MutationEnvelopeWireParser.ParseAsync(source, CancellationToken.None));

@@ -310,7 +310,7 @@ public sealed class ReadOnlyParserContracts
     private static byte[] RegistryFixture(string key, string name)
     {
         using var output = new MemoryStream();
-        output.Write(System.Text.Encoding.ASCII.GetBytes("PReg"));
+        output.Write("PReg"u8);
         output.Write(BitConverter.GetBytes(1u));
         output.Write(System.Text.Encoding.Unicode.GetBytes("[" + key + "\0;" + name + "\0;"));
         output.Write(BitConverter.GetBytes(4u));

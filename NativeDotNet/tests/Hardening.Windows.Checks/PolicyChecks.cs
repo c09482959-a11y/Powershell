@@ -188,7 +188,7 @@ internal static class PolicyChecks
     private static byte[] Fixture(params (string Key, string Name, uint Type, byte[] Data)[] rows)
     {
         using var ms = new MemoryStream();
-        ms.Write(Encoding.ASCII.GetBytes("PReg"));
+        ms.Write("PReg"u8);
         Number(1);
         void Number(uint value)
         {
