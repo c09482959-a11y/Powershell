@@ -181,7 +181,7 @@ string.Equals(popup.ArticleText, this.help.Find(row.Entry.Id)!.Article, StringCo
 
         guide.Close();
         this.RowsGrid.SelectedItem = null;
-        require(this.NavigationTree.Items.Count == 1 && this.NavigationTree.Items[0] is TreeViewItem { Items.Count: 14 }, "reference navigation regions and REV005 cross-index");
+        require(this.NavigationTree.Items is [TreeViewItem { Items.Count: 14 }], "reference navigation regions and REV005 cross-index");
         var root = (TreeViewItem)this.NavigationTree.Items[0];
         var first = (TreeViewItem)root.Items[0];
         first.IsSelected = true;
@@ -227,7 +227,7 @@ string.Equals(popup.ArticleText, this.help.Find(row.Entry.Id)!.Article, StringCo
         require(!custom.Selected && !custom.CanSelect, "unapproved custom-only selection is denied");
         this.RowsGrid.SelectedItem = custom;
         var customHelp = this.CreateSelectedHelp(setOwner: false);
-        require(customHelp is not null && string.Equals(customHelp.ArticleText, this.help.Find(custom.Entry.Id)!.Article, StringComparison.Ordinal), "custom-only popup");
+        require(customHelp is { ArticleText: var popupArticleText } && string.Equals(popupArticleText, this.help.Find(custom.Entry.Id)!.Article, StringComparison.Ordinal), "custom-only popup");
         customHelp!.Close();
         require(!custom.Selected && this.RowsGrid.SelectedItem == custom, "popup inspection does not authorize a custom-only control");
         this.RemoveSelectedClick(this, e);
