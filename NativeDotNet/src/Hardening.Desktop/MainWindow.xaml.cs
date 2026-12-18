@@ -185,7 +185,7 @@ string.Equals(popup.ArticleText, this.help.Find(row.Entry.Id)!.Article, StringCo
 
         guide.Close();
         this.RowsGrid.SelectedItem = null;
-        require(this.NavigationTree.Items.Count == 1 && this.NavigationTree.Items[0] is TreeViewItem rootNode && rootNode.Items.Count == 14, "reference navigation regions and REV005 cross-index");
+        require(this.NavigationTree.Items.Count == 1 && this.NavigationTree.Items[0] is TreeViewItem { Items.Count: 14 }, "reference navigation regions and REV005 cross-index");
         var root = (TreeViewItem)this.NavigationTree.Items[0];
         var first = (TreeViewItem)root.Items[0];
         first.IsSelected = true;

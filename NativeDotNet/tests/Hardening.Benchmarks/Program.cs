@@ -5,6 +5,7 @@
 namespace Hardening.Benchmarks;
 
 using BenchmarkDotNet.Running;
+using Hardening.BenchmarkWorkloads;
 
 /// <summary>Starts the framework runner for read-only benchmark workloads.</summary>
 internal static class Program
