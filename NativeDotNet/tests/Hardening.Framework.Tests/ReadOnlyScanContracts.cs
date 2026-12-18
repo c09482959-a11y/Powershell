@@ -131,7 +131,7 @@ public sealed class ReadOnlyScanContracts
             },
             concurrency: 2,
             stop.Token);
-        await started.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        await started.Task.WaitAsync(TimeSpan.FromSeconds(5), CancellationToken.None);
         await stop.CancelAsync();
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => scan);
     }
@@ -180,10 +180,10 @@ public sealed class ReadOnlyScanContracts
             stop.Token);
         try
         {
-            await started.Task.WaitAsync(TimeSpan.FromSeconds(5));
+            await started.Task.WaitAsync(TimeSpan.FromSeconds(5), CancellationToken.None);
             await stop.CancelAsync();
             await Assert.ThrowsAnyAsync<OperationCanceledException>(
-                () => scan.WaitAsync(TimeSpan.FromSeconds(5)));
+                () => scan.WaitAsync(TimeSpan.FromSeconds(5), CancellationToken.None));
         }
         finally
         {

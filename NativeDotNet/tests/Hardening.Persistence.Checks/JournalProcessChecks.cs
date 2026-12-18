@@ -16,7 +16,7 @@ internal static class JournalProcessChecks
     private static readonly byte[] Key = Enumerable.Repeat((byte)0xA5, 32).ToArray();
     private static readonly byte[] PolicyKey = Enumerable.Repeat((byte)0xB6, 32).ToArray();
     private static readonly byte[] Original = [80, 82, 101, 103, 1, 0, 0, 0];
-    private static readonly Guid Id = new Guid(0x70c92db5, 0x861f, 0x46d7, 0xa9, 0x05, 0x6a, 0xb8, 0x60, 0xdb, 0x12, 0x0a);
+    private static readonly Guid Id = new(0x70c92db5, 0x861f, 0x46d7, 0xa9, 0x05, 0x6a, 0xb8, 0x60, 0xdb, 0x12, 0x0a);
     private static readonly string A = Convert.ToHexString(SHA256.HashData(Original));
     private static readonly string B = new('b', 64);
 
