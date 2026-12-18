@@ -36,7 +36,6 @@ public sealed class OriginalIdentityAdmissionContracts
         Assert.Equal("Invalid catalog record: " + replacement, exception.Message);
     }
 
-
     /// <summary>Valid original IDs cannot be swapped across distinct original policy targets.</summary>
     [Fact]
     public void RecognizedIdsCannotBeSwappedBetweenOriginalPolicyTargets()
