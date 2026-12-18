@@ -11,4 +11,4 @@ namespace Hardening.Persistence;
 /// <param name="OperationId">The operation identifier.</param>
 /// <param name="Generation">The expected journal generation.</param>
 /// <param name="EnvelopeSha256">The expected envelope digest.</param>
-public sealed record JournalAnchor(Guid OperationId, ulong Generation, string EnvelopeSha256);
+public sealed record JournalAnchor(Guid OperationId, ulong Generation, string? EnvelopeSha256);
