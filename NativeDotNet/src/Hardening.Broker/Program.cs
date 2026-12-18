@@ -6,7 +6,6 @@ namespace Hardening.Broker;
 
 using System.Globalization;
 using System.Resources;
-using Hardening.Privileged;
 
 /// <summary>
 /// Minimal transient Windows UAC broker host. Until separately admitted, it exposes

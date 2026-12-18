@@ -5,8 +5,6 @@
 namespace Hardening.Application;
 
 using System.Security.Cryptography;
-using Hardening.Persistence;
-using Hardening.Windows;
 
 /// <summary>
 /// Correlates a caller-authenticated in-memory policy snapshot with the exact captured

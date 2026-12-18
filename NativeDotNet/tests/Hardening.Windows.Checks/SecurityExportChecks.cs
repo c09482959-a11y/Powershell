@@ -5,8 +5,6 @@
 namespace Hardening.Windows.Checks;
 
 using System.Text;
-using Hardening.Domain;
-using Hardening.Windows;
 
 /// <summary>Contains checks for security export parser mapping and unknown values.</summary>
 internal static class SecurityExportChecks

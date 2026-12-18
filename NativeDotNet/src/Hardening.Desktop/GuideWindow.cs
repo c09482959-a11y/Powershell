@@ -9,7 +9,6 @@ using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Data;
 using System.Windows.Input;
-using Hardening.Domain;
 
 /// <summary>Displays the offline guide, chapter navigation and catalog article index.</summary>
 internal sealed class GuideWindow : Window

@@ -5,9 +5,6 @@
 namespace Hardening.Framework.Tests;
 
 using System.Security.Cryptography;
-using Hardening.Application;
-using Hardening.Domain;
-using Hardening.Persistence;
 using Xunit;
 
 /// <summary>

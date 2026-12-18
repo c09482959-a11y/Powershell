@@ -5,7 +5,6 @@
 namespace Hardening.Persistence;
 
 using System.Security.Cryptography;
-using Hardening.Domain;
 
 /// <summary>Summarizes the inspection of recorded legacy state and prior values.</summary>
 /// <param name="Header">The inspected state header.</param>

@@ -6,7 +6,6 @@ namespace Hardening.Windows.Checks;
 
 using System.ComponentModel;
 using System.Runtime.InteropServices;
-using Hardening.Windows;
 
 /// <summary>Contains checks for isolated file identity, link count and bounded read evidence.</summary>
 internal static class HandleFileChecks

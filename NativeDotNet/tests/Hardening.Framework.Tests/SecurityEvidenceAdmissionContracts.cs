@@ -5,8 +5,6 @@
 namespace Hardening.Framework.Tests;
 
 using System.Text;
-using Hardening.Domain;
-using Hardening.Windows;
 using Xunit;
 
 /// <summary>Adversarial read-only admission checks for exported policy and security principals.</summary>

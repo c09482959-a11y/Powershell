@@ -5,7 +5,6 @@
 namespace Hardening.Windows;
 
 using System.Text;
-using Hardening.Domain;
 
 /// <summary>
 /// Produces bounded, scope-separated Registry.pol candidate bytes in memory.

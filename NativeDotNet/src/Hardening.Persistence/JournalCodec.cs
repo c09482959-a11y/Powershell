@@ -6,7 +6,6 @@ namespace Hardening.Persistence;
 
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using Hardening.Domain;
 
 // Serialization contract only; a digest is not authentication.
 

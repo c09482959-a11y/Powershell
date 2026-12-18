@@ -5,8 +5,6 @@
 namespace Hardening.Application;
 
 using System.Security.Cryptography;
-using Hardening.Domain;
-using Hardening.Persistence;
 
 /// <summary>
 /// Compares a separately anchored journal and encrypted original policy snapshot to a

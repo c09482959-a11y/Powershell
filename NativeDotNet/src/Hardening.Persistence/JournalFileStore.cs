@@ -5,7 +5,6 @@
 namespace Hardening.Persistence;
 
 using System.Security.Cryptography;
-using Hardening.Domain;
 
 // Engineering storage primitive. The directory, key and generation must be independently
 // trusted before production use. This class does not confer privilege or policy-write authority.

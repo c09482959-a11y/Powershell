@@ -7,8 +7,6 @@ namespace Hardening.Qualification;
 using ArchUnitNET.Loader;
 using ArchUnitNET.xUnit;
 using FsCheck.Xunit;
-using Hardening.Domain;
-using Hardening.Windows;
 using Xunit;
 
 /// <summary>Read-only contracts for the admitted native catalog and dependency boundaries.</summary>

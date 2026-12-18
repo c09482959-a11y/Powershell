@@ -6,8 +6,6 @@ namespace Hardening.Persistence.Checks;
 
 using System.Security.Cryptography;
 using System.Text;
-using Hardening.Domain;
-using Hardening.Persistence;
 
 /// <summary>Contains checks for legacy prior report dispositions, source provenance and SID ambiguity.</summary>
 internal static class PriorReportChecks

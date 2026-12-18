@@ -8,7 +8,6 @@ using System.Collections.Frozen;
 
 using System.Diagnostics;
 using System.Text;
-using Hardening.Domain;
 
 /// <summary>Provides read-only observations from supported security policy export records.</summary>
 public static class SecurityExportReader

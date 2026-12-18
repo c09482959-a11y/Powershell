@@ -7,7 +7,6 @@ namespace Hardening.Persistence;
 using System.Globalization;
 using System.Xml;
 using System.Xml.Linq;
-using Hardening.Domain;
 
 /// <summary>Inspects supported scalar prior records from legacy state data.</summary>
 public static class LegacyScalarPrior

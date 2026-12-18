@@ -6,8 +6,6 @@ namespace Hardening.Desktop;
 
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
-using Hardening.Domain;
-using Hardening.Windows;
 
 /// <summary>Exposes a catalog control and its observations for read-only preview binding.</summary>
 /// <param name="entry">The catalog entry represented by this row.</param>

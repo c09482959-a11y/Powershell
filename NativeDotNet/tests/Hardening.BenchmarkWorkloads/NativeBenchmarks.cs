@@ -5,7 +5,6 @@
 namespace Hardening.BenchmarkWorkloads;
 
 using BenchmarkDotNet.Attributes;
-using Hardening.Domain;
 
 /// <summary>Measures catalog integrity verification and preset calculation without policy writes.</summary>
 [MemoryDiagnoser]

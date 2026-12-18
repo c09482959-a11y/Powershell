@@ -5,10 +5,6 @@
 namespace Hardening.Framework.Tests;
 
 using System.Security.Cryptography;
-using Hardening.Application;
-using Hardening.Domain;
-using Hardening.Persistence;
-using Hardening.Windows;
 using Xunit;
 
 /// <summary>Tests immutable in-memory policy rehearsal, journal lineage, interruption and scope safeguards.</summary>

@@ -5,8 +5,6 @@
 namespace Hardening.Persistence.Checks;
 
 using System.Security.Cryptography;
-using Hardening.Domain;
-using Hardening.Persistence;
 
 /// <summary>Contains checks for authenticated journal fixture integrity and operation identity.</summary>
 internal static class AuthenticatedJournalChecks

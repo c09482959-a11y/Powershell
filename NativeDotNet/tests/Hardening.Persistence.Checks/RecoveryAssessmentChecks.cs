@@ -4,9 +4,6 @@
 
 namespace Hardening.Persistence.Checks;
 
-using Hardening.Domain;
-using Hardening.Persistence;
-
 /// <summary>Contains checks for read-only recovery classification for known, unknown and divergent observations.</summary>
 internal static class RecoveryAssessmentChecks
 {

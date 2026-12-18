@@ -5,7 +5,6 @@
 namespace Hardening.Framework.Tests;
 
 using System.Reflection;
-using Hardening.Domain;
 using Xunit;
 
 /// <summary>Tests the REV005 fail-closed qualification interface before authorization exists.</summary>

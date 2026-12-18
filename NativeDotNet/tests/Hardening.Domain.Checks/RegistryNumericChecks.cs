@@ -4,8 +4,6 @@
 
 namespace Hardening.Domain.Checks;
 
-using Hardening.Domain;
-
 /// <summary>Contains checks for numeric registry comparison and width boundaries.</summary>
 internal static class RegistryNumericChecks
 {

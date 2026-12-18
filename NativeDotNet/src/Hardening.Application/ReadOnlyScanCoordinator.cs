@@ -10,8 +10,6 @@ using System.Globalization;
 using System.Runtime.InteropServices;
 using System.Security;
 using System.Text;
-using Hardening.Domain;
-using Hardening.Windows;
 
 /// <summary>Schedules bounded, cancellable read-only observations with explicit unknown outcomes.</summary>
 public static class ReadOnlyScanCoordinator

@@ -4,7 +4,6 @@
 
 namespace Hardening.Framework.Tests;
 
-using Hardening.Domain;
 using Xunit;
 
 /// <summary>Contracts for safe REV008 reset evidence without native policy writes.</summary>

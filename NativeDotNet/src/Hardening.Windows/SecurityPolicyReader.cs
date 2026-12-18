@@ -9,7 +9,6 @@ using System.Collections.Frozen;
 using System.Globalization;
 using System.Runtime.InteropServices;
 using System.Security.Principal;
-using Hardening.Domain;
 
 /// <summary>Provides read-only observations of supported security policy settings.</summary>
 public static class SecurityPolicyReader

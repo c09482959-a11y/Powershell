@@ -4,9 +4,6 @@
 
 namespace Hardening.Framework.Tests;
 
-using Hardening.Application;
-using Hardening.Domain;
-using Hardening.Windows;
 using Xunit;
 
 /// <summary>Verifies bounded native read-only scan orchestration using synthetic observations only.</summary>

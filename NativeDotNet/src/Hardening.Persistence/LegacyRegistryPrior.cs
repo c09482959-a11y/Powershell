@@ -6,7 +6,6 @@ namespace Hardening.Persistence;
 
 using System.Xml;
 using System.Xml.Linq;
-using Hardening.Domain;
 
 /// <summary>Inspects recorded legacy registry prior values and snapshots.</summary>
 public static class LegacyRegistryPrior

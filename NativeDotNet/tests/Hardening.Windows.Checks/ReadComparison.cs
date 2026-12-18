@@ -5,8 +5,6 @@
 namespace Hardening.Windows.Checks;
 
 using System.Text.Json;
-using Hardening.Domain;
-using Hardening.Windows;
 
 /// <summary>Contains checks for read-only native observation reporting for catalog controls.</summary>
 internal static class ReadComparison

@@ -5,8 +5,6 @@
 namespace Hardening.Framework.Tests;
 
 using System.Text;
-using Hardening.Domain;
-using Hardening.Persistence;
 using Xunit;
 
 /// <summary>Checks the accepted shape and rejection of ambiguous or excessively nested legacy snapshot fixtures.</summary>

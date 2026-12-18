@@ -4,8 +4,6 @@
 
 namespace Hardening.Desktop;
 
-using Hardening.Domain;
-
 /// <summary>Maps catalog topics and categories to the reference navigation groups.</summary>
 internal static class CatalogNavigation
 {

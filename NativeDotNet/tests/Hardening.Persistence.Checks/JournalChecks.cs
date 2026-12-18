@@ -4,9 +4,6 @@
 
 namespace Hardening.Persistence.Checks;
 
-using Hardening.Domain;
-using Hardening.Persistence;
-
 /// <summary>Contains checks for immutable journal transitions and commit prerequisites.</summary>
 internal static class JournalChecks
 {

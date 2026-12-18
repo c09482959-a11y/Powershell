@@ -4,8 +4,6 @@
 
 namespace Hardening.Windows.Checks;
 
-using Hardening.Windows;
-
 /// <summary>Contains checks for guest account identity, scope and observation fixtures.</summary>
 internal static class GuestAccountChecks
 {

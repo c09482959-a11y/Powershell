@@ -6,8 +6,6 @@ namespace Hardening.Windows.Checks;
 
 using System.Buffers.Binary;
 using System.Text;
-using Hardening.Domain;
-using Hardening.Windows;
 
 /// <summary>Contains checks for registry policy and security INF parser fixtures.</summary>
 internal static class PolicyChecks

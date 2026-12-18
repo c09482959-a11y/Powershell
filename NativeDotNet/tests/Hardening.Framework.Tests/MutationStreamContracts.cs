@@ -6,8 +6,6 @@ namespace Hardening.Framework.Tests;
 
 using System.Text;
 using System.Text.Json;
-using Hardening.Domain;
-using Hardening.Privileged;
 using Xunit;
 
 /// <summary>Adversarial bounded stream-read tests for inspection-only privileged intent.</summary>

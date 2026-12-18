@@ -5,7 +5,6 @@
 namespace Hardening.Windows.Checks;
 
 using System.Security.Cryptography;
-using Hardening.Windows;
 
 /// <summary>Contains checks for same-user DPAPI round trip using fixture material.</summary>
 internal static class JournalKeyChecks

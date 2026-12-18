@@ -5,8 +5,6 @@
 namespace Hardening.Persistence.Checks;
 
 using System.Security.Cryptography;
-using Hardening.Domain;
-using Hardening.Persistence;
 
 /// <summary>Contains checks for journal capture, advancement, reopening and interrupted evidence.</summary>
 internal static class JournalStoreChecks

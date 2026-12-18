@@ -5,7 +5,6 @@
 namespace Hardening.Windows.Checks;
 
 using System.Security.AccessControl;
-using Hardening.Windows;
 
 /// <summary>Contains checks for protected descriptor acceptance and rejection fixtures.</summary>
 internal static class AclInspectionChecks

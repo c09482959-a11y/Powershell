@@ -4,8 +4,6 @@
 
 namespace Hardening.Framework.Tests;
 
-using Hardening.Domain;
-using Hardening.Windows;
 using Xunit;
 
 /// <summary>Fail-closed evidence admission tests for audit catalog rows and guest account identities.</summary>

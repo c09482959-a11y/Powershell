@@ -4,9 +4,6 @@
 
 namespace Hardening.Windows.Checks;
 
-using Hardening.Domain;
-using Hardening.Windows;
-
 /// <summary>Contains checks for security observation duration and rights representation.</summary>
 internal static class SecurityChecks
 {

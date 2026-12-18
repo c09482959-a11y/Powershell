@@ -8,7 +8,6 @@ using System.Buffers;
 using System.Diagnostics;
 using System.Globalization;
 using System.Text;
-using Hardening.Domain;
 using Microsoft.VisualBasic.FileIO;
 
 /// <summary>Provides read-only audit report inspection and reconciliation.</summary>
