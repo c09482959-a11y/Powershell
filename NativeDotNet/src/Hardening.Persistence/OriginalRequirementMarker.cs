@@ -14,7 +14,7 @@ internal static class OriginalRequirementMarker
 {
     private const int MarkerLength = 88;
 
-    private static readonly byte[] Magic = System.Text.Encoding.ASCII.GetBytes("ORIGREQ1");
+    private static readonly byte[] Magic = "ORIGREQ1"u8.ToArray();
 
     /// <summary>Writes the keyed indication before the original snapshot becomes visible.</summary>
     /// <param name="path">Existing, independently scoped engineering marker destination.</param>
