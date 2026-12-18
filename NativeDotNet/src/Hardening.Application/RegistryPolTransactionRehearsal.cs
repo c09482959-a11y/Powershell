@@ -22,6 +22,7 @@ public sealed class RegistryPolTransactionRehearsal
         this.capturedPolicy = (byte[])capturedPolicy.Clone();
         this.finalCandidate = (byte[])finalCandidate.Clone();
         this.CapturedJournal = capturedJournal;
+        this.ExecutionAuthorized = false;
     }
 
     /// <summary>Gets the captured-only journal for independent, non-authoritative phase simulation.</summary>
