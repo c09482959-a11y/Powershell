@@ -63,6 +63,15 @@ public static class Catalog
             bytes.Span,
             CatalogOptions)
             ?? throw new InvalidDataException("Catalog is null.");
+        ValidateRecords(records);
+        VerifyOriginalBindings(records);
+
+        return Array.AsReadOnly(records);
+    }
+
+    /// <summary>Validates the original row types and fixed population independently of the source file layout.</summary>
+    private static void ValidateRecords(IReadOnlyList<CatalogEntry> records)
+    {
         var ids = new HashSet<string>(StringComparer.Ordinal);
         foreach (var row in records)
         {
@@ -99,23 +108,34 @@ public static class Catalog
             throw new InvalidDataException("Catalog population mismatch.");
         }
 
-        var binding = string.Join(
-            "\u001e",
-            records.Select(row => string.Join(
-                "\u001f",
-                row.Id,
-                row.Kind,
-                row.Scope,
-                row.Key,
-                row.Name,
-                row.Value)));
-        var bindingHash = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(binding)));
+    }
+
+    /// <summary>Checks the immutable policy identity and target binding against the verified original catalog.</summary>
+    private static void VerifyOriginalBindings(IReadOnlyList<CatalogEntry> records)
+    {
+        var builder = new StringBuilder();
+        foreach (var row in records)
+        {
+            if (builder.Length != 0)
+            {
+                builder.Append('\u001e');
+            }
+
+            builder.Append(row.Id).Append('\u001f')
+                .Append(row.Kind).Append('\u001f')
+                .Append(row.Scope).Append('\u001f')
+                .Append(row.Key).Append('\u001f')
+                .Append(row.Name).Append('\u001f')
+                .Append(row.Value);
+        }
+
+        var bindingHash = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(builder.ToString())));
+
         if (!string.Equals(bindingHash, ExpectedIdentityBindingHash, StringComparison.Ordinal))
         {
             throw new InvalidDataException("Original catalog control-to-target binding mismatch.");
         }
 
-        return Array.AsReadOnly(records);
     }
 
     /// <summary>Accepts only the original 342 stable identifiers in this fixed-catalog parser.</summary>
