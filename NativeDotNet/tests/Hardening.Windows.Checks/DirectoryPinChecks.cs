@@ -50,7 +50,7 @@ internal static class DirectoryPinChecks
         {
             var path = Path.Combine(child, "state.bin");
             File.WriteAllBytes(path, new byte[] { 1, 2 });
-            using (var pin = DirectoryReadPin.Acquire(child))
+            using (DirectoryReadPin.Acquire(child))
             {
                 Reject(() => Directory.Move(parent, moved), "pinned ancestor rename blocked");
                 Check(Enumerable.SequenceEqual(HandleFileInspection.ReadBounded(path, 2, requireProtectedAcl: false).Content, new byte[] { 1, 2 }), "pinned nested file read");
