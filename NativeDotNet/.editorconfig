@@ -1,0 +1,9 @@
+root = true
+
+[*.cs]
+# Project identity for existing StyleCop copyright headers; no analyzer rules are disabled.
+stylecop.documentation.companyName = Windows Security Hardening
+
+# Enforce the existing unprefixed lower-camelCase private-instance-field convention.
+# This aligns JetBrains InspectCode with StyleCop SA1309; checks stay enabled.
+resharper_csharp_naming_rule.private_instance_fields = aaBb

@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>WindowsSecurityHardening.Broker</AssemblyName>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <Version>7.0.0-preview.25</Version>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Hardening.Privileged/Hardening.Privileged.csproj" />
+  </ItemGroup>
+</Project>

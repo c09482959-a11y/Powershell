@@ -30,3 +30,9 @@
 **/StrykerOutput/
 
 **/BenchmarkDotNet.Artifacts/
+
+# REV009 additional reviewed source members (no generated or private artifacts).
+!/NativeDotNet/Hardening.sln
+!/NativeDotNet/docs/
+!/NativeDotNet/docs/**
+!/NativeDotNet/.editorconfig
