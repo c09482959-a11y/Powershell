@@ -6,6 +6,7 @@ namespace Hardening.Domain;
 
 using System.Collections.Frozen;
 using System.Security.Cryptography;
+using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
@@ -14,6 +15,7 @@ public static class Catalog
 {
     /// <summary>The SHA-256 digest of the admitted original catalog bytes.</summary>
     public const string ExpectedHash = "2072a5b4a00838d8cdafcaa5694edb03925450e13f284ceadcf4742e832cfe88";
+    private const string ExpectedIdentityBindingHash = "2f6b7a700b6fde55c702b142d558137685a2c8d66d5ee1334cc37466a5ab506d";
     private static readonly JsonSerializerOptions CatalogOptions = new() { UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow, RespectNullableAnnotations = true };
     private static readonly FrozenSet<string> CustomIds = new[] { "R105", "R112", "R131", "R219", "C001" }.ToFrozenSet(StringComparer.Ordinal);
 
@@ -64,7 +66,7 @@ public static class Catalog
         var ids = new HashSet<string>(StringComparer.Ordinal);
         foreach (var row in records)
         {
-            if (row.Id.Length != 4 || !ids.Add(row.Id) || string.IsNullOrWhiteSpace(row.Label)
+            if (!IsOriginalIdentity(row.Id) || !ids.Add(row.Id) || string.IsNullOrWhiteSpace(row.Label)
                 || row.Kind is not ("Registry" or "Security" or "Audit" or "Local")
                 || row.Scope is not ("Computer" or "User") || row.Tier is not ("Minimum" or "Medium" or "Maximal")
                 || row.MinBuild is <= 0 || row.CustomOnly != CustomIds.Contains(row.Id))
@@ -97,7 +99,43 @@ public static class Catalog
             throw new InvalidDataException("Catalog population mismatch.");
         }
 
+        var binding = string.Join(
+            "\u001e",
+            records.Select(row => string.Join(
+                "\u001f",
+                row.Id,
+                row.Kind,
+                row.Scope,
+                row.Key,
+                row.Name,
+                row.Value)));
+        var bindingHash = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(binding)));
+        if (!string.Equals(bindingHash, ExpectedIdentityBindingHash, StringComparison.Ordinal))
+        {
+            throw new InvalidDataException("Original catalog control-to-target binding mismatch.");
+        }
+
         return Array.AsReadOnly(records);
+    }
+
+    /// <summary>Accepts only the original 342 stable identifiers in this fixed-catalog parser.</summary>
+    private static bool IsOriginalIdentity(string id)
+    {
+        if (id.Length != 4 || !char.IsAsciiDigit(id[1]) || !char.IsAsciiDigit(id[2]) || !char.IsAsciiDigit(id[3]))
+        {
+            return false;
+        }
+
+        var number = ((id[1] - '0') * 100) + ((id[2] - '0') * 10) + (id[3] - '0');
+        return id[0] switch
+        {
+            'R' => number is >= 1 and <= 284,
+            'S' => number is >= 1 and <= 31,
+            'A' => number is >= 1 and <= 19,
+            'L' => number is >= 1 and <= 3,
+            'C' => number is >= 1 and <= 5,
+            _ => false,
+        };
     }
 
     private static void ValidateShape(JsonElement root)
