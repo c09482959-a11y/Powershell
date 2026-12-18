@@ -62,12 +62,13 @@ public sealed class SecurityEvidenceAdmissionContracts
     public void ExportParsingRejectsNonAdmittedCatalog(string variation)
     {
         var rows = Admitted.ToArray();
+        var firstAdmittedRow = rows[0];
         rows = variation switch
         {
             "forged" => ReplaceFirst(rows, PasswordComplexity().Id, row => row with { Id = "X999" }),
             "missing" => rows[..^1],
             "reordered" => rows.Reverse().ToArray(),
-            "duplicated" => ReplaceFirst(rows, PasswordComplexity().Id, _ => rows[0]),
+            "duplicated" => ReplaceFirst(rows, PasswordComplexity().Id, _ => firstAdmittedRow),
             _ => throw new InvalidOperationException("Unsupported test variation."),
         };
         Assert.Throws<InvalidDataException>(() => SecurityExportReader.Parse(ExportFixture(), rows));

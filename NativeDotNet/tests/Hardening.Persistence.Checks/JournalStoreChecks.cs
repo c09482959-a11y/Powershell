@@ -63,16 +63,18 @@ internal static class JournalStoreChecks
             "store initial capture");
         count += Reject(store, currentStore => currentStore.Initialize(captured, journalKey), "store duplicate initialization");
         count += Reject(() => { using var second = new JournalFileStore(directory); }, "store exclusive writer");
+        var capturedAnchor = anchor;
         count += Reject(
             store,
-            currentStore => currentStore.AdvanceWithVerifiedOriginal(verified, anchor, receipt, journalKey, policyKey, catalog),
+            currentStore => currentStore.AdvanceWithVerifiedOriginal(verified, capturedAnchor, receipt, journalKey, policyKey, catalog),
             "store skipped intent");
         anchor = store.AdvanceWithVerifiedOriginal(intent, anchor, receipt, journalKey, policyKey, catalog);
         count += Check(store.Load(captured.OperationId, 2, journalKey, catalog).RequiresReconciliation, "store durable intent");
         count += Reject(store, currentStore => currentStore.Load(captured.OperationId, 1, journalKey, catalog), "store stale generation");
+        var intentAnchor = anchor;
         count += Reject(
             store,
-            currentStore => currentStore.AdvanceWithVerifiedOriginal(captured, anchor, receipt, journalKey, policyKey, catalog),
+            currentStore => currentStore.AdvanceWithVerifiedOriginal(captured, intentAnchor, receipt, journalKey, policyKey, catalog),
             "store backward phase");
         return (anchor, receipt, count);
     }

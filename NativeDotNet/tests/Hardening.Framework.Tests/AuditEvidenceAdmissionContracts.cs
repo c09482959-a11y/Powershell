@@ -39,6 +39,7 @@ public sealed class AuditEvidenceAdmissionContracts
     {
         var rows = Admitted.ToArray();
         var index = Array.FindIndex(rows, row => string.Equals(row.Kind, "Audit", StringComparison.Ordinal));
+        var firstAdmittedRow = rows[0];
         rows = variation switch
         {
             "id" => Replace(rows, index, row => row with { Id = "X999" }),
@@ -47,7 +48,7 @@ public sealed class AuditEvidenceAdmissionContracts
             "scope" => Replace(rows, index, row => row with { Scope = "User" }),
             "missing" => rows[..^1],
             "reversed" => rows.Reverse().ToArray(),
-            "duplicated" => Replace(rows, index, _ => rows[0]),
+            "duplicated" => Replace(rows, index, _ => firstAdmittedRow),
             _ => throw new InvalidOperationException("Unsupported catalog mutation."),
         };
         var native = Native(Admitted.Where(row => string.Equals(row.Kind, "Audit", StringComparison.Ordinal)).ToArray());
