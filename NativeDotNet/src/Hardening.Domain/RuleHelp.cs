@@ -14,11 +14,11 @@ using System.Text.Json.Serialization;
 public sealed class RuleHelp
 {
     private static readonly JsonSerializerOptions Options = new() { UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow, RespectNullableAnnotations = true, RespectRequiredConstructorParameters = true };
-    private readonly FrozenDictionary<string, RuleArticle> articles;
+    private readonly FrozenDictionary<string, RuleArticle> _articles;
 
     private RuleHelp(FrozenDictionary<string, RuleArticle> articles, string guide)
     {
-        this.articles = articles;
+        this._articles = articles;
         this.Guide = guide;
     }
 
@@ -26,7 +26,7 @@ public sealed class RuleHelp
     public string Guide { get; }
 
     /// <summary>Gets the number of validated help articles.</summary>
-    public int Count => this.articles.Count;
+    public int Count => this._articles.Count;
 
     /// <summary>Reads and verifies the embedded help and guide resources.</summary>
     /// <returns>The validated offline help collection.</returns>
@@ -102,7 +102,7 @@ public sealed class RuleHelp
     /// <summary>Looks up an exact case-sensitive catalog identifier.</summary>
     /// <param name="id">The identifier to look up, or null for no selection.</param>
     /// <returns>The matching article, or null when none exists.</returns>
-    public RuleArticle? Find(string? id) => id is not null && this.articles.TryGetValue(id, out var article) ? article : null;
+    public RuleArticle? Find(string? id) => id is not null && this._articles.TryGetValue(id, out var article) ? article : null;
 
     private static byte[] ReadResource(string name, string expected)
     {

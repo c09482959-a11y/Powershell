@@ -14,22 +14,22 @@ using Hardening.Domain;
 /// <summary>Displays the offline guide, chapter navigation and catalog article index.</summary>
 internal sealed class GuideWindow : Window
 {
-    private readonly RuleHelp help;
-    private readonly IReadOnlyList<CatalogEntry> catalog;
-    private readonly ListBox index = new();
-    private readonly ComboBox chapters = new();
-    private readonly string[] sections;
-    private readonly TextBox search = new();
-    private readonly TextBox text = new() { IsReadOnly = true, TextWrapping = TextWrapping.Wrap, FontSize = 15, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Padding = new Thickness(10) };
+    private readonly RuleHelp _help;
+    private readonly IReadOnlyList<CatalogEntry> _catalog;
+    private readonly ListBox _index = new();
+    private readonly ComboBox _chapters = new();
+    private readonly string[] _sections;
+    private readonly TextBox _search = new();
+    private readonly TextBox _text = new() { IsReadOnly = true, TextWrapping = TextWrapping.Wrap, FontSize = 15, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Padding = new Thickness(10) };
 
     /// <summary>Initializes a new instance of the <see cref="GuideWindow"/> class using validated help articles and catalog entries.</summary>
     /// <param name="help">The offline help collection.</param>
     /// <param name="catalog">The catalog supplying the article index.</param>
     internal GuideWindow(RuleHelp help, IReadOnlyList<CatalogEntry> catalog)
     {
-        this.help = help;
-        this.catalog = catalog;
-        this.sections = help.Guide.Split("\n\n", StringSplitOptions.RemoveEmptyEntries)
+        this._help = help;
+        this._catalog = catalog;
+        this._sections = help.Guide.Split("\n\n", StringSplitOptions.RemoveEmptyEntries)
             .Where(part => char.IsAsciiDigit(part[0])).ToArray();
         this.Title = "Help — engineering preview";
         this.Width = 1000;
@@ -45,61 +45,61 @@ internal sealed class GuideWindow : Window
         var close = new Button { Content = "Close", IsCancel = true, HorizontalAlignment = HorizontalAlignment.Right, Width = 100, FontSize = 15, Margin = new Thickness(0, 8, 0, 0) };
         DockPanel.SetDock(close, Dock.Bottom);
         panel.Children.Add(close);
-        AutomationProperties.SetName(this.index, "Rule article index");
-        AutomationProperties.SetName(this.text, "Guide article text");
+        AutomationProperties.SetName(this._index, "Rule article index");
+        AutomationProperties.SetName(this._text, "Guide article text");
         this.ConfigureIndex();
-        this.index.SelectionChanged += (_, _) =>
+        this._index.SelectionChanged += (_, _) =>
         {
-            if (this.index.SelectedItem is CatalogEntry entry && help.Find(entry.Id) is { } article)
+            if (this._index.SelectedItem is CatalogEntry entry && help.Find(entry.Id) is { } article)
             {
-                this.chapters.SelectedIndex = -1;
-                this.text.Text = entry.Id + " — " + entry.Label + Environment.NewLine + Environment.NewLine + article.Article;
+                this._chapters.SelectedIndex = -1;
+                this._text.Text = entry.Id + " — " + entry.Label + Environment.NewLine + Environment.NewLine + article.Article;
             }
         };
         var readingPane = new Grid();
         readingPane.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(2, GridUnitType.Star), MaxWidth = 320 });
         readingPane.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(3, GridUnitType.Star) });
-        Grid.SetColumn(this.text, 1);
-        readingPane.Children.Add(this.index);
-        readingPane.Children.Add(this.text);
+        Grid.SetColumn(this._text, 1);
+        readingPane.Children.Add(this._index);
+        readingPane.Children.Add(this._text);
         panel.Children.Add(readingPane);
         this.Content = panel;
-        this.text.Text = help.Guide;
+        this._text.Text = help.Guide;
         this.Populate();
         this.PreviewKeyDown += this.CloseOnEscape;
     }
 
     /// <summary>Gets the number of available guide chapters.</summary>
-    internal int ChapterCount => this.chapters.Items.Count;
+    internal int ChapterCount => this._chapters.Items.Count;
 
     /// <summary>Gets the currently displayed guide or article text.</summary>
-    internal string VisibleText => this.text.Text;
+    internal string VisibleText => this._text.Text;
 
     /// <summary>Gets the number of visible catalog search results.</summary>
-    internal int VisibleCount => this.index.Items.Count;
+    internal int VisibleCount => this._index.Items.Count;
 
     /// <summary>Selects the unique visible result matching an exact catalog identifier.</summary>
     /// <param name="id">The identifier to select.</param>
     internal void SelectExactResult(string id) =>
-        this.index.SelectedItem = this.index.Items.Cast<CatalogEntry>().Single(row => string.Equals(row.Id, id, StringComparison.Ordinal));
+        this._index.SelectedItem = this._index.Items.Cast<CatalogEntry>().Single(row => string.Equals(row.Id, id, StringComparison.Ordinal));
 
     /// <summary>Selects a chapter by its index.</summary>
     /// <param name="chapter">The chapter index.</param>
-    internal void SelectChapter(int chapter) => this.chapters.SelectedIndex = chapter;
+    internal void SelectChapter(int chapter) => this._chapters.SelectedIndex = chapter;
 
     /// <summary>Updates the guide search field to filter the catalog index.</summary>
     /// <param name="query">The search text.</param>
-    internal void SearchFor(string query) => this.search.Text = query;
+    internal void SearchFor(string query) => this._search.Text = query;
 
     private void ConfigureIndex()
     {
-        this.index.FontSize = 15;
+        this._index.FontSize = 15;
         var label = new FrameworkElementFactory(typeof(TextBlock));
         label.SetBinding(TextBlock.TextProperty, new Binding(nameof(CatalogEntry.Label)));
         label.SetValue(TextBlock.TextWrappingProperty, TextWrapping.Wrap);
-        this.index.ItemTemplate = new DataTemplate { VisualTree = label };
-        this.index.HorizontalContentAlignment = HorizontalAlignment.Stretch;
-        ScrollViewer.SetHorizontalScrollBarVisibility(this.index, ScrollBarVisibility.Disabled);
+        this._index.ItemTemplate = new DataTemplate { VisualTree = label };
+        this._index.HorizontalContentAlignment = HorizontalAlignment.Stretch;
+        ScrollViewer.SetHorizontalScrollBarVisibility(this._index, ScrollBarVisibility.Disabled);
     }
 
     private void AddSearchBar(DockPanel panel)
@@ -111,32 +111,32 @@ internal sealed class GuideWindow : Window
         bar.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         bar.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         bar.Children.Add(new TextBlock { Text = "Search rule ID, name or topic:", FontSize = 15, TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center });
-        AutomationProperties.SetName(this.search, "Search rule ID, name or topic");
-        Grid.SetColumn(this.search, 1);
-        this.search.FontSize = 15;
-        this.search.MinHeight = 28;
-        this.search.TextChanged += (_, _) => this.Populate();
-        bar.Children.Add(this.search);
+        AutomationProperties.SetName(this._search, "Search rule ID, name or topic");
+        Grid.SetColumn(this._search, 1);
+        this._search.FontSize = 15;
+        this._search.MinHeight = 28;
+        this._search.TextChanged += (_, _) => this.Populate();
+        bar.Children.Add(this._search);
         var contents = new Button { Content = new TextBlock { Text = "Guide contents", FontSize = 15, TextWrapping = TextWrapping.Wrap }, Margin = new Thickness(0, 4, 4, 0) };
         AutomationProperties.SetName(contents, "Guide contents");
         Grid.SetRow(contents, 1);
         contents.Click += this.ShowGuideContents;
         bar.Children.Add(contents);
-        this.chapters.FontSize = 15;
-        this.chapters.Margin = new Thickness(0, 4, 0, 0);
-        AutomationProperties.SetName(this.chapters, "Guide chapter");
-        Grid.SetRow(this.chapters, 1);
-        Grid.SetColumn(this.chapters, 1);
-        this.chapters.ItemsSource = this.sections.Select(section => section.Split('\n', 2)[0]).ToArray();
-        this.chapters.SelectionChanged += (_, _) =>
+        this._chapters.FontSize = 15;
+        this._chapters.Margin = new Thickness(0, 4, 0, 0);
+        AutomationProperties.SetName(this._chapters, "Guide chapter");
+        Grid.SetRow(this._chapters, 1);
+        Grid.SetColumn(this._chapters, 1);
+        this._chapters.ItemsSource = this._sections.Select(section => section.Split('\n', 2)[0]).ToArray();
+        this._chapters.SelectionChanged += (_, _) =>
         {
-            if (this.chapters.SelectedIndex >= 0)
+            if (this._chapters.SelectedIndex >= 0)
             {
-                this.index.SelectedItem = null;
-                this.text.Text = this.sections[this.chapters.SelectedIndex];
+                this._index.SelectedItem = null;
+                this._text.Text = this._sections[this._chapters.SelectedIndex];
             }
         };
-        bar.Children.Add(this.chapters);
+        bar.Children.Add(this._chapters);
         var navigation = new ScrollViewer
         {
             Content = bar,
@@ -150,9 +150,9 @@ internal sealed class GuideWindow : Window
 
     private void ShowGuideContents(object sender, RoutedEventArgs e)
     {
-        this.chapters.SelectedIndex = -1;
-        this.index.SelectedItem = null;
-        this.text.Text = this.help.Guide;
+        this._chapters.SelectedIndex = -1;
+        this._index.SelectedItem = null;
+        this._text.Text = this._help.Guide;
     }
 
     private void CloseOnEscape(object sender, KeyEventArgs e)
@@ -166,8 +166,8 @@ internal sealed class GuideWindow : Window
 
     private void Populate()
     {
-        var query = this.search.Text.Trim();
-        this.index.ItemsSource = this.catalog.Where(r => this.help.Find(r.Id) is not null &&
+        var query = this._search.Text.Trim();
+        this._index.ItemsSource = this._catalog.Where(r => this._help.Find(r.Id) is not null &&
             (r.Id.Contains(query, StringComparison.OrdinalIgnoreCase) || r.Label.Contains(query, StringComparison.OrdinalIgnoreCase) || r.Topic.Contains(query, StringComparison.OrdinalIgnoreCase))).ToArray();
     }
 }

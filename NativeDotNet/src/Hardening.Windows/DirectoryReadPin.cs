@@ -14,7 +14,7 @@ using Microsoft.Win32.SafeHandles;
 /// <summary>Holds directory handles during inspection without establishing trusted path identity or write authority.</summary>
 public sealed class DirectoryReadPin : IDisposable
 {
-    private readonly List<SafeFileHandle> handles = [];
+    private readonly List<SafeFileHandle> _handles = [];
 
     private DirectoryReadPin()
     {
@@ -51,7 +51,7 @@ public sealed class DirectoryReadPin : IDisposable
                     throw new Win32Exception(error);
                 }
 
-                pin.handles.Add(handle);
+                pin._handles.Add(handle);
                 if (!GetFileInformationByHandle(handle, out var info))
                 {
                     throw new Win32Exception(Marshal.GetLastWin32Error());
@@ -82,12 +82,12 @@ public sealed class DirectoryReadPin : IDisposable
     /// <summary>Releases the held directory handles.</summary>
     public void Dispose()
     {
-        for (int i = this.handles.Count - 1; i >= 0; i--)
+        for (int i = this._handles.Count - 1; i >= 0; i--)
         {
-            this.handles[i].Dispose();
+            this._handles[i].Dispose();
         }
 
-        this.handles.Clear();
+        this._handles.Clear();
     }
 
     [DllImport("kernel32.dll", CharSet = CharSet.Unicode, ExactSpelling = true, SetLastError = true)]

@@ -11,7 +11,7 @@ using System.Text;
 /// <summary>Represents inspected security INF assignments.</summary>
 public sealed class SecurityInf
 {
-    private readonly Dictionary<string, string> values = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, string> _values = new(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>Parses section-qualified assignments from the supplied security INF text.</summary>
     /// <param name="text">The INF document text.</param>
@@ -62,7 +62,7 @@ public sealed class SecurityInf
 
             var name = line[..separator].Trim();
             var value = line[(separator + 1)..].Trim();
-            if (name.Length == 0 || !result.values.TryAdd(section + "\0" + name, value))
+            if (name.Length == 0 || !result._values.TryAdd(section + "\0" + name, value))
             {
                 throw new InvalidDataException("Duplicate or empty INF assignment.");
             }
@@ -82,7 +82,7 @@ public sealed class SecurityInf
             return new(Display: "Unknown — malformed security INF lookup identity", Known: false);
         }
 
-        return this.values.TryGetValue(section + "\0" + name, out var value)
+        return this._values.TryGetValue(section + "\0" + name, out var value)
             ? new(value, Known: true)
             : new("Not configured", Known: true);
     }

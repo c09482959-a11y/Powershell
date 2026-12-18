@@ -15,8 +15,8 @@ public sealed class RegistryPolicy
     private static readonly UnicodeEncoding Utf16 = new(bigEndian: false, byteOrderMark: false, throwOnInvalidBytes: true);
     private static readonly byte[] RegistryHeaderMagic = Encoding.ASCII.GetBytes("PReg");
 
-    private readonly Dictionary<string, PolicyObservation> values = new(StringComparer.OrdinalIgnoreCase);
-    private readonly HashSet<string> uncertainKeys = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, PolicyObservation> _values = new(StringComparer.OrdinalIgnoreCase);
+    private readonly HashSet<string> _uncertainKeys = new(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>Gets the number of policy records parsed.</summary>
     public int RecordCount { get; private set; }
@@ -93,12 +93,12 @@ public sealed class RegistryPolicy
             return new(Display: "Unknown — malformed registry policy identity", Known: false);
         }
 
-        if (this.uncertainKeys.Any(k => key.Equals(k, StringComparison.OrdinalIgnoreCase) || key.StartsWith(k + "\\", StringComparison.OrdinalIgnoreCase)))
+        if (this._uncertainKeys.Any(k => key.Equals(k, StringComparison.OrdinalIgnoreCase) || key.StartsWith(k + "\\", StringComparison.OrdinalIgnoreCase)))
         {
             return new("Unknown — policy directive requires reconciliation", Known: false);
         }
 
-        return this.values.TryGetValue(Identity(key, name), out var value) ? value : new("Not configured", Known: true);
+        return this._values.TryGetValue(Identity(key, name), out var value) ? value : new("Not configured", Known: true);
     }
 
     private static uint ReadNumber(byte[] bytes, ref int position)
@@ -202,7 +202,7 @@ public sealed class RegistryPolicy
 
         if (name.StartsWith("**", StringComparison.Ordinal))
         {
-            this.uncertainKeys.Add(key);
+            this._uncertainKeys.Add(key);
             return;
         }
 
@@ -221,9 +221,9 @@ public sealed class RegistryPolicy
 
     private void Add(string key, string name, PolicyObservation value)
     {
-        if (!this.values.TryAdd(Identity(key, name), value))
+        if (!this._values.TryAdd(Identity(key, name), value))
         {
-            this.values[Identity(key, name)] = new("Unknown — duplicate or conflicting policy records", Known: false);
+            this._values[Identity(key, name)] = new("Unknown — duplicate or conflicting policy records", Known: false);
         }
     }
 }

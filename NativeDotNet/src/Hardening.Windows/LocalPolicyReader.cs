@@ -16,16 +16,16 @@ public sealed class LocalPolicyReader
             .Where(row => string.Equals(row.Kind, "Registry", StringComparison.Ordinal))
             .ToFrozenDictionary(row => row.Id, StringComparer.Ordinal);
 
-    private readonly RegistryPolicy? machine;
-    private readonly RegistryPolicy? user;
-    private readonly string machineError;
-    private readonly string userError;
+    private readonly RegistryPolicy? _machine;
+    private readonly RegistryPolicy? _user;
+    private readonly string _machineError;
+    private readonly string _userError;
 
     /// <summary>Initializes a new instance of the <see cref="LocalPolicyReader"/> class by reading machine and user policy data.</summary>
     public LocalPolicyReader()
     {
-        (this.machine, this.machineError) = Read("Machine");
-        (this.user, this.userError) = Read("User");
+        (this._machine, this._machineError) = Read("Machine");
+        (this._user, this._userError) = Read("User");
     }
 
     /// <summary>Observes the recorded local policy value for a registry catalog entry.</summary>
@@ -49,8 +49,8 @@ public sealed class LocalPolicyReader
             return new("Unknown - unadmitted registry control", Known: false);
         }
 
-        var policy = string.Equals(row.Scope, "Computer", StringComparison.Ordinal) ? this.machine : this.user;
-        return policy?.Observe(row.Key, row.Name) ?? new("Unknown — " + (string.Equals(row.Scope, "Computer", StringComparison.Ordinal) ? this.machineError : this.userError), Known: false);
+        var policy = string.Equals(row.Scope, "Computer", StringComparison.Ordinal) ? this._machine : this._user;
+        return policy?.Observe(row.Key, row.Name) ?? new("Unknown — " + (string.Equals(row.Scope, "Computer", StringComparison.Ordinal) ? this._machineError : this._userError), Known: false);
     }
 
     private static (RegistryPolicy? Policy, string Error) Read(string scope)

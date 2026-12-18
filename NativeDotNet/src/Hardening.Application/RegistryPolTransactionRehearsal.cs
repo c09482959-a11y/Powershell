@@ -17,13 +17,13 @@ public sealed class RegistryPolTransactionRehearsal
 {
     private const int MaximumObservedBytes = 16 * 1024 * 1024;
 
-    private readonly byte[] capturedPolicy;
-    private readonly byte[] finalCandidate;
+    private readonly byte[] _capturedPolicy;
+    private readonly byte[] _finalCandidate;
 
     private RegistryPolTransactionRehearsal(byte[] capturedPolicy, byte[] finalCandidate, RecoveryJournal capturedJournal)
     {
-        this.capturedPolicy = (byte[])capturedPolicy.Clone();
-        this.finalCandidate = (byte[])finalCandidate.Clone();
+        this._capturedPolicy = (byte[])capturedPolicy.Clone();
+        this._finalCandidate = (byte[])finalCandidate.Clone();
         this.CapturedJournal = capturedJournal;
     }
 
@@ -79,11 +79,11 @@ public sealed class RegistryPolTransactionRehearsal
 
     /// <summary>Returns a defensive copy of the final proposed policy bytes.</summary>
     /// <returns>Untrusted in-memory candidate bytes, not a deployment payload.</returns>
-    public byte[] CopyFinalCandidate() => (byte[])this.finalCandidate.Clone();
+    public byte[] CopyFinalCandidate() => (byte[])this._finalCandidate.Clone();
 
     /// <summary>Copies the exact in-memory captured policy bytes for read-only recovery evidence.</summary>
     /// <returns>A defensive copy, not a trusted or durably stored recovery backup.</returns>
-    public byte[] CopyCapturedPolicy() => (byte[])this.capturedPolicy.Clone();
+    public byte[] CopyCapturedPolicy() => (byte[])this._capturedPolicy.Clone();
 
     /// <summary>
     /// Classifies untrusted observed policy bytes against the captured, proposed,
@@ -100,8 +100,8 @@ public sealed class RegistryPolTransactionRehearsal
 
         // Snapshot once to avoid inconsistent comparisons if the caller mutates their buffer.
         var snapshot = (byte[])observed.Clone();
-        bool captured = snapshot.AsSpan().SequenceEqual(this.capturedPolicy);
-        bool proposed = snapshot.AsSpan().SequenceEqual(this.finalCandidate);
+        bool captured = snapshot.AsSpan().SequenceEqual(this._capturedPolicy);
+        bool proposed = snapshot.AsSpan().SequenceEqual(this._finalCandidate);
         if (captured && proposed)
         {
             return RegistryPolObservedState.MatchesBoth;

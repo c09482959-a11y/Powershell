@@ -13,31 +13,31 @@ using Hardening.Domain;
 /// <summary>Provides an engineering journal storage primitive; directory, key and generation trust must be established independently.</summary>
 public sealed class JournalFileStore : IDisposable
 {
-    private readonly string directory;
-    private readonly FileStream writer;
+    private readonly string _directory;
+    private readonly FileStream _writer;
     private readonly Lock gate = new();
-    private bool disposed;
+    private bool _disposed;
 
     /// <summary>Initializes a new instance of the <see cref="JournalFileStore"/> class for the supplied directory.</summary>
     /// <param name="existingDirectory">The existing storage directory.</param>
     public JournalFileStore(string existingDirectory)
     {
-        this.directory = Path.GetFullPath(existingDirectory);
-        CheckPath(this.directory, directoryExpected: true);
-        var path = Path.Combine(this.directory, "writer.lock");
+        this._directory = Path.GetFullPath(existingDirectory);
+        CheckPath(this._directory, directoryExpected: true);
+        var path = Path.Combine(this._directory, "writer.lock");
         if (File.Exists(path))
         {
             CheckPath(path, directoryExpected: false);
         }
 
-        this.writer = new FileStream(path, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
+        this._writer = new FileStream(path, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
     }
 
-    private string Target => Path.Combine(this.directory, "journal.bin");
-    private string Pending => Path.Combine(this.directory, "journal.pending");
-    private string OriginalTarget => Path.Combine(this.directory, "original.snapshot");
-    private string OriginalPending => Path.Combine(this.directory, "original.pending");
-    private string OriginalRequirement => Path.Combine(this.directory, "original.required");
+    private string Target => Path.Combine(this._directory, "journal.bin");
+    private string Pending => Path.Combine(this._directory, "journal.pending");
+    private string OriginalTarget => Path.Combine(this._directory, "original.snapshot");
+    private string OriginalPending => Path.Combine(this._directory, "original.pending");
+    private string OriginalRequirement => Path.Combine(this._directory, "original.required");
 
     /// <summary>Loads the journal against the supplied operation and generation expectations.</summary>
     /// <param name="operation">The expected operation identifier.</param>
@@ -290,13 +290,13 @@ public sealed class JournalFileStore : IDisposable
     {
         lock (this.gate)
         {
-            if (this.disposed)
+            if (this._disposed)
             {
                 return;
             }
 
-            this.disposed = true;
-            this.writer.Dispose();
+            this._disposed = true;
+            this._writer.Dispose();
         }
     }
 
@@ -348,8 +348,8 @@ public sealed class JournalFileStore : IDisposable
 
     private void Ready()
     {
-        ObjectDisposedException.ThrowIf(this.disposed, this);
-        CheckPath(this.directory, directoryExpected: true);
+        ObjectDisposedException.ThrowIf(this._disposed, this);
+        CheckPath(this._directory, directoryExpected: true);
 
         // Do not silently delete a leftover interrupted replacement.
         if (File.Exists(this.Pending) || Directory.Exists(this.Pending) ||
