@@ -107,7 +107,6 @@ public static class Catalog
         {
             throw new InvalidDataException("Catalog population mismatch.");
         }
-
     }
 
     /// <summary>Checks the immutable policy identity and target binding against the verified original catalog.</summary>
@@ -135,7 +134,6 @@ public static class Catalog
         {
             throw new InvalidDataException("Original catalog control-to-target binding mismatch.");
         }
-
     }
 
     /// <summary>Accepts only the original 342 stable identifiers in this fixed-catalog parser.</summary>
