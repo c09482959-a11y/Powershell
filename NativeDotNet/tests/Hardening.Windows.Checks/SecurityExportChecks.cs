@@ -15,7 +15,7 @@ internal static class SecurityExportChecks
     /// <returns>The number of completed checks.</returns>
     public static int Run()
     {
-        int count = 0;
+        int[] counts = [0];
         void Check(bool ok, string label)
         {
             if (!ok)
@@ -23,12 +23,12 @@ internal static class SecurityExportChecks
                 throw new InvalidOperationException(label);
             }
 
-            count++;
+            counts[0]++;
             Console.WriteLine("PASS " + label);
         }
 
         var catalog = Catalog.LoadEmbedded();
-        static byte[] Encode(string text) => Encoding.Unicode.GetPreamble().Concat(Encoding.Unicode.GetBytes(text)).ToArray();
+        static byte[] Encode(string text) => [.. Encoding.Unicode.GetPreamble(), .. Encoding.Unicode.GetBytes(text)];
         const string text = "[System Access]\r\nPasswordComplexity = 1\r\nClearTextPassword = 0\r\nAllowAdministratorLockout = 1\r\n";
         var result = SecurityExportReader.Parse(Encode(text), catalog);
         Check(result.Count == 11 && result.Values.Count(r => r.Known) == 3, "export eleven supported security controls with three observed Boolean values");
@@ -58,7 +58,7 @@ internal static class SecurityExportChecks
         Reject([255, 254, 0, 216], "invalid UTF16");
         var actual = SecurityExportReader.Read(catalog);
         Console.WriteLine("READ-ONLY exported security known " + actual.Values.Count(r => r.Known).ToString(System.Globalization.CultureInfo.CurrentCulture) + "/11");
-        return count;
+        return counts[0];
     }
 
     /// <summary>Checks the explicitly supported system-access mappings and invalid numeric encodings.</summary>

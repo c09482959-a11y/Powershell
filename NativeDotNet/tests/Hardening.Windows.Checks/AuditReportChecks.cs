@@ -14,7 +14,7 @@ internal static class AuditReportChecks
     /// <returns>The number of completed checks.</returns>
     public static int Run()
     {
-        int count = 0;
+        int[] counts = [0];
         void Check(bool ok, string label)
         {
             if (!ok)
@@ -22,7 +22,7 @@ internal static class AuditReportChecks
                 throw new InvalidOperationException(label);
             }
 
-            count++;
+            counts[0]++;
             Console.WriteLine("PASS " + label);
         }
 
@@ -39,7 +39,7 @@ internal static class AuditReportChecks
         Reject(text.Replace("HOST,System", "HOST,User", StringComparison.Ordinal), "non-system audit report", Check);
         Reject(text.Replace("No Auditing", "Other", StringComparison.Ordinal), "unqualified locale or value", Check);
         Reject(text.Replace("Machine Name", "Machine", StringComparison.Ordinal), "unsupported report schema", Check);
-        count += CheckMalformedAuditIdentities(header, first.Key);
+        counts[0] += CheckMalformedAuditIdentities(header, first.Key);
         try
         {
             AuditReportReader.Parse(text, "OTHER");
@@ -62,7 +62,7 @@ internal static class AuditReportChecks
         Check(!AuditReportReader.Reconcile(catalog, native, incomplete)[audit[2].Id].Known, "incomplete report blocks fallback");
         var actual = AuditReportReader.Read(catalog);
         Console.WriteLine("READ-ONLY reconciled audit known " + actual.Values.Count(r => r.Known).ToString(System.Globalization.CultureInfo.CurrentCulture) + "/" + audit.Length.ToString(System.Globalization.CultureInfo.CurrentCulture));
-        return count;
+        return counts[0];
     }
 
     private static void Reject(string text, string label, Action<bool, string> check)
