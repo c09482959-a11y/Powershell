@@ -128,12 +128,14 @@ public static class ManagedIdJournalCodec
             "Schema", "CatalogHash", "OperationId", "Sequence", "Phase", "ManagedIds", "RequestedIds",
         };
         var seen = new HashSet<string>(StringComparer.Ordinal);
-        foreach (JsonProperty property in root.EnumerateObject())
+        foreach (string name in root.EnumerateObject().Select(static property => property.Name))
         {
-            if (!allowed.Contains(property.Name) || !seen.Add(property.Name))
+            if (allowed.Contains(name) && seen.Add(name))
             {
-                throw new InvalidDataException("Duplicate or unknown managed-ID journal property.");
+                continue;
             }
+
+            throw new InvalidDataException("Duplicate or unknown managed-ID journal property.");
         }
 
         if (seen.Count != allowed.Count)
