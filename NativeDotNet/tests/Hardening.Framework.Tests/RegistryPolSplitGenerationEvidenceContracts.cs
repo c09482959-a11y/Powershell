@@ -135,6 +135,21 @@ public sealed class RegistryPolSplitGenerationEvidenceContracts
         Assert.Throws<InvalidDataException>(() => Inspect(evidence with { OriginalReceipt = wrong }, null));
     }
 
+    /// <summary>Malformed external original-snapshot digest metadata can never authorize recovery.</summary>
+    /// <param name="digest">The missing or malformed untrusted receipt digest.</param>
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("short")]
+    public void MissingOrMalformedOriginalReceiptDigestFailsClosed(string? digest)
+    {
+        var evidence = MakeEvidence();
+        var receipt = evidence.OriginalReceipt with { EnvelopeSha256 = digest };
+        var changed = evidence with { OriginalReceipt = receipt };
+        Assert.Throws<InvalidDataException>(() => Inspect(changed, null));
+        Assert.Throws<InvalidDataException>(() => Reconcile(changed, evidence.Original));
+    }
+
     /// <summary>Changing the encrypted bytes invalidates the immutable receipt.</summary>
     [Fact]
     public void TamperedOriginalCiphertextIsRejected()
