@@ -56,6 +56,7 @@ internal static class DirectoryPinChecks
                 Check(Enumerable.SequenceEqual(HandleFileInspection.ReadBounded(path, 2, requireProtectedAcl: false).Content, new byte[] { 1, 2 }), "pinned nested file read");
                 Reject(() => DirectoryReadPin.Acquire(Path.Combine(root, "missing")), "missing directory pin rejected");
                 Reject(() => DirectoryReadPin.Acquire(path), "file cannot be pinned as directory");
+                GC.KeepAlive(pin);
             }
 
             Directory.Move(parent, moved);

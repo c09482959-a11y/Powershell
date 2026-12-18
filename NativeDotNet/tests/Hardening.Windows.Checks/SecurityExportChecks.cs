@@ -15,7 +15,7 @@ internal static class SecurityExportChecks
     /// <returns>The number of completed checks.</returns>
     public static int Run()
     {
-        int count = 0;
+        var verified = new List<string>();
         void Check(bool ok, string label)
         {
             if (!ok)
@@ -23,7 +23,7 @@ internal static class SecurityExportChecks
                 throw new InvalidOperationException(label);
             }
 
-            count++;
+            verified.Add(label);
             Console.WriteLine("PASS " + label);
         }
 
@@ -58,7 +58,7 @@ internal static class SecurityExportChecks
         Reject([255, 254, 0, 216], "invalid UTF16");
         var actual = SecurityExportReader.Read(catalog);
         Console.WriteLine("READ-ONLY exported security known " + actual.Values.Count(r => r.Known).ToString(System.Globalization.CultureInfo.CurrentCulture) + "/11");
-        return count;
+        return verified.Count;
     }
 
     /// <summary>Checks the explicitly supported system-access mappings and invalid numeric encodings.</summary>
