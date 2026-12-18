@@ -97,7 +97,7 @@ public sealed class MutationWireContracts
     public void MalformedPayloadFailsClosed()
     {
         Assert.Throws<InvalidDataException>(() => MutationEnvelopeWireParser.Parse([255, 254, 0]));
-        Assert.Throws<InvalidDataException>(() => MutationEnvelopeWireParser.Parse(Encoding.UTF8.GetBytes("{\"Action\":")));
+        Assert.Throws<InvalidDataException>(() => MutationEnvelopeWireParser.Parse("{\"Action\":"u8.ToArray()));
     }
 
     /// <summary>Rejects comments and trailing commas in untrusted input.</summary>

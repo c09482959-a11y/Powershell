@@ -13,6 +13,7 @@ using System.Text;
 public sealed class RegistryPolicy
 {
     private static readonly UnicodeEncoding Utf16 = new(bigEndian: false, byteOrderMark: false, throwOnInvalidBytes: true);
+    private static readonly byte[] RegistryHeaderMagic = Encoding.ASCII.GetBytes("PReg");
 
     private readonly Dictionary<string, PolicyObservation> values = new(StringComparer.OrdinalIgnoreCase);
     private readonly HashSet<string> uncertainKeys = new(StringComparer.OrdinalIgnoreCase);
@@ -26,7 +27,7 @@ public sealed class RegistryPolicy
     public static RegistryPolicy Parse(byte[] bytes)
     {
         ArgumentNullException.ThrowIfNull(bytes);
-        if (bytes.Length < 8 || bytes.Length > 16 * 1024 * 1024 || !bytes.AsSpan(0, 4).SequenceEqual("PReg"u8)
+        if (bytes.Length < 8 || bytes.Length > 16 * 1024 * 1024 || !bytes.AsSpan(0, 4).SequenceEqual(RegistryHeaderMagic)
             || BinaryPrimitives.ReadUInt32LittleEndian(bytes.AsSpan(4, 4)) != 1)
         {
             throw new InvalidDataException("Invalid Registry.pol header or length.");
