@@ -182,11 +182,11 @@ string.Equals(popup.ArticleText, this.help.Find(row.Entry.Id)!.Article, StringCo
         guide.Close();
         this.RowsGrid.SelectedItem = null;
         require(this.NavigationTree.Items is [TreeViewItem { Items.Count: 14 }], "reference navigation regions and REV005 cross-index");
-        var root = (TreeViewItem)this.NavigationTree.Items[0];
-        var first = (TreeViewItem)root.Items[0];
+        var root = this.NavigationTree.Items[0] as TreeViewItem ?? throw new InvalidDataException("Navigation root is not a tree item.");
+        var first = root.Items[0] as TreeViewItem ?? throw new InvalidDataException("Navigation first category is not a tree item.");
         first.IsSelected = true;
         require(this.view.Cast<PreviewRow>().All(r => string.Equals(CatalogNavigation.Group(r.Entry), "Microsoft Defender", StringComparison.Ordinal)) && this.view.Cast<PreviewRow>().Any(), "navigation filters actual catalog");
-        var excluded = (TreeViewItem)root.Items[13];
+        var excluded = root.Items[13] as TreeViewItem ?? throw new InvalidDataException("Navigation cross-index is not a tree item.");
         require(excluded.Header is string label && label.StartsWith("Nonqualified and Incompatible Policies (342)", StringComparison.Ordinal), "explicit REV005 cross-index label");
         excluded.IsSelected = true;
         require(this.view.Cast<PreviewRow>().Count() == 342 && this.view.Cast<PreviewRow>().All(row => !row.CanSelect && !row.Selected && this.rows.Contains(row)), "REV005 cross-index reuses all original immutable identities");
@@ -256,14 +256,14 @@ string.Equals(popup.ArticleText, this.help.Find(row.Entry.Id)!.Article, StringCo
     {
         require(this.RowsGrid.Items.Count == 342 && this.rows.Count == 342, "catalog grid population");
         require(string.Equals(this.SearchGlyph.Text, "", StringComparison.Ordinal) && this.FilterHint.Text.Contains("defender", StringComparison.Ordinal), "reference search icon and hint controls");
-        var folderTemplate = (DataTemplate)this.FindResource("FolderNavigationHeader");
-        var documentTemplate = (DataTemplate)this.FindResource("DocumentNavigationHeader");
-        var navigationRoot = (TreeViewItem)this.NavigationTree.Items[0];
+        var folderTemplate = this.FindResource("FolderNavigationHeader") as DataTemplate ?? throw new InvalidDataException("Folder navigation template is invalid.");
+        var documentTemplate = this.FindResource("DocumentNavigationHeader") as DataTemplate ?? throw new InvalidDataException("Document navigation template is invalid.");
+        var navigationRoot = this.NavigationTree.Items[0] as TreeViewItem ?? throw new InvalidDataException("Navigation root is not a tree item.");
         require(ReferenceEquals(navigationRoot.HeaderTemplate, folderTemplate), "folder navigation root binding");
-        var firstGroup = (TreeViewItem)navigationRoot.Items[0];
+        var firstGroup = navigationRoot.Items[0] as TreeViewItem ?? throw new InvalidDataException("Navigation category is not a tree item.");
         require(ReferenceEquals(firstGroup.HeaderTemplate, folderTemplate), "folder category binding");
-        var exploitGroup = (TreeViewItem)navigationRoot.Items[2];
-        var firstDocument = (TreeViewItem)exploitGroup.Items[0];
+        var exploitGroup = navigationRoot.Items[2] as TreeViewItem ?? throw new InvalidDataException("Exploit category is not a tree item.");
+        var firstDocument = exploitGroup.Items[0] as TreeViewItem ?? throw new InvalidDataException("Exploit document is not a tree item.");
         require(ReferenceEquals(firstDocument.HeaderTemplate, documentTemplate), "nested document navigation binding");
     }
 
