@@ -66,7 +66,7 @@ internal sealed partial class MainWindow
     /// <summary>Renders mandatory preflight blockers in the read-only preview independently of optional selection cautions.</summary>
     /// <param name="preview">The immutable read-only preview and preflight evidence.</param>
     /// <returns>The visibly labeled read-only dialog contents.</returns>
-    internal static string CreatePreviewReport(SelectionPreview preview)
+    private static string CreatePreviewReport(SelectionPreview preview)
     {
         ArgumentNullException.ThrowIfNull(preview);
         return "Read-only REV008 preview. Managed policy IDs and pending operations are unverified; Apply Hardening and Reset to Windows Defaults remain blocked. Reset is not restoration of previous custom settings." + Environment.NewLine +
@@ -224,12 +224,12 @@ string.Equals(popup.ArticleText, this.help.Find(row.Entry.Id)!.Article, StringCo
         require(this.RowsGrid.Items.Count == 342, "filter reset");
         var custom = this.rows.First(r => r.Entry.CustomOnly && r.Applicable);
         custom.Selected = true;
-        require(!custom.Selected && !custom.CanSelect, "unapproved custom-only selection is denied");
+        require(custom is { Selected: false, CanSelect: false }, "unapproved custom-only selection is denied");
         this.RowsGrid.SelectedItem = custom;
         var customHelp = this.CreateSelectedHelp(setOwner: false);
         require(customHelp is { ArticleText: var popupArticleText } && string.Equals(popupArticleText, this.help.Find(custom.Entry.Id)!.Article, StringComparison.Ordinal), "custom-only popup");
         customHelp!.Close();
-        require(!custom.Selected && this.RowsGrid.SelectedItem == custom, "popup inspection does not authorize a custom-only control");
+        require(!custom.Selected && ReferenceEquals(this.RowsGrid.SelectedItem, custom), "popup inspection does not authorize a custom-only control");
         this.RemoveSelectedClick(this, e);
         require(!custom.Selected, "selected-row removal");
         require(this.rows.TrueForAll(r => !r.Selected), "final selection cleared");

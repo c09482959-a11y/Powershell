@@ -44,14 +44,21 @@ public sealed class DirectoryReadPin : IDisposable
             foreach (var path in chain)
             {
                 var handle = CreateFileW(path, 0x80, 3, nint.Zero, 3, 0x02200000, nint.Zero);
-                if (handle.IsInvalid)
+                try
                 {
-                    int error = Marshal.GetLastWin32Error();
+                    if (handle.IsInvalid)
+                    {
+                        throw new Win32Exception(Marshal.GetLastWin32Error());
+                    }
+
+                    pin.handles.Add(handle);
+                }
+                catch
+                {
                     handle.Dispose();
-                    throw new Win32Exception(error);
+                    throw;
                 }
 
-                pin.handles.Add(handle);
                 if (!GetFileInformationByHandle(handle, out var info))
                 {
                     throw new Win32Exception(Marshal.GetLastWin32Error());

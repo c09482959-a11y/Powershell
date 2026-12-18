@@ -13,7 +13,6 @@ using System.Runtime.CompilerServices;
 internal sealed class PreviewRow(CatalogEntry entry, int build) : INotifyPropertyChanged
 {
     private readonly RuleQualificationResult qualification = RuleQualificationRegistry.Inspect(entry);
-    private bool selected;
     private RegistryObservation live = new("Not scanned", Known: false);
     private PolicyObservation policy = new("Not scanned", Known: false);
 
@@ -38,20 +37,16 @@ internal sealed class PreviewRow(CatalogEntry entry, int build) : INotifyPropert
     /// <summary>Gets or sets a value indicating whether the applicable row is selected for preview.</summary>
     public bool Selected
     {
-        get
-        {
-            return this.selected;
-        }
-
+        get;
         set
         {
             bool admitted = value && this.CanSelect;
-            if (this.selected == admitted)
+            if (field == admitted)
             {
                 return;
             }
 
-            this.selected = admitted;
+            field = admitted;
             this.Changed();
             this.Changed(nameof(this.Desired));
             this.Changed(nameof(this.RowStatus));

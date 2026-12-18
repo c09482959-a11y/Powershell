@@ -92,9 +92,14 @@ public static class HandleFileInspection
         var handle = CreateFileW(full, content ? 0x80020080u : 0x00020080u, 1, nint.Zero, 3, 0x00200000, nint.Zero);
         if (handle.IsInvalid)
         {
-            int error = Marshal.GetLastWin32Error();
-            handle.Dispose();
-            throw new Win32Exception(error);
+            try
+            {
+                throw new Win32Exception(Marshal.GetLastWin32Error());
+            }
+            finally
+            {
+                handle.Dispose();
+            }
         }
 
         return handle;

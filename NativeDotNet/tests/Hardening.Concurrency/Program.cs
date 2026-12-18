@@ -10,7 +10,7 @@ using Microsoft.Coyote.SystematicTesting;
 var configuration = Configuration.Create().WithTestingIterations(100);
 using var engine = TestingEngine.Create(configuration, ConcurrentReads);
 engine.Run();
-Console.WriteLine(engine.TestReport);
+Console.WriteLine($"Coyote found {engine.TestReport.NumOfFoundBugs} concurrency bug(s).");
 return engine.TestReport.NumOfFoundBugs == 0 ? 0 : 1;
 
 static async Task ConcurrentReads()
