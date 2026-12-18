@@ -20,8 +20,8 @@ public static class AuthenticatedPolicySnapshot
     private const int NonceOffset = 32;
     private const int CatalogOffset = 44;
     private static readonly byte[] CatalogFingerprint = Convert.FromHexString(Catalog.ExpectedHash);
-    private static readonly byte[] EnvelopeMagic = System.Text.Encoding.ASCII.GetBytes("HPS1");
-    private static readonly byte[] RegistryMagic = System.Text.Encoding.ASCII.GetBytes("PReg");
+    private static readonly byte[] EnvelopeMagic = Convert.FromHexString("48505331");
+    private static readonly byte[] RegistryMagic = Convert.FromHexString("50526567");
 
     /// <summary>Produces a non-durable encrypted envelope for the supplied exact snapshot bytes.</summary>
     /// <param name="snapshot">Untrusted captured Registry.pol bytes, not independently verified originals.</param>

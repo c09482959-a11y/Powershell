@@ -17,7 +17,7 @@ public static class AuthenticatedJournal
     private const int HeaderSize = 32;
     private const int TagSize = 32;
     private const int MaxPayload = 500_000;
-    private static readonly byte[] EnvelopeMagic = System.Text.Encoding.ASCII.GetBytes("HDJ1");
+    private static readonly byte[] EnvelopeMagic = Convert.FromHexString("48444A31");
 
     /// <summary>Encodes the supplied journal as an authenticated envelope.</summary>
     /// <param name="journal">The journal to encode.</param>
