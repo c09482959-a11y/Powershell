@@ -75,7 +75,7 @@
        <Grid Margin="0,8,0,0">
         <Grid.ColumnDefinitions><ColumnDefinition Width="115"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
         <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-        <TextBlock Grid.Row="0" Grid.Column="0" Text="Description:" FontWeight="SemiBold"/><StackPanel Grid.Column="1"><TextBlock x:Name="ShortDescription" TextWrapping="Wrap"/><TextBlock><Hyperlink x:Name="MoreInfoLink" Click="MoreInfoClick" IsEnabled="False">(More info)</Hyperlink></TextBlock></StackPanel>
+        <TextBlock Grid.Row="0" Grid.Column="0" Text="Description:" FontWeight="SemiBold"/><StackPanel Grid.Row="0" Grid.Column="1"><TextBlock x:Name="ShortDescription" TextWrapping="Wrap"/><TextBlock><Hyperlink x:Name="MoreInfoLink" Click="MoreInfoClick" IsEnabled="False">(More info)</Hyperlink></TextBlock></StackPanel>
         <TextBlock Grid.Column="0" Grid.Row="1" Text="Policy path:" FontWeight="SemiBold"/><TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding Entry.Key}" TextWrapping="Wrap"/>
         <TextBlock Grid.Column="0" Grid.Row="2" Text="Registry / name:" FontWeight="SemiBold"/><TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding Entry.Name}" TextWrapping="Wrap"/>
         <TextBlock Grid.Column="0" Grid.Row="3" Text="Traceability:" FontWeight="SemiBold"/><TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding Entry.Page}" TextWrapping="Wrap"/>
