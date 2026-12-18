@@ -103,6 +103,12 @@ def tests():
                                     (FRAMEWORK_TEST, "framework", 943)):
         suite_results = RESULTS / ("coverage-" + label)
         suite_results.mkdir(parents=True, exist_ok=True)
+        # Deterministic release binaries retain PathMap. Coverlet's collector
+        # cannot instrument mapped PDB documents on the Windows runner. This
+        # isolated coverage job compiles real source paths without changing
+        # the canonical source, release build, or coverage acceptance criteria.
+        run("dotnet", "build", project, "-c", "Release", "--no-restore",
+            "-t:Rebuild", "-p:PathMap=")
         run("dotnet", "test", project, "-c", "Release", "--no-build",
             "--logger", "trx", "--collect", "XPlat Code Coverage",
             "--results-directory", suite_results)
