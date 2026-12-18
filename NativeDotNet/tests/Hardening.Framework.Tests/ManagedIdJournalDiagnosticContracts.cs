@@ -82,7 +82,7 @@ public sealed class ManagedIdJournalDiagnosticContracts
     {
         string json = Encoding.UTF8.GetString(ManagedIdJournalCodec.Encode(Idle()));
         string forged = json.Replace(Catalog.ExpectedHash, new string('0', 64), StringComparison.Ordinal);
-        Assert.NotEqual(json, forged);
+        Assert.NotEqual(json, forged, StringComparer.Ordinal);
         var failure = Assert.Throws<InvalidDataException>(
             () => ManagedIdJournalCodec.Decode(Encoding.UTF8.GetBytes(forged)));
         Assert.Equal("Managed-ID journal schema or catalog identity is invalid.", failure.Message);
@@ -114,7 +114,7 @@ public sealed class ManagedIdJournalDiagnosticContracts
         string json = Encoding.UTF8.GetString(ManagedIdJournalCodec.Encode(source));
         char q = (char)34;
         string forged = json.Replace($"{q}{id}{q}", "null", StringComparison.Ordinal);
-        Assert.NotEqual(json, forged);
+        Assert.NotEqual(json, forged, StringComparer.Ordinal);
         var failure = Assert.Throws<InvalidDataException>(
             () => ManagedIdJournalCodec.Decode(Encoding.UTF8.GetBytes(forged)));
         Assert.Equal("Invalid managed-ID journal identity.", failure.Message);
@@ -155,8 +155,12 @@ public sealed class ManagedIdJournalDiagnosticContracts
     public void UnmanagedRequestedIdentityHasStableDiagnostic()
     {
         var ids = Catalog.LoadEmbedded();
-        var state = new ManagedIdJournal(Guid.NewGuid(), 1, "Prepared",
-            new[] { ids[0].Id }, new[] { ids[1].Id });
+        var state = new ManagedIdJournal(
+            Guid.NewGuid(),
+            1,
+            "Prepared",
+            new[] { ids[0].Id },
+            new[] { ids[1].Id });
         var failure = Assert.Throws<InvalidDataException>(() => ManagedIdJournalCodec.Encode(state));
         Assert.Equal("Managed-ID journal request exceeds its managed scope.", failure.Message);
     }

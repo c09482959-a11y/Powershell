@@ -12,9 +12,8 @@ using Xunit;
 /// <summary>Mutation-driven edge cases for the non-authorizing broker envelope parser.</summary>
 public sealed class MutationWireBoundaryContracts
 {
-    private static readonly string[] SinglePolicyIds = ["R001"];
-
     private const string ExampleOperation = "11111111-1111-4111-8111-111111111111";
+    private static readonly string[] SinglePolicyIds = ["R001"];
 
     /// <summary>Null caller bytes fail before any JSON decoder is invoked.</summary>
     [Fact]

@@ -15,7 +15,7 @@ public sealed class RegistryPolicyFuzzContracts
     [Fact]
     public void MutatedRegistryPolicyIsRejectedOrBounded()
     {
-        var row = Catalog.LoadEmbedded().Single(r => r.Id == "R001");
+        var row = Catalog.LoadEmbedded().Single(r => string.Equals(r.Id, "R001", StringComparison.Ordinal));
         var original = RegistryPolCandidateEncoder.Encode([row], "Computer");
         Assert.Equal(1, RegistryPolicy.Parse(original).RecordCount);
         uint seed = 0x0badcafe;

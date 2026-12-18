@@ -8,19 +8,6 @@ using System.Text;
 using System.Text.Json;
 using Hardening.Domain;
 
-/// <summary>A bounded, non-authorizing representation of minimal application-owned policy state.</summary>
-/// <param name="OperationId">The operation identity, not a replay-resistance credential.</param>
-/// <param name="Sequence">The proposed protected journal sequence, not a freshness proof.</param>
-/// <param name="Phase">Idle, Prepared, Incomplete, or Committed.</param>
-/// <param name="ManagedIds">All application-managed canonical identities.</param>
-/// <param name="RequestedIds">The currently intended managed policy scope, if any.</param>
-public sealed record ManagedIdJournal(
-    Guid OperationId,
-    long Sequence,
-    string Phase,
-    IReadOnlyList<string> ManagedIds,
-    IReadOnlyList<string> RequestedIds);
-
 /// <summary>
 /// Parses minimal typed state without original values. Serialization never establishes trusted
 /// installation, protected storage/ACLs, durable writes, recovery or policy mutation authority.
@@ -38,8 +25,8 @@ public static class ManagedIdJournalCodec
     public static byte[] Encode(ManagedIdJournal state)
     {
         ArgumentNullException.ThrowIfNull(state);
-        ArgumentNullException.ThrowIfNull(state.ManagedIds, nameof(ManagedIdJournal.ManagedIds));
-        ArgumentNullException.ThrowIfNull(state.RequestedIds, nameof(ManagedIdJournal.RequestedIds));
+        EnsureIdentityArrayPresent(state.ManagedIds, nameof(ManagedIdJournal.ManagedIds));
+        EnsureIdentityArrayPresent(state.RequestedIds, nameof(ManagedIdJournal.RequestedIds));
         if (state.ManagedIds.Count > Indexes.Count || state.RequestedIds.Count > Indexes.Count)
         {
             throw new InvalidDataException("Managed-ID journal identity count exceeds the catalog.");
@@ -89,24 +76,11 @@ public static class ManagedIdJournalCodec
                 throw new InvalidDataException("Managed-ID journal must be an object.");
             }
 
-            var allowed = new HashSet<string>(StringComparer.Ordinal)
-            {
-                "Schema", "CatalogHash", "OperationId", "Sequence", "Phase", "ManagedIds", "RequestedIds",
-            };
-            var seen = new HashSet<string>(StringComparer.Ordinal);
-            foreach (JsonProperty property in root.EnumerateObject())
-            {
-                if (!allowed.Contains(property.Name) || !seen.Add(property.Name))
-                {
-                    throw new InvalidDataException("Duplicate or unknown managed-ID journal property.");
-                }
-            }
-
-            if (seen.Count != allowed.Count
-                || root.GetProperty("Schema").ValueKind != JsonValueKind.Number
+            ValidateProperties(root);
+            if (root.GetProperty("Schema").ValueKind != JsonValueKind.Number
                 || !root.GetProperty("Schema").TryGetInt32(out int schema) || schema != 1
                 || root.GetProperty("CatalogHash").ValueKind != JsonValueKind.String
-                || root.GetProperty("CatalogHash").GetString() != Catalog.ExpectedHash
+                || !string.Equals(root.GetProperty("CatalogHash").GetString(), Catalog.ExpectedHash, StringComparison.Ordinal)
                 || root.GetProperty("OperationId").ValueKind != JsonValueKind.String
                 || !Guid.TryParseExact(root.GetProperty("OperationId").GetString(), "D", out Guid operationId)
                 || root.GetProperty("Sequence").ValueKind != JsonValueKind.Number
@@ -136,6 +110,35 @@ public static class ManagedIdJournalCodec
         catch (InvalidOperationException ex) when (ex.InnerException is DecoderFallbackException)
         {
             throw new InvalidDataException("Malformed managed-ID journal.", ex);
+        }
+    }
+
+    private static void EnsureIdentityArrayPresent(IReadOnlyList<string>? ids, string memberName)
+    {
+        if (ids is null)
+        {
+            throw new ArgumentNullException(memberName);
+        }
+    }
+
+    private static void ValidateProperties(JsonElement root)
+    {
+        var allowed = new HashSet<string>(StringComparer.Ordinal)
+        {
+            "Schema", "CatalogHash", "OperationId", "Sequence", "Phase", "ManagedIds", "RequestedIds",
+        };
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        foreach (JsonProperty property in root.EnumerateObject())
+        {
+            if (!allowed.Contains(property.Name) || !seen.Add(property.Name))
+            {
+                throw new InvalidDataException("Duplicate or unknown managed-ID journal property.");
+            }
+        }
+
+        if (seen.Count != allowed.Count)
+        {
+            throw new InvalidDataException("Managed-ID journal schema or catalog identity is invalid.");
         }
     }
 
@@ -172,7 +175,7 @@ public static class ManagedIdJournalCodec
         ValidateIds(state.RequestedIds);
         var known = new HashSet<string>(state.ManagedIds, StringComparer.Ordinal);
         if (state.RequestedIds.Any(id => !known.Contains(id))
-            || (state.Phase == "Idle" && state.RequestedIds.Count != 0)
+            || (string.Equals(state.Phase, "Idle", StringComparison.Ordinal) && state.RequestedIds.Count != 0)
             || (state.Phase is "Prepared" or "Incomplete" && state.RequestedIds.Count == 0))
         {
             throw new InvalidDataException("Managed-ID journal request exceeds its managed scope.");

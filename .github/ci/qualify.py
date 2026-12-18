@@ -53,9 +53,9 @@ def extra_analyzers(packages):
             f'<PackageReference Include="{name}" Version="{version}" PrivateAssets="all" />'
             for name, version in packages) + "</ItemGroup></Project>", encoding="utf-8")
         run("dotnet", "restore", SOLUTION, "--force-evaluate",
-            "-p:RestoreLockedMode=false", cwd=isolated)
+            "-p:RestoreLockedMode=false", "-p:GenerateDocumentationFile=true", cwd=isolated)
         run("dotnet", "build", SOLUTION, "-c", "Release",
-            "--no-restore", "-warnaserror", cwd=isolated)
+            "--no-restore", "-warnaserror", "-p:GenerateDocumentationFile=true", cwd=isolated)
 
 def verify_no_powershell_runtime(source_root=ROOT):
     """Fail qualification on direct PowerShell runtime or compiler dependencies."""
@@ -320,7 +320,26 @@ def verify_il():
     assemblies = [next((ROOT / "src" / n / "bin/Release").rglob(n+".dll")) for n in ("Hardening.Domain","Hardening.Windows")]
     assemblies.append(next((ROOT / "src/Hardening.Desktop/bin/Release").rglob("WindowsSecurityHardening.Preview.dll")))
     refs = {}
-    for p in [*runtime.glob("*.dll"), *desktop.glob("*.dll"), *assemblies]:
+    # ILVerify must resolve the actual restored Windows-specific managed package.
+    # This is a verifier input, not a PowerShell/runtime dependency.
+    assets = json.loads((ROOT / "src/Hardening.Windows/obj/project.assets.json").read_text(encoding="utf-8"))
+    packages = [row for name, row in assets["libraries"].items() if name.startswith("System.Management/")]
+    if len(packages) != 1:
+        raise RuntimeError("Expected exactly one locked System.Management package")
+    management_paths = [
+        Path(folder) / packages[0]["path"] / "lib/net10.0/System.Management.dll"
+        for folder in assets["packageFolders"]
+    ]
+    management_refs = [path for path in management_paths if path.is_file()]
+    if len(management_refs) != 1:
+        raise RuntimeError("Locked System.Management managed reference is missing")
+    # Resolve all compiled application-owned dependencies used by the WPF host.
+    native_dependencies = [
+        next((ROOT / "src" / name / "bin/Release").rglob(name + ".dll"))
+        for name in ("Hardening.Application", "Hardening.Persistence", "Hardening.Privileged")
+    ]
+    for p in [*runtime.glob("*.dll"), *desktop.glob("*.dll"), *assemblies,
+              *management_refs, *native_dependencies]:
         refs[p.name.casefold()] = p
     for assembly in assemblies:
         args = []
@@ -328,18 +347,30 @@ def verify_il():
             if ref != assembly:
                 args.extend(["-r", ref])
         run(verify, assembly, "-s", "System.Private.CoreLib", *args)
-def prepare_baseline():
-    # The first independently byte-verified published native source is a
-    # provisional regression reference, not a qualified or released binary.
-    commit = "d014df8d1619a213950263879cf2a958a37434e2"
-    base = RESULTS / "reference-source"
-    archive = RESULTS / "reference-source.zip"
+def prepare_baseline(commit="d014df8d1619a213950263879cf2a958a37434e2"):
+    # Keep benchmark references outside NativeDotNet: BenchmarkDotNet recursively
+    # discovers project files and must never see a duplicate candidate project.
+    # API compatibility retains the original trusted public reference commit.
+    base = ROOT.parent / ".qualification-reference-source" / commit
+    archive = base.parent / (commit + ".zip")
     if not base.exists():
+        base.parent.mkdir(parents=True, exist_ok=True)
         run("git", "fetch", "--depth=1", "origin", commit, cwd=ROOT.parent)
-        run("git", "archive", "--format=zip", f"--output={archive}", commit, "NativeDotNet", cwd=ROOT.parent)
+        run("git", "archive", "--format=zip", f"--output={archive}", commit,
+            "NativeDotNet", cwd=ROOT.parent)
         with zipfile.ZipFile(archive) as source:
+            if any(
+                not item.filename.startswith("NativeDotNet/")
+                or ".." in Path(item.filename).parts
+                for item in source.infolist()
+            ):
+                raise RuntimeError("Unexpected source path in trusted Git archive")
             source.extractall(base)
-    return base / "NativeDotNet"
+        archive.unlink()
+    output = base / "NativeDotNet"
+    if not output.is_dir():
+        raise RuntimeError("The exact Git benchmark reference was not extracted")
+    return output
 
 def api_compat():
     base = prepare_baseline()
@@ -369,7 +400,8 @@ def concurrency():
         raise RuntimeError("Coyote did not demonstrate all 100 scheduled iterations")
 
 def benchmarks():
-    base = prepare_baseline()
+    # Use the previously SHA-qualified WAVE34 source with matching embedded catalog.
+    base = prepare_baseline("c3f6e060e636d489b1843ed72094c9bd4aaf9db1")
     harness = "tests/Hardening.BenchmarkWorkloads"
     runner = "tests/Hardening.Benchmarks"
     # Refresh the baseline's benchmark harness so an obsolete top-level
@@ -381,7 +413,7 @@ def benchmarks():
         shutil.copytree(ROOT / directory, base / directory, dirs_exist_ok=True,
                         ignore=shutil.ignore_patterns("bin", "obj", "BenchmarkDotNet.Artifacts"))
     for name, path in (("reference", base), ("candidate", ROOT)):
-        project = path / runner / "Hardening.Benchmarks.Runner.csproj"
+        project = path / runner / "Hardening.Benchmarks.csproj"
         run("dotnet", "restore", project, "-p:RestoreLockedMode=false" if name == "reference" else "--locked-mode", cwd=path)
         run("dotnet", "run", "--project", project, "-c", "Release", "--no-restore", "--", "--filter", "*",
             "--job", "short", "--exporters", "json", "--artifacts", RESULTS / ("bench-" + name), cwd=path)

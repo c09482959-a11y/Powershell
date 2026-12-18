@@ -19,7 +19,7 @@ public sealed class MutationDishonestControlPopulationContracts
         var ids = new DishonestControlList(1, Array.Empty<string>());
         var assessed = MutationEnvelopeInspector.Inspect(Intent(ids));
         Assert.False(assessed.StructurallyValid);
-        Assert.Contains("Missing or oversized control set.", assessed.Blockers);
+        Assert.Contains("Missing or oversized control set.", assessed.Blockers, StringComparer.Ordinal);
         Assert.False(BrokerAdmissionGate.Assess(Intent(ids)).Permitted);
     }
 
@@ -31,7 +31,7 @@ public sealed class MutationDishonestControlPopulationContracts
         IReadOnlyList<string> dishonest = new DishonestControlList(1, ids.Append(ids[0]).ToArray());
         var assessed = MutationEnvelopeInspector.Inspect(Intent(dishonest));
         Assert.False(assessed.StructurallyValid);
-        Assert.Contains("Missing or oversized control set.", assessed.Blockers);
+        Assert.Contains("Missing or oversized control set.", assessed.Blockers, StringComparer.Ordinal);
         Assert.False(BrokerAdmissionGate.Assess(Intent(dishonest)).Permitted);
     }
 

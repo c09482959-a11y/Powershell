@@ -23,6 +23,18 @@ public sealed class MutationWireAsyncContextContracts
         Assert.Equal(0, posts);
     }
 
+    /// <summary>Synchronous successful transport completion after cancellation cannot admit an operation.</summary>
+    /// <returns>The result of the cancellation boundary check.</returns>
+    [Fact]
+    public async Task CancellationDuringCompletedReadInvalidatesOtherwiseValidIntent()
+    {
+        using var stop = new CancellationTokenSource();
+        using var source = new SynchronousCancelStream(Valid(), stop);
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(
+            () => MutationEnvelopeWireParser.ParseAsync(source, stop.Token));
+        Assert.True(source.CancelledDuringRead);
+    }
+
     private static async Task<int> VerifyUntrustedContextIsolationAsync()
     {
         var previous = SynchronizationContext.Current;
@@ -44,18 +56,6 @@ public sealed class MutationWireAsyncContextContracts
         return counting.PostCount;
     }
 
-    /// <summary>Synchronous successful transport completion after cancellation cannot admit an operation.</summary>
-    /// <returns>The result of the cancellation boundary check.</returns>
-    [Fact]
-    public async Task CancellationDuringCompletedReadInvalidatesOtherwiseValidIntent()
-    {
-        using var stop = new CancellationTokenSource();
-        using var source = new SynchronousCancelStream(Valid(), stop);
-        await Assert.ThrowsAnyAsync<OperationCanceledException>(
-            () => MutationEnvelopeWireParser.ParseAsync(source, stop.Token));
-        Assert.True(source.CancelledDuringRead);
-    }
-
     private static byte[] Valid() => JsonSerializer.SerializeToUtf8Bytes(new
     {
         OperationId = "11111111-1111-4111-8111-111111111111",
@@ -70,10 +70,10 @@ public sealed class MutationWireAsyncContextContracts
 
         public int PostCount => Volatile.Read(ref this.posts);
 
-        public override void Post(SendOrPostCallback callback, object? state)
+        public override void Post(SendOrPostCallback d, object? state)
         {
             Interlocked.Increment(ref this.posts);
-            ThreadPool.QueueUserWorkItem(_ => callback(state));
+            ThreadPool.QueueUserWorkItem(_ => d(state));
         }
     }
 

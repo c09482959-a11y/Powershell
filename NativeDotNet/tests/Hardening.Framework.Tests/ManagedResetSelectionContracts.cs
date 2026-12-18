@@ -21,7 +21,7 @@ public sealed class ManagedResetSelectionContracts
         };
         var selected = new HashSet<string>(StringComparer.Ordinal) { catalog[9].Id, catalog[1].Id };
         var scoped = DefaultResetMapping.ForManagedSelection(catalog, managed, selected);
-        Assert.Equal(new[] { catalog[1].Id, catalog[9].Id }, scoped.Select(x => x.Control.Id));
+        Assert.Equal(new[] { catalog[1].Id, catalog[9].Id }, scoped.Select(x => x.Control.Id), StringComparer.Ordinal);
         Assert.All(scoped, x => Assert.False(x.CanReset));
         Assert.All(scoped, x => Assert.Null(x.VerifiedDefaultPolicyState));
         Assert.All(scoped, x => Assert.Null(x.VerifiedDefaultEffectiveState));
@@ -48,6 +48,7 @@ public sealed class ManagedResetSelectionContracts
     }
 
     /// <summary>Unknown, malformed and differently cased selected IDs cannot pass the canonical check.</summary>
+    /// <param name="identity">The invalid or noncanonical policy identity.</param>
     [Theory]
     [InlineData("X999")]
     [InlineData("r001")]

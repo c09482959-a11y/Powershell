@@ -53,7 +53,7 @@ public sealed class ManagedIdJournalWireAdversarialContracts
         string fieldPrefix = $"{quote}{field}{quote}:";
         string oversizedArray = "[" + string.Join(',', catalog.Append(catalog[0]).Select(id => $"\"{id}\"")) + "]";
         string forged = value.Replace(fieldPrefix + fullArray, fieldPrefix + oversizedArray, StringComparison.Ordinal);
-        Assert.NotEqual(value, forged);
+        Assert.NotEqual(value, forged, StringComparer.Ordinal);
         var error = Assert.Throws<InvalidDataException>(
             () => ManagedIdJournalCodec.Decode(Encoding.UTF8.GetBytes(forged)));
         Assert.Equal("Invalid managed-ID journal identity array.", error.Message);
@@ -65,7 +65,7 @@ public sealed class ManagedIdJournalWireAdversarialContracts
     {
         string json = Wire(Idle());
         string forged = json.Replace("\"ManagedIds\"", "\"managedIds\"", StringComparison.Ordinal);
-        Assert.NotEqual(json, forged);
+        Assert.NotEqual(json, forged, StringComparer.Ordinal);
         var error = Assert.Throws<InvalidDataException>(() => ManagedIdJournalCodec.Decode(Encoding.UTF8.GetBytes(forged)));
         Assert.Equal("Duplicate or unknown managed-ID journal property.", error.Message);
     }
@@ -75,8 +75,8 @@ public sealed class ManagedIdJournalWireAdversarialContracts
     public void MissingPhasePropertyIsRejected()
     {
         string json = Wire(Idle());
-        string forged = json.Replace(",\"Phase\":\"Idle\"", "", StringComparison.Ordinal);
-        Assert.NotEqual(json, forged);
+        string forged = json.Replace(",\"Phase\":\"Idle\"", string.Empty, StringComparison.Ordinal);
+        Assert.NotEqual(json, forged, StringComparer.Ordinal);
         var error = Assert.Throws<InvalidDataException>(() => ManagedIdJournalCodec.Decode(Encoding.UTF8.GetBytes(forged)));
         Assert.Equal("Managed-ID journal schema or catalog identity is invalid.", error.Message);
     }
@@ -100,7 +100,7 @@ public sealed class ManagedIdJournalWireAdversarialContracts
     {
         string json = Wire(Idle());
         string forged = json.Replace("\"Phase\":\"Idle\"", "\"Phase\":" + replacement, StringComparison.Ordinal);
-        Assert.NotEqual(json, forged);
+        Assert.NotEqual(json, forged, StringComparer.Ordinal);
         var error = Assert.Throws<InvalidDataException>(() => ManagedIdJournalCodec.Decode(Encoding.UTF8.GetBytes(forged)));
         Assert.Equal("Managed-ID journal schema or catalog identity is invalid.", error.Message);
     }
@@ -131,7 +131,7 @@ public sealed class ManagedIdJournalWireAdversarialContracts
     {
         string json = Wire(Idle());
         string forged = json.Replace("\"Sequence\":1", "\"Sequence\":-1", StringComparison.Ordinal);
-        Assert.NotEqual(json, forged);
+        Assert.NotEqual(json, forged, StringComparer.Ordinal);
         var error = Assert.Throws<InvalidDataException>(() => ManagedIdJournalCodec.Decode(Encoding.UTF8.GetBytes(forged)));
         Assert.Equal("Invalid managed-ID journal operation status.", error.Message);
     }

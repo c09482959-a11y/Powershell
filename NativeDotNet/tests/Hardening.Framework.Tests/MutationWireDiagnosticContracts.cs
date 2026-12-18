@@ -13,9 +13,8 @@ using Xunit;
 /// <summary>Ensures bounded untrusted input fails with stable and non-leaking diagnostics.</summary>
 public sealed class MutationWireDiagnosticContracts
 {
-    private static readonly string[] SinglePolicyIds = ["R001"];
-
     private const string OperationId = "11111111-1111-4111-8111-111111111111";
+    private static readonly string[] SinglePolicyIds = ["R001"];
 
     /// <summary>More than four nested JSON levels are rejected before schema inspection.</summary>
     [Fact]

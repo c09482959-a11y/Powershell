@@ -18,7 +18,9 @@ public sealed class ManagedIdJournalCodecContracts
     {
         var catalog = Catalog.LoadEmbedded();
         var state = new ManagedIdJournal(
-            Guid.NewGuid(), 7, "Prepared",
+            Guid.NewGuid(),
+            7,
+            "Prepared",
             new[] { catalog[0].Id, catalog[2].Id },
             new[] { catalog[2].Id });
         byte[] bytes = ManagedIdJournalCodec.Encode(state);

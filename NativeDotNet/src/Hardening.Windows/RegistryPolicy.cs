@@ -12,6 +12,8 @@ using System.Text;
 /// <summary>Represents inspected registry policy records and their observation status.</summary>
 public sealed class RegistryPolicy
 {
+    // ASCII "PReg" in little-endian order, without a compiler-generated UTF-8 span initializer.
+    private const uint RegistryPolicySignature = 0x67655250;
     private static readonly UnicodeEncoding Utf16 = new(bigEndian: false, byteOrderMark: false, throwOnInvalidBytes: true);
 
     private readonly Dictionary<string, PolicyObservation> values = new(StringComparer.OrdinalIgnoreCase);
@@ -26,7 +28,7 @@ public sealed class RegistryPolicy
     public static RegistryPolicy Parse(byte[] bytes)
     {
         ArgumentNullException.ThrowIfNull(bytes);
-        if (bytes.Length < 8 || bytes.Length > 16 * 1024 * 1024 || !bytes.AsSpan(0, 4).SequenceEqual("PReg"u8)
+        if (bytes.Length < 8 || bytes.Length > 16 * 1024 * 1024 || BinaryPrimitives.ReadUInt32LittleEndian(bytes.AsSpan(0, 4)) != RegistryPolicySignature
             || BinaryPrimitives.ReadUInt32LittleEndian(bytes.AsSpan(4, 4)) != 1)
         {
             throw new InvalidDataException("Invalid Registry.pol header or length.");
