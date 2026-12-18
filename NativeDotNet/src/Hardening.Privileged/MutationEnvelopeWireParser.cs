@@ -107,7 +107,8 @@ public static class MutationEnvelopeWireParser
             actionField.ValueKind != JsonValueKind.String ||
             hashField.ValueKind != JsonValueKind.String ||
             idsField.ValueKind != JsonValueKind.Array ||
-            idsField.GetArrayLength() is 0 or > 342)
+            idsField.GetArrayLength() == 0 ||
+            idsField.GetArrayLength() > Catalog.LoadEmbedded().Count)
         {
             throw new InvalidDataException("Invalid operation field types or bounds.");
         }

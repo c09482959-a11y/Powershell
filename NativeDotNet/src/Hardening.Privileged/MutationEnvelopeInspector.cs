@@ -7,7 +7,6 @@ namespace Hardening.Privileged;
 /// <summary>Inspects an untrusted, exact-catalog operation envelope without granting authority.</summary>
 public static class MutationEnvelopeInspector
 {
-    private const int MaximumControlCount = 342;
     private const string TrustBoundaryBlocked = "Trusted installed executable, caller identity, UAC consent, nonreplayable IPC, protected managed-ID journal and Windows-default reset qualification remain unqualified; no operation may execute.";
 
     /// <summary>Determines whether a request has the narrow expected structural shape only.</summary>
@@ -52,7 +51,7 @@ public static class MutationEnvelopeInspector
         IReadOnlyList<CatalogEntry> admitted,
         List<string> problems)
     {
-        if (controlIds is null || controlIds.Count is 0 or > MaximumControlCount)
+        if (controlIds is null || controlIds.Count == 0 || controlIds.Count > admitted.Count)
         {
             problems.Add("Missing or oversized control set.");
             return;

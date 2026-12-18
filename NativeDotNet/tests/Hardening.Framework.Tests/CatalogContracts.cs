@@ -165,6 +165,16 @@ public sealed class CatalogContracts
             SelectionReconciliation.Build(Catalog.LoadEmbedded(), selected, managed, pending: false, build: 26300));
     }
 
+    /// <summary>Rejects a missing catalog record before forming any read-only reconciliation plan.</summary>
+    [Fact]
+    public void NullReferenceCatalogEntryCannotReconcile()
+    {
+        var catalog = Catalog.LoadEmbedded().ToArray();
+        catalog.SetValue(null, 0);
+        IReadOnlySet<string> selected = new HashSet<string>(StringComparer.Ordinal) { "R001" };
+        Assert.Throws<InvalidDataException>(() => SelectionReconciliation.Build(catalog, selected, managed: null, pending: false, build: 26300));
+    }
+
     /// <summary>Exposes mandatory recovery and dangerous-selection blockers even when no live observation is available.</summary>
     [Fact]
     public void ReadOnlyPreviewSurfacesMandatoryPreflightBlockers()
@@ -214,6 +224,17 @@ public sealed class CatalogContracts
         observed.Clear();
         selected.Clear();
         selected.Add("r001");
+        Assert.Throws<InvalidDataException>(() => SelectionPreview.Build(catalog, selected, 26300, observed));
+    }
+
+    /// <summary>Rejects a nullable catalog element at the external preview boundary before classification.</summary>
+    [Fact]
+    public void NullCatalogElementCannotEnterReadOnlyPreview()
+    {
+        var catalog = Catalog.LoadEmbedded().Select(row => (CatalogEntry?)row).ToArray();
+        catalog[0] = null;
+        IReadOnlySet<string> selected = FrozenSet<string>.Empty;
+        IReadOnlyDictionary<string, (string Current, bool Known, string Live, bool LiveKnown)> observed = FrozenDictionary<string, (string Current, bool Known, string Live, bool LiveKnown)>.Empty;
         Assert.Throws<InvalidDataException>(() => SelectionPreview.Build(catalog, selected, 26300, observed));
     }
 

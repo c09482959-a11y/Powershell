@@ -33,16 +33,16 @@ try
     }
 
     var read = HandleFileInspection.ReadBounded(args[1], 8_000_000, requireProtectedAcl: false);
-    using var stream = new MemoryStream(read.Content, writable: false);
-    var header = LegacyStateInspection.Inspect(stream, catalog);
     if (string.Equals(args[0], "--inspect-typed-copy", StringComparison.Ordinal))
     {
         var report = LegacyPriorReport.Inspect(read.Content, catalog);
+        var typedHeader = report.Header;
         Console.WriteLine(JsonSerializer.Serialize(new
         {
-            header.Schema,
-            header.Pending,
-            header.ManagedCount,
+            typedHeader.Schema,
+            typedHeader.Preset,
+            typedHeader.Pending,
+            typedHeader.ManagedCount,
             report.SourceSha256,
             InspectedPriorCount = report.Items.Count(r => r.Inspected),
             UnresolvedPriorCount = report.Items.Count(r => !r.Inspected),
@@ -56,6 +56,8 @@ try
         return 0;
     }
 
+    using var stream = new MemoryStream(read.Content, writable: false);
+    var header = LegacyStateInspection.Inspect(stream, catalog);
     var reconciliation = SelectionReconciliation.Build(catalog, header.DesiredIds.ToHashSet(StringComparer.Ordinal), header.ManagedIds.ToHashSet(StringComparer.Ordinal), header.Pending, Environment.OSVersion.Version.Build);
     Console.WriteLine(JsonSerializer.Serialize(new
     {

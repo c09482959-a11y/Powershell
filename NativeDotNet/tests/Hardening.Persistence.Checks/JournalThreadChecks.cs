@@ -47,16 +47,23 @@ internal static class JournalThreadChecks
             var initial = store.InitializeAnchored(journal, key);
             var receipt = store.StoreOriginalSnapshot(original, initial, key, policyKey, catalog);
             using var barrier = new Barrier(2);
-            JournalAnchor? Attempt()
+            JournalAnchor? Attempt(object? state)
             {
-                if (!barrier.SignalAndWait(TimeSpan.FromSeconds(10)))
+                // Both disposable objects are passed as task state, not captured by the worker.
+                if (state is not ValueTuple<Barrier, JournalFileStore> fixture)
+                {
+                    throw new InvalidOperationException("Invalid concurrent fixture task state.");
+                }
+
+                var (rendezvous, journalStore) = fixture;
+                if (!rendezvous.SignalAndWait(TimeSpan.FromSeconds(10)))
                 {
                     throw new InvalidOperationException("Fixture barrier timeout.");
                 }
 
                 try
                 {
-                    return store.AdvanceWithVerifiedOriginal(intent, initial, receipt, key, policyKey, catalog);
+                    return journalStore.AdvanceWithVerifiedOriginal(intent, initial, receipt, key, policyKey, catalog);
                 }
                 catch (InvalidDataException)
                 {
@@ -64,8 +71,9 @@ internal static class JournalThreadChecks
                 }
             }
 
-            var first = Task.Run(Attempt);
-            var second = Task.Run(Attempt);
+            var taskState = (barrier, store);
+            var first = Task.Factory.StartNew(Attempt, taskState, CancellationToken.None, TaskCreationOptions.DenyChildAttach, TaskScheduler.Default);
+            var second = Task.Factory.StartNew(Attempt, taskState, CancellationToken.None, TaskCreationOptions.DenyChildAttach, TaskScheduler.Default);
             Task.WaitAll(first, second);
             var results = new[] { first.Result, second.Result };
             check(results.Where(r => r is not null).Take(2).Count() == 1, "same-instance concurrent advancement serialized");

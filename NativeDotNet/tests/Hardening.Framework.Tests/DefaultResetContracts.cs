@@ -20,6 +20,7 @@ public sealed class DefaultResetContracts
         {
             Assert.Same(catalog[i], dispositions[i].Control);
             Assert.False(dispositions[i].CanReset);
+            Assert.Equal("No independently documented and Windows-verified policy-specific reset mapping has been admitted.", dispositions[i].Reason);
             Assert.Null(dispositions[i].VerifiedDefaultPolicyState);
             Assert.Null(dispositions[i].VerifiedDefaultEffectiveState);
         }
@@ -34,6 +35,7 @@ public sealed class DefaultResetContracts
         var disposition = DefaultResetMapping.Inspect(forged);
         Assert.False(disposition.CanReset);
         Assert.StartsWith("Unadmitted", disposition.Status, StringComparison.Ordinal);
+        Assert.Equal("The supplied control is not an exact canonical catalog record.", disposition.Reason);
     }
 
     /// <summary>Only explicitly managed policy identities may appear in reset scope.</summary>

@@ -38,14 +38,15 @@ public static class JournalCodec
         using var document = JsonDocument.Parse(bytes, new JsonDocumentOptions { MaxDepth = 12 });
         RejectDuplicates(document.RootElement);
         var value = JsonSerializer.Deserialize<Envelope>(bytes, Options) ?? throw new InvalidDataException("Missing journal.");
-        if (value.Schema != 1 || value.Steps is null || value.Steps.Any(s => s is null))
+        if (value.Schema != 1 || value.Steps is null)
         {
             throw new InvalidDataException("Invalid journal schema.");
         }
 
-        var journal = RecoveryJournal.Capture(value.OperationId, value.CatalogHash, value.Steps.Select(s => s with { Phase = StepPhase.Captured }), catalog);
+        var steps = value.Steps.Select(step => step ?? throw new InvalidDataException("Invalid journal schema.")).ToArray();
+        var journal = RecoveryJournal.Capture(value.OperationId, value.CatalogHash, steps.Select(step => step with { Phase = StepPhase.Captured }), catalog);
         bool incomplete = false;
-        foreach (var step in value.Steps)
+        foreach (var step in steps)
         {
             if (step.Phase == StepPhase.Captured)
             {
@@ -96,5 +97,5 @@ public static class JournalCodec
         }
     }
 
-    private sealed record Envelope(int Schema, Guid OperationId, string CatalogHash, CapturedStep[] Steps, bool Committed);
+    private sealed record Envelope(int Schema, Guid OperationId, string CatalogHash, CapturedStep?[]? Steps, bool Committed);
 }

@@ -212,7 +212,7 @@ string.Equals(popup.ArticleText, this.help.Find(row.Entry.Id)!.Article, StringCo
             require(this.rows.TrueForAll(r => !r.CanSelect), "REV005 approval evidence pending for all controls");
         }
 
-        this.ClearClick(this, e);
+        this.ClearAllPreviewSelections();
         require(this.rows.TrueForAll(r => !r.Selected), "clear selection");
         this.FilterBox.Text = "R001";
         require(this.view.Cast<PreviewRow>().Any(r => string.Equals(r.Entry.Id, "R001", StringComparison.Ordinal)), "filter contains expected row");
@@ -405,7 +405,7 @@ string.Equals(popup.ArticleText, this.help.Find(row.Entry.Id)!.Article, StringCo
         }
     }
 
-    private void ClearClick(object sender, RoutedEventArgs e)
+    private void ClearAllPreviewSelections()
     {
         foreach (var row in this.rows)
         {

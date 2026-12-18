@@ -216,6 +216,7 @@ public sealed class JournalContracts
         var captured = Capture();
         var assessment = Assert.Single(RecoveryAssessment.Assess(captured, observations));
         Assert.Equal(expected, assessment.Disposition);
+        Assert.Equal("R001", assessment.Id);
         Assert.Equal(StepPhase.Captured, assessment.Phase);
         Assert.False(captured.Committed);
     }
@@ -252,6 +253,16 @@ public sealed class JournalContracts
             Guid.NewGuid(), Catalog.ExpectedHash, [new CapturedStep(rows[0].Id, Before, Desired, StepPhase.Captured)], rows));
     }
 
+    /// <summary>Rejects a missing reference catalog record before constructing immutable recovery evidence.</summary>
+    [Fact]
+    public void NullReferenceCatalogEntryCannotCaptureRecovery()
+    {
+        var catalog = Catalog.LoadEmbedded().ToArray();
+        catalog.SetValue(null, 0);
+        Assert.Throws<InvalidDataException>(() => RecoveryJournal.Capture(
+            Guid.NewGuid(), Catalog.ExpectedHash, [new CapturedStep("R001", Before, Desired, StepPhase.Captured)], catalog));
+    }
+
     /// <summary>Rejects a missing captured-step population explicitly.</summary>
     [Fact]
     public void NullRecoveryCapturePopulationIsRejected()
@@ -276,7 +287,7 @@ public sealed class JournalContracts
     public void NullCapturedStepCannotBeAdmitted()
     {
         Assert.Throws<InvalidDataException>(() => RecoveryJournal.Capture(
-            Guid.NewGuid(), Catalog.ExpectedHash, [null!], Catalog.LoadEmbedded()));
+            Guid.NewGuid(), Catalog.ExpectedHash, [null], Catalog.LoadEmbedded()));
     }
 
     /// <summary>Requires an independently supplied anchor before a recovery assessment may report any comparison.</summary>
@@ -293,6 +304,7 @@ public sealed class JournalContracts
             var observed = new Dictionary<string, string?>(StringComparer.Ordinal) { ["R001"] = Desired };
             var row = Assert.Single(RecoveryAssessment.AssessAnchored(envelope, anchor, key, catalog, observed));
             Assert.Equal(RecoveryDisposition.MatchesDesired, row.Disposition);
+            Assert.Equal("R001", row.Id);
             Assert.Equal(StepPhase.Captured, row.Phase);
             Assert.False(captured.Committed);
             var alternate = AuthenticatedJournal.Seal(captured.RecordIntent("R001", Before), 1, key);

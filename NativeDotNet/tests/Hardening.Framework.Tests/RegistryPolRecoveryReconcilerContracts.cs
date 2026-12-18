@@ -21,6 +21,7 @@ public sealed class RegistryPolRecoveryReconcilerContracts
         var context = Make();
         var result = Assess(context, context.Rehearsal.CopyCapturedPolicy());
         Assert.Equal(RegistryPolReconciliationStatus.OriginalUnchanged, result.Status);
+        Assert.Equal(RegistryPolObservedState.MatchesCaptured, result.Observed);
         Assert.Equal(0, result.VerifiedPrefixLength);
         Assert.False(result.ExecutionAuthorized);
     }
@@ -32,6 +33,7 @@ public sealed class RegistryPolRecoveryReconcilerContracts
         var context = Make();
         var result = Assess(context, context.Rehearsal.CopyFinalCandidate());
         Assert.Equal(RegistryPolReconciliationStatus.ProposedWithoutCommit, result.Status);
+        Assert.Equal(RegistryPolObservedState.MatchesProposed, result.Observed);
         Assert.False(result.ReportedCommitted);
         Assert.False(result.ExecutionAuthorized);
     }

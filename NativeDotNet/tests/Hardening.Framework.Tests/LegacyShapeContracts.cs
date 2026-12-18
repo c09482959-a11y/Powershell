@@ -4,6 +4,7 @@
 
 namespace Hardening.Framework.Tests;
 
+using System.Collections;
 using System.Text;
 using Xunit;
 
@@ -17,6 +18,19 @@ public sealed class LegacyShapeContracts
         var result = LegacyPriorReport.Inspect(Encoding.UTF8.GetBytes(Fixture()), Catalog.LoadEmbedded());
         Assert.Single(result.Items);
         Assert.True(result.Items[0].Inspected);
+        Assert.Equal("Minimum", result.Header.Preset);
+        Assert.Equal("Custom", result.Header.Mode);
+    }
+
+    /// <summary>Uses validated catalog identities without enumerating untrusted reference data a second time.</summary>
+    [Fact]
+    public void LegacyInspectionDoesNotReenumerateCallerCatalog()
+    {
+        var catalog = new SingleEnumerationCatalog(Catalog.LoadEmbedded());
+        using var input = new MemoryStream(Encoding.UTF8.GetBytes(Fixture()), writable: false);
+        var header = LegacyStateInspection.Inspect(input, catalog);
+        Assert.Contains("R001", header.DesiredIds, StringComparer.Ordinal);
+        Assert.Equal(1, catalog.EnumerationCount);
     }
 
     /// <summary>Rejects a duplicate catalog identity before describing any legacy recovery population.</summary>
@@ -49,6 +63,16 @@ public sealed class LegacyShapeContracts
             "Tier" => rows[0] with { Tier = "Untrusted" },
             _ => throw new InvalidOperationException("Unknown fixture mutation."),
         };
+        using var input = new MemoryStream(Encoding.UTF8.GetBytes(Fixture()), writable: false);
+        Assert.Throws<InvalidDataException>(() => LegacyStateInspection.Inspect(input, rows));
+    }
+
+    /// <summary>Rejects a null catalog record before accepting externally supplied legacy state.</summary>
+    [Fact]
+    public void MissingReferenceCatalogEntryCannotInspectLegacyState()
+    {
+        var rows = Catalog.LoadEmbedded().ToArray();
+        rows.SetValue(null, 0);
         using var input = new MemoryStream(Encoding.UTF8.GetBytes(Fixture()), writable: false);
         Assert.Throws<InvalidDataException>(() => LegacyStateInspection.Inspect(input, rows));
     }
@@ -325,4 +349,25 @@ public sealed class LegacyShapeContracts
         <En><S N="Key">Value</S><Obj N="Value"><LST><S>A</S></LST></Obj></En>
         </DCT></Obj></En></DCT></Obj></En></DCT></Obj></MS></Obj></Objs>
         """;
+
+    private sealed class SingleEnumerationCatalog(IReadOnlyList<CatalogEntry> rows) : IReadOnlyList<CatalogEntry>
+    {
+        public int EnumerationCount { get; private set; }
+
+        public int Count => rows.Count;
+
+        public CatalogEntry this[int index] => rows[index];
+
+        public IEnumerator<CatalogEntry> GetEnumerator()
+        {
+            if (++this.EnumerationCount != 1)
+            {
+                throw new InvalidOperationException("Untrusted catalog must not be enumerated again.");
+            }
+
+            return rows.GetEnumerator();
+        }
+
+        IEnumerator IEnumerable.GetEnumerator() => this.GetEnumerator();
+    }
 }

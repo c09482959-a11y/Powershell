@@ -49,6 +49,16 @@ public sealed class CanonicalWireDenialContracts
         Assert.False(result.Permitted);
     }
 
+    /// <summary>A wire array beyond the admitted catalog is rejected before duplicate validation.</summary>
+    [Fact]
+    public void MoreThanAdmittedCatalogWireIdsAreRejectedByBound()
+    {
+        var catalog = Catalog.LoadEmbedded();
+        var oversized = Enumerable.Repeat(catalog[0].Id, catalog.Count + 1).ToArray();
+        var exception = Assert.Throws<InvalidDataException>(() => MutationEnvelopeWireParser.Parse(Wire("Reset", oversized)));
+        Assert.Equal("Invalid operation field types or bounds.", exception.Message);
+    }
+
     /// <summary>Every adjacent catalog-order inversion is rejected at the native wire boundary.</summary>
     [Fact]
     public void AdjacentCatalogOrderInversionsCannotReachBroker()

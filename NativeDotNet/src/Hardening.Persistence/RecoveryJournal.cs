@@ -40,7 +40,7 @@ public sealed record RecoveryJournal
     /// <param name="steps">The captured step records.</param>
     /// <param name="catalog">The catalog used for validation.</param>
     /// <returns>The initial captured journal.</returns>
-    public static RecoveryJournal Capture(Guid operationId, string catalogHash, IEnumerable<CapturedStep> steps, IReadOnlyList<CatalogEntry> catalog)
+    public static RecoveryJournal Capture(Guid operationId, string catalogHash, IEnumerable<CapturedStep?> steps, IReadOnlyList<CatalogEntry> catalog)
     {
         ArgumentNullException.ThrowIfNull(catalogHash);
         ArgumentNullException.ThrowIfNull(catalog);
@@ -50,10 +50,10 @@ public sealed record RecoveryJournal
             throw new InvalidDataException("Invalid operation or catalog identity.");
         }
 
-        ValidateAdmittedCatalog(catalog);
-        var byId = catalog.ToDictionary(r => r.Id, StringComparer.Ordinal);
-        var list = steps.ToArray();
-        ValidateCapturePopulation(list, catalog.Count);
+        var admitted = ValidateAdmittedCatalog(catalog);
+        var byId = admitted.ToDictionary(r => r.Id, StringComparer.Ordinal);
+        var list = steps.Select(step => step ?? throw new InvalidDataException("Invalid capture population.")).ToArray();
+        ValidateCapturePopulation(list, admitted.Length);
         int previous = -1;
         foreach (var step in list)
         {
@@ -141,7 +141,7 @@ public sealed record RecoveryJournal
     private static void ValidateCapturePopulation(CapturedStep[] steps, int catalogCount)
     {
         if (steps.Length == 0 || steps.Length > catalogCount ||
-            steps.Any(step => step is null || string.IsNullOrWhiteSpace(step.Id)) ||
+            steps.Any(step => string.IsNullOrWhiteSpace(step.Id)) ||
             steps.Select(step => step.Id).Distinct(StringComparer.Ordinal).Take(steps.Length + 1).Count() != steps.Length)
         {
             throw new InvalidDataException("Invalid capture population.");
@@ -150,14 +150,17 @@ public sealed record RecoveryJournal
 
     /// <summary>Requires the exact admitted embedded control identities and values before accepting a recovery capture.</summary>
     /// <param name="catalog">The caller-supplied reference catalog.</param>
-    private static void ValidateAdmittedCatalog(IReadOnlyList<CatalogEntry> catalog)
+    private static CatalogEntry[] ValidateAdmittedCatalog(IReadOnlyList<CatalogEntry?> catalog)
     {
-        if (catalog.Count != AdmittedCatalog.Count || catalog.Any(row => row is null) ||
-            !catalog.OrderBy(row => row.Id, StringComparer.Ordinal).SequenceEqual(
+        var rows = catalog.Select(row => row ?? throw new InvalidDataException("Recovery capture catalog does not match the admitted embedded resource.")).ToArray();
+        if (rows.Length != AdmittedCatalog.Count ||
+            !rows.OrderBy(row => row.Id, StringComparer.Ordinal).SequenceEqual(
                 AdmittedCatalog.OrderBy(row => row.Id, StringComparer.Ordinal)))
         {
             throw new InvalidDataException("Recovery capture catalog does not match the admitted embedded resource.");
         }
+
+        return rows;
     }
 
     private RecoveryJournal Replace(string id, StepPhase phase) => new(this.OperationId, this.CatalogHash, this.Steps.Select(s => string.Equals(s.Id, id, StringComparison.Ordinal) ? s with { Phase = phase } : s), committed: false);

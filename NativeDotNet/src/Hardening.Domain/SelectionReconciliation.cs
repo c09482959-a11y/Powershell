@@ -89,14 +89,14 @@ public sealed record SelectionReconciliation(IReadOnlyList<PlannedControl> Contr
     /// <param name="catalog">The complete reference catalog.</param>
     /// <param name="selected">The desired catalog identities.</param>
     /// <param name="managed">The recorded managed identities, if independently known.</param>
-    private static void ValidateIdentities(IReadOnlyList<CatalogEntry> catalog, IReadOnlySet<string> selected, IReadOnlySet<string>? managed)
+    private static void ValidateIdentities(IReadOnlyList<CatalogEntry?> catalog, IReadOnlySet<string> selected, IReadOnlySet<string>? managed)
     {
         if (catalog.Any(row => row is null || string.IsNullOrWhiteSpace(row.Id)))
         {
             throw new InvalidDataException("Missing catalog control identity.");
         }
 
-        var ids = catalog.Select(r => r.Id).ToHashSet(StringComparer.Ordinal);
+        var ids = catalog.Select(row => (row ?? throw new InvalidDataException("Missing catalog control identity.")).Id).ToHashSet(StringComparer.Ordinal);
         if (ids.Count != catalog.Count || selected.Any(id => !ids.Contains(id)) ||
             (managed?.Any(id => !ids.Contains(id)) == true))
         {

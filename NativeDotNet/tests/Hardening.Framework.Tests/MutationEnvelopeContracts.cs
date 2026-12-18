@@ -91,6 +91,16 @@ public sealed class MutationEnvelopeContracts
         }
     }
 
+    /// <summary>A request larger than the admitted catalog is rejected with a size-specific blocker.</summary>
+    [Fact]
+    public void MoreThanAdmittedCatalogControlIdsFailStructuralBounds()
+    {
+        var oversized = Enumerable.Repeat(AdmittedIds[0], Catalog.LoadEmbedded().Count + 1).ToArray();
+        var response = MutationEnvelopeInspector.Inspect(Valid("Apply") with { ControlIds = oversized });
+        Assert.False(response.StructurallyValid);
+        Assert.Contains(response.Blockers, item => item.Contains("oversized control", StringComparison.Ordinal));
+    }
+
     /// <summary>Rejects an ID not present in the admitted catalog.</summary>
     [Fact]
     public void ForgedControlIdentityIsRejected()

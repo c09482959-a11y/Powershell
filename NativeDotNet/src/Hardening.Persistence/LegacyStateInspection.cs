@@ -20,7 +20,15 @@ public static class LegacyStateInspection
     /// <returns>The inspected state header without restoration authority.</returns>
     public static LegacyStateHeader Inspect(Stream input, IReadOnlyList<CatalogEntry> catalog)
     {
-        var settings = ValidatedSettings(input, catalog);
+        ArgumentNullException.ThrowIfNull(input);
+        var ids = ValidateAdmittedCatalog(catalog);
+        var settings = new XmlReaderSettings
+        {
+            DtdProcessing = DtdProcessing.Prohibit,
+            XmlResolver = null,
+            MaxCharactersInDocument = 4_000_000,
+            MaxCharactersFromEntities = 0,
+        };
         using var reader = XmlReader.Create(input, settings);
         var doc = XDocument.Load(reader, LoadOptions.None);
         LegacyXmlShape.ValidateDepth(doc);
@@ -56,7 +64,6 @@ public static class LegacyStateInspection
         }
 
         _ = Scalar("RunDir", "S"); // never follow or execute a path from state.
-        var ids = catalog.Select(r => r.Id).ToFrozenSet(StringComparer.Ordinal);
         XElement Container(string name, string tag)
         {
             if (!fields.TryGetValue(name, out var field) || field.Name != Ns + "Obj")
@@ -140,27 +147,26 @@ public static class LegacyStateInspection
         return managed;
     }
 
-    /// <summary>Validates inspection inputs and returns bounded, DTD-disabled legacy XML reader settings.</summary>
-    /// <param name="input">The source stream that must exist.</param>
+    /// <summary>Validates the reference catalog and freezes the exact admitted identities.</summary>
     /// <param name="catalog">The complete, unambiguous reference catalog.</param>
-    /// <returns>The qualified bounded XML reader settings.</returns>
-    private static XmlReaderSettings ValidatedSettings(Stream input, IReadOnlyList<CatalogEntry> catalog)
+    /// <returns>The admitted catalog identities from the validated snapshot.</returns>
+    private static FrozenSet<string> ValidateAdmittedCatalog(IReadOnlyList<CatalogEntry?> catalog)
     {
-        ArgumentNullException.ThrowIfNull(input);
         ArgumentNullException.ThrowIfNull(catalog);
-        if (catalog.Any(row => row is null || string.IsNullOrWhiteSpace(row.Id)))
+        var rows = catalog.Select(row => row ?? throw new InvalidDataException("Invalid reference catalog identities.")).ToArray();
+        if (rows.Any(row => string.IsNullOrWhiteSpace(row.Id)))
         {
             throw new InvalidDataException("Invalid reference catalog identities.");
         }
 
         var admittedCatalog = Catalog.LoadEmbedded();
-        if (catalog.Count != admittedCatalog.Count ||
-            !catalog.OrderBy(row => row.Id, StringComparer.Ordinal).SequenceEqual(
+        if (rows.Length != admittedCatalog.Count ||
+            !rows.OrderBy(row => row.Id, StringComparer.Ordinal).SequenceEqual(
                 admittedCatalog.OrderBy(row => row.Id, StringComparer.Ordinal)))
         {
             throw new InvalidDataException("Legacy state inspection requires the exact admitted embedded catalog.");
         }
 
-        return new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null, MaxCharactersInDocument = 4_000_000, MaxCharactersFromEntities = 0 };
+        return rows.Select(row => row.Id).ToFrozenSet(StringComparer.Ordinal);
     }
 }

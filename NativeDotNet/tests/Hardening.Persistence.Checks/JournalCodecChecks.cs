@@ -61,6 +61,8 @@ internal static class JournalCodecChecks
         var text = Encoding.UTF8.GetString(JournalCodec.Encode(journal));
         byte[] Change(string from, string to) => Encoding.UTF8.GetBytes(text.Replace(from, to, StringComparison.Ordinal));
         Reject(Change("\"Schema\":1", "\"Schema\":2"), "journal schema");
+        Reject(JsonSerializer.SerializeToUtf8Bytes(new { Schema = 1, journal.OperationId, journal.CatalogHash, Steps = (object?)null, Committed = false }), "null journal step array");
+        Reject(Change("\"Steps\":[", "\"Steps\":[null,"), "null journal element");
         Reject(Change("\"Schema\":1", "\"Schema\":1,\"Schema\":1"), "duplicate journal key");
         Reject(Change("\"Phase\":0", "\"Phase\":99"), "invalid journal phase");
         Reject(Change("\"Committed\":false", "\"Committed\":true"), "false commit rejected");

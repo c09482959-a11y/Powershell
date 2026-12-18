@@ -19,7 +19,7 @@ public sealed record SelectionPreview(IReadOnlyList<PreviewItem> Items, IReadOnl
     /// <param name="observed">The policy and live observations with their known-value flags.</param>
     /// <returns>A read-only preview and warnings.</returns>
     public static SelectionPreview Build(
-        IReadOnlyList<CatalogEntry> catalog,
+        IReadOnlyList<CatalogEntry?> catalog,
         IReadOnlySet<string> selected,
         int build,
         IReadOnlyDictionary<string, (string Current, bool Known, string Live, bool LiveKnown)> observed)
@@ -27,18 +27,19 @@ public sealed record SelectionPreview(IReadOnlyList<PreviewItem> Items, IReadOnl
         ArgumentNullException.ThrowIfNull(catalog);
         ArgumentNullException.ThrowIfNull(selected);
         ArgumentNullException.ThrowIfNull(observed);
-        if (catalog.Any(row => row is null || string.IsNullOrWhiteSpace(row.Id)))
+        var rows = catalog.Select(row => row ?? throw new InvalidDataException("Missing catalog control identity.")).ToArray();
+        if (rows.Any(row => string.IsNullOrWhiteSpace(row.Id)))
         {
             throw new InvalidDataException("Missing catalog control identity.");
         }
 
-        var ids = catalog.Select(row => row.Id).ToHashSet(StringComparer.Ordinal);
-        if (ids.Count != catalog.Count || selected.Any(id => !ids.Contains(id)) || observed.Keys.Any(id => !ids.Contains(id)))
+        var ids = rows.Select(row => row.Id).ToHashSet(StringComparer.Ordinal);
+        if (ids.Count != rows.Length || selected.Any(id => !ids.Contains(id)) || observed.Keys.Any(id => !ids.Contains(id)))
         {
             throw new InvalidDataException("Unknown or duplicate preview control identity.");
         }
 
-        var items = catalog.Where(r => selected.Contains(r.Id)).Select(r =>
+        var items = rows.Where(r => selected.Contains(r.Id)).Select(r =>
         {
             var has = observed.TryGetValue(r.Id, out var o);
             return new PreviewItem(
@@ -48,7 +49,7 @@ public sealed record SelectionPreview(IReadOnlyList<PreviewItem> Items, IReadOnl
                 has ? o.Current : "Not scanned",
                 PolicyComparison.Status(r, r.Applicable(build), selected: true, has && o.Known, has ? o.Current : string.Empty, has && o.LiveKnown, has ? o.Live : string.Empty));
         }).ToArray();
-        var reconciliation = SelectionReconciliation.Build(catalog, selected, managed: null, pending: false, build);
-        return new(Array.AsReadOnly(items), Selection.Warnings(catalog, selected), reconciliation.Blockers);
+        var reconciliation = SelectionReconciliation.Build(rows, selected, managed: null, pending: false, build);
+        return new(Array.AsReadOnly(items), Selection.Warnings(rows, selected), reconciliation.Blockers);
     }
 }
