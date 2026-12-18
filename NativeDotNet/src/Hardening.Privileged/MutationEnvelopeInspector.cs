@@ -65,8 +65,15 @@ public static class MutationEnvelopeInspector
             .ToDictionary(row => row.Id, row => row.index, StringComparer.Ordinal);
         var seen = new HashSet<string>(StringComparer.Ordinal);
         int priorIndex = -1;
+        int observedCount = 0;
         foreach (var id in controlIds)
         {
+            if (++observedCount > MaximumControlCount)
+            {
+                problems.Add("Missing or oversized control set.");
+                return;
+            }
+
             if (id is null || !indexes.TryGetValue(id, out int index))
             {
                 problems.Add("Control identifier is not in the admitted catalog.");
@@ -86,6 +93,11 @@ public static class MutationEnvelopeInspector
             }
 
             priorIndex = index;
+        }
+
+        if (observedCount == 0)
+        {
+            problems.Add("Missing or oversized control set.");
         }
     }
 }

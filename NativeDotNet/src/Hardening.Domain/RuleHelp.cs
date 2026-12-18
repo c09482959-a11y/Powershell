@@ -32,8 +32,8 @@ public sealed class RuleHelp
     /// <returns>The validated offline help collection.</returns>
     public static RuleHelp LoadEmbedded()
     {
-        var bytes = ReadResource("Hardening.RuleHelp.json", "650130985adf35dfb5f3dcfb5d687cb9d5b2d522f00e0452c22ad14f6ec8710e");
-        var guide = new UTF8Encoding(encoderShouldEmitUTF8Identifier: false, throwOnInvalidBytes: true).GetString(ReadResource("Hardening.Guide.txt", "674f82f9eb86a9333484b1df45c6c52d7eb24d4e8d29a2617c5a94ff9e8be515"));
+        var bytes = ReadResource("Hardening.RuleHelp.json", "93dc271fa825bc1c0d8f58eb98c54e2058c7f44fceb8114be2ede632933c704c");
+        var guide = new UTF8Encoding(encoderShouldEmitUTF8Identifier: false, throwOnInvalidBytes: true).GetString(ReadResource("Hardening.Guide.txt", "f63977df168a376cc3ddd96001bc16025f6a69d6b73800719048a0b0ed9a0ada"));
         return Parse(bytes, guide, Catalog.LoadEmbedded());
     }
 

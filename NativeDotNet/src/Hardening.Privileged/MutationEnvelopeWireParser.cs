@@ -31,7 +31,7 @@ public static class MutationEnvelopeWireParser
                 new JsonDocumentOptions { AllowTrailingCommas = false, CommentHandling = JsonCommentHandling.Disallow, MaxDepth = 4 });
             return InspectSchema(document.RootElement);
         }
-        catch (JsonException ex)
+        catch (Exception ex) when (ex is JsonException or System.Text.DecoderFallbackException or InvalidOperationException { InnerException: System.Text.DecoderFallbackException })
         {
             throw new InvalidDataException("Malformed operation envelope.", ex);
         }

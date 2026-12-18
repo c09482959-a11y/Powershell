@@ -22,6 +22,9 @@ public sealed class ResetDefaultsHelpContracts
             var article = Assert.IsType<RuleArticle>(help.Find(item.Id));
             Assert.Contains("Apply and Reset to Windows Defaults remain disabled.", article.Article, StringComparison.Ordinal);
             Assert.Contains("Windows-default reset mapping requires independent verification", article.Article, StringComparison.Ordinal);
+            Assert.Contains("Reset to Windows Defaults cannot recover prior custom settings", article.Article, StringComparison.Ordinal);
+            Assert.Contains("existing authorized legacy recovery method", article.Article, StringComparison.Ordinal);
+            Assert.DoesNotContain("Preserve an authenticated record of the original configuration", article.Article, StringComparison.Ordinal);
             Assert.DoesNotContain("Apply and Restore", article.Article, StringComparison.Ordinal);
             Assert.DoesNotContain("apply or restore settings", article.Article, StringComparison.OrdinalIgnoreCase);
             Assert.Equal("Draft - independent semantic review pending", article.ReviewStatus);
@@ -36,5 +39,7 @@ public sealed class ResetDefaultsHelpContracts
         Assert.Contains("native Apply and Reset to Windows Defaults", guide, StringComparison.Ordinal);
         Assert.DoesNotContain("native Apply and Restore", guide, StringComparison.Ordinal);
         Assert.Contains("cannot apply policies or reset them to Windows defaults", guide, StringComparison.Ordinal);
+        Assert.Contains("will not restore earlier custom settings", guide, StringComparison.Ordinal);
+        Assert.DoesNotContain("A future qualified Apply must capture originals", guide, StringComparison.Ordinal);
     }
 }

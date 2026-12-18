@@ -30,7 +30,7 @@ public sealed class RegistryPolicyMalformedUnicodeContracts
         using var stream = new MemoryStream();
         using (var writer = new BinaryWriter(stream, Encoding.Unicode, leaveOpen: true))
         {
-            writer.Write(Encoding.ASCII.GetBytes("PReg"));
+            writer.Write("PReg"u8);
             writer.Write(1u);
             writer.Write((ushort)'[');
             writer.Write(key);

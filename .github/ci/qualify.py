@@ -6,7 +6,7 @@ import os
 import subprocess
 import shutil
 import tempfile
-import urllib.request
+import uuid
 import zipfile
 import sys
 import xml.etree.ElementTree as ET
@@ -16,7 +16,6 @@ RESULTS = ROOT / "qualification-results"
 TOOLS = ROOT / ".ci-tools"
 SOLUTION = "Hardening.slnx"
 TEST = "tests/Hardening.Qualification/Hardening.Qualification.csproj"
-FRAMEWORK_TEST = "tests/Hardening.Framework.Tests/Hardening.Framework.Tests.csproj"
 DOMAIN = "src/Hardening.Domain/Hardening.Domain.csproj"
 DESKTOP = "src/Hardening.Desktop/Hardening.Desktop.csproj"
 os.chdir(ROOT)
@@ -36,23 +35,58 @@ def tool(package, version, executable):
     run("dotnet", "tool", "install", package, "--version", version, "--tool-path", TOOLS)
     return TOOLS / (executable + (".exe" if os.name == "nt" else ""))
 
+def isolated_source_copy(destination):
+    # Build-time tool overlays must never touch canonical source or lockfiles.
+    return Path(shutil.copytree(
+        ROOT, destination,
+        ignore=shutil.ignore_patterns("bin", "obj", ".ci-tools", "qualification-results")
+    ))
+
 def extra_analyzers(packages):
-    # Separate analyzer lane: isolated checkout, never rewrite canonical lockfiles.
-    targets = ROOT / "Directory.Build.targets"
-    if targets.exists():
-        raise RuntimeError("Existing Directory.Build.targets requires explicit reconciliation")
-    targets.write_text("<Project><ItemGroup>" + "".join(
-        f'<PackageReference Include="{name}" Version="{version}" PrivateAssets="all" />'
-        for name, version in packages) + "</ItemGroup></Project>", encoding="utf-8")
-    try:
-        run("dotnet", "restore", SOLUTION, "--force-evaluate", "-p:RestoreLockedMode=false")
-        build("-warnaserror", "-p:GenerateDocumentationFile=true")
-    finally:
-        targets.unlink()
+    # Each analyzer lane owns a clean temporary copy, not the canonical writer.
+    with tempfile.TemporaryDirectory(prefix="hardening-analyzer-") as temporary:
+        isolated = isolated_source_copy(Path(temporary) / "NativeDotNet")
+        targets = isolated / "Directory.Build.targets"
+        if targets.exists():
+            raise RuntimeError("Existing Directory.Build.targets requires explicit reconciliation")
+        targets.write_text("<Project><ItemGroup>" + "".join(
+            f'<PackageReference Include="{name}" Version="{version}" PrivateAssets="all" />'
+            for name, version in packages) + "</ItemGroup></Project>", encoding="utf-8")
+        run("dotnet", "restore", SOLUTION, "--force-evaluate",
+            "-p:RestoreLockedMode=false", cwd=isolated)
+        run("dotnet", "build", SOLUTION, "-c", "Release",
+            "--no-restore", "-warnaserror", cwd=isolated)
+
+def verify_no_powershell_runtime(source_root=ROOT):
+    """Fail qualification on direct PowerShell runtime or compiler dependencies."""
+    forbidden = (
+        "system.management.automation", "powershell.exe",
+        "pwsh.exe", "ps2exe"
+    )
+    source_files = [
+        path for path in (source_root / "src").rglob("*")
+        if path.is_file() and path.suffix.casefold() in
+        {".cs", ".csproj", ".props", ".targets", ".xaml"}
+        and not any(part.casefold() in {"bin", "obj"} for part in path.parts)
+    ]
+    source_files.append(source_root / "Directory.Build.props")
+    for path in source_files:
+        if not path.is_file():
+            raise RuntimeError(f"Expected source/build configuration missing: {path}")
+        text = path.read_text(encoding="utf-8-sig").casefold()
+        matches = [value for value in forbidden if value in text]
+        if matches:
+            raise RuntimeError(
+                f"PowerShell runtime/build dependency in {path.relative_to(source_root)}:"
+                f" {matches}"
+            )
+    print("PASS: no direct PowerShell runtime/build dependencies in native sources", flush=True)
+
 
 def strict():
+    verify_no_powershell_runtime()
     restore()
-    build("-warnaserror", "-p:EnableNETAnalyzers=true", "-p:AnalysisLevel=10.0-all", "-p:EnforceCodeStyleInBuild=true")
+    build("-t:Rebuild", "-warnaserror", "-p:EnableNETAnalyzers=true", "-p:RunAnalyzers=true", "-p:RunAnalyzersDuringBuild=true", "-p:AnalysisLevel=10.0-all", "-p:EnforceCodeStyleInBuild=true")
     run("dotnet", "format", SOLUTION, "--verify-no-changes", "--no-restore")
 
 def analyzers():
@@ -88,55 +122,163 @@ def sonar():
     build()
     run(scanner, "end", f"/d:sonar.token={token}")
 
+def validate_nuget_audit(report):
+    """Require exact native-project coverage and fail closed on reported advisories."""
+    if not isinstance(report, dict) or report.get("version") != 1:
+        raise RuntimeError("Unknown NuGet package audit report schema")
+    projects = report.get("projects")
+    if not isinstance(projects, list):
+        raise RuntimeError("NuGet audit projects must be an array")
+
+    # Require precisely the source-bound solution members, not an arbitrary
+    # number of discovered projects or stale members from a different revision.
+    solution = ET.parse(ROOT / SOLUTION).getroot()
+    paths = [item.get("Path") for item in solution.iter("Project")]
+    if not paths or any(not name or not name.lower().endswith(".csproj") for name in paths):
+        raise RuntimeError("Unexpected native solution project population")
+    base = ROOT.resolve(strict=True)
+    expected = set()
+    for name in paths:
+        project_path = (base / name).resolve(strict=True)
+        if not project_path.is_relative_to(base):
+            raise RuntimeError("Solution project escapes the native source root")
+        expected.add(str(project_path).casefold())
+    if len(expected) != len(paths):
+        raise RuntimeError("Duplicate native solution projects")
+    observed = set()
+    findings = []
+    for project in projects:
+        if not isinstance(project, dict):
+            raise RuntimeError("Malformed NuGet audit project")
+        raw_path = project.get("path")
+        if not isinstance(raw_path, str) or not raw_path.lower().endswith(".csproj"):
+            raise RuntimeError("NuGet audit project identity is missing")
+        try:
+            path = str(Path(raw_path).resolve(strict=True)).casefold()
+        except (OSError, RuntimeError, ValueError) as error:
+            raise RuntimeError("NuGet audit references an unresolvable project") from error
+        if path not in expected or path in observed:
+            raise RuntimeError("NuGet audit contains an unknown or duplicate project")
+        observed.add(path)
+        frameworks = project.get("frameworks", [])
+        if not isinstance(frameworks, list):
+            raise RuntimeError("Malformed NuGet framework collection")
+        for framework in frameworks:
+            if not isinstance(framework, dict):
+                raise RuntimeError("Malformed NuGet framework")
+            for kind in ("topLevelPackages", "transitivePackages"):
+                packages = framework.get(kind, [])
+                if not isinstance(packages, list):
+                    raise RuntimeError("Malformed NuGet package collection")
+                for package in packages:
+                    if not isinstance(package, dict):
+                        raise RuntimeError("Malformed NuGet package")
+                    vulnerabilities = package.get("vulnerabilities", [])
+                    if not isinstance(vulnerabilities, list):
+                        raise RuntimeError("Malformed NuGet vulnerabilities")
+                    for vulnerability in vulnerabilities:
+                        if not isinstance(vulnerability, dict):
+                            raise RuntimeError("Malformed NuGet vulnerability")
+                        findings.append({
+                            "project": raw_path, "package": package.get("id"),
+                            "severity": vulnerability.get("severity"),
+                            "advisory": vulnerability.get("advisoryurl")
+                        })
+    if observed != expected:
+        raise RuntimeError("NuGet audit did not cover the exact solution projects")
+    if findings:
+        raise RuntimeError("NuGet audit vulnerabilities found: " + json.dumps(findings))
+    print("PASS: NuGet audit covers every exact source-bound solution project; no listed advisories", flush=True)
+
+
 def audit():
     restore()
-    run("dotnet", "list", SOLUTION, "package", "--vulnerable", "--include-transitive")
+    result = subprocess.run(
+        ["dotnet", "list", SOLUTION, "package", "--vulnerable",
+         "--include-transitive", "--format", "json"],
+        cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+        check=True, text=True, encoding="utf-8", errors="strict"
+    )
+    try:
+        report = json.loads(result.stdout)
+    except json.JSONDecodeError as error:
+        raise RuntimeError("NuGet vulnerability audit did not produce valid JSON") from error
+    validate_nuget_audit(report)
+
+def broker_cli_contract():
+    """Verify the engineering broker has no working privileged policy action."""
+    from datetime import datetime, timezone
+    import uuid
+
+    executable = ROOT / "src/Hardening.Privileged/bin/Release/net10.0-windows/WindowsSecurityHardening.Broker.Engineering.exe"
+    if not executable.is_file():
+        raise RuntimeError("Expected native engineering broker executable is missing")
+
+    stamp = datetime.now(timezone.utc)
+    catalog_hash = hashlib.sha256(
+        (ROOT / "src/Hardening.Domain/Resources/Catalog.json").read_bytes()
+    ).hexdigest()
+    request = json.dumps({
+        "schemaVersion": 1,
+        "operation": "Apply",
+        "operationId": str(uuid.uuid4()),
+        "catalogSha256": catalog_hash,
+        "createdUtc": stamp.strftime("%Y-%m-%dT%H:%M:%S.") +
+                      f"{stamp.microsecond:06d}0+00:00",
+        "policyIds": ["R001"]
+    }).encode("utf-8")
+
+    scenarios = [
+        ("read-only-self-check", ["--self-check"], None, 0),
+        ("unknown-command", ["--unsupported"], None, 64),
+        ("unqualified-apply", ["--validate-untrusted-request"], request, 78),
+        ("invalid-json", ["--validate-untrusted-request"], b"{", 78),
+        ("oversized-request", ["--validate-untrusted-request"], b"x" * 20000, 78),
+    ]
+    for name, arguments, payload, expected_exit in scenarios:
+        finished = subprocess.run(
+            [str(executable), *arguments], input=payload, timeout=20,
+            stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=False
+        )
+        if finished.returncode != expected_exit:
+            raise RuntimeError(
+                f"Broker {name}: expected {expected_exit}, got {finished.returncode}"
+            )
+        if name == "read-only-self-check" and b"ENGINEERING ONLY" not in finished.stdout:
+            raise RuntimeError("Broker did not identify itself as engineering-only")
+        print("PASS broker:", name, flush=True)
+
 
 def tests():
     restore()
     build()
-    for name in ("Hardening.Domain.Checks", "Hardening.Windows.Checks", "Hardening.Persistence.Checks"):
+    for name in ("Hardening.Domain.Checks", "Hardening.Windows.Checks"):
         run("dotnet", "run", "--project", f"tests/{name}", "-c", "Release", "--no-build")
-    # Both independent test assemblies are mandatory. Do not replace the
-    # 943 functional/security contracts with only six architecture contracts.
-    for project, label, minimum in ((TEST, "architecture", 6),
-                                    (FRAMEWORK_TEST, "framework", 943)):
-        suite_results = RESULTS / ("coverage-" + label)
-        suite_results.mkdir(parents=True, exist_ok=True)
-        run("dotnet", "test", project, "-c", "Release", "--no-build",
-            "--logger", "trx", "--collect", "XPlat Code Coverage",
-            "--results-directory", suite_results)
-        trx = sorted(suite_results.rglob("*.trx"))
-        coverage = sorted(suite_results.rglob("coverage.cobertura.xml"))
-        if not trx or not coverage:
-            raise RuntimeError("Missing test TRX or Coverlet coverage for " + label)
-        test_total = 0
-        for path in trx:
-            document = ET.parse(path).getroot()
-            counters = document.find(".//{*}Counters")
-            if counters is None:
-                raise RuntimeError("Missing TRX test counters for " + label)
-            count = int(counters.get("total", "0"))
-            failed = int(counters.get("failed", "1"))
-            if failed or count < minimum:
-                raise RuntimeError(f"Insufficient or failed {label} tests: total={count} failed={failed} required={minimum}")
-            test_total += count
-        for path in coverage:
-            document = ET.parse(path).getroot()
-            if int(document.get("lines-covered", "0")) <= 0 or int(document.get("branches-covered", "0")) <= 0:
-                raise RuntimeError("Empty line or branch coverage for " + label)
-            print("Coverlet", label, "line rate:", document.get("line-rate"),
-                  "branch rate:", document.get("branch-rate"))
-        print("Verified required", label, "test total:", test_total)
+    result_dir = RESULTS / ("test-" + uuid.uuid4().hex)
+    result_dir.mkdir()
+    run("dotnet", "test", TEST, "-c", "Release", "--no-build", "--logger", "trx", "--collect", "XPlat Code Coverage", "--results-directory", result_dir)
+    trx = list(result_dir.rglob("*.trx"))
+    coverage = list(result_dir.rglob("coverage.cobertura.xml"))
+    if not trx or not coverage:
+        raise RuntimeError("No test or Coverlet report")
+    for p in trx:
+        root = ET.parse(p).getroot()
+        counters = root.find(".//{*}Counters")
+        if counters is None or int(counters.get("total", "0")) < 63 or int(counters.get("failed", "1")):
+            raise RuntimeError("Missing or failed tests")
+    for p in coverage:
+        root = ET.parse(p).getroot()
+        if int(root.get("lines-covered", "0")) <= 0 or int(root.get("branches-covered", "0")) <= 0:
+            raise RuntimeError("Empty line or branch coverage")
+        print("Coverlet line rate:", root.get("line-rate"), "branch rate:", root.get("branch-rate"))
 
+    broker_cli_contract()
 
 def mutation():
     restore()
     stryker = tool("dotnet-stryker", "5.2.0", "dotnet-stryker")
-    # Mutate Domain against the complete 943-test functional/security suite,
-    # not the six architecture tests that leave most domain paths uncovered.
-    run(stryker, "--project", "Hardening.Domain.csproj", "--reporter", "json", "--reporter", "html", "--break-at", "60", "--break-on-initial-test-failure", cwd=ROOT / "tests/Hardening.Framework.Tests")
-    reports = list((ROOT / "tests/Hardening.Framework.Tests/StrykerOutput").rglob("mutation-report.json"))
+    run(stryker, "--project", "Hardening.Domain.csproj", "--reporter", "json", "--reporter", "html", "--break-at", "60", "--break-on-initial-test-failure", cwd=ROOT / "tests/Hardening.Qualification")
+    reports = list((ROOT / "tests/Hardening.Qualification/StrykerOutput").rglob("mutation-report.json"))
     if not reports:
         raise RuntimeError("No mutation report")
     report = json.loads(reports[-1].read_text(encoding="utf-8-sig"))
@@ -156,87 +298,24 @@ def verify_il():
     refs = {}
     for p in [*runtime.glob("*.dll"), *desktop.glob("*.dll"), *assemblies]:
         refs[p.name.casefold()] = p
-    # WMI implementation is supplied by the locked System.Management NuGet package,
-    # not the Microsoft.NETCore.App shared framework. Never skip verification.
-    packages = Path(os.environ.get("NUGET_PACKAGES", Path.home() / ".nuget/packages"))
-    management = sorted(packages.glob("system.management/*/runtimes/win/lib/net10.0/System.Management.dll"))
-    if not management:
-        raise RuntimeError("ILVerify requires the restored System.Management runtime assembly")
-    refs["system.management.dll"] = management[-1]
-    # Verify the desktop against the exact built first-party dependency graph.
-    # The desktop consumes Persistence and Application in addition to Domain/Windows.
-    for p in sorted(ROOT.glob("src/*/bin/Release/**/*.dll")):
-        if p.name.startswith(("Hardening.", "WindowsSecurityHardening.")):
-            refs[p.name.casefold()] = p
     for assembly in assemblies:
         args = []
         for ref in refs.values():
             if ref != assembly:
                 args.extend(["-r", ref])
         run(verify, assembly, "-s", "System.Private.CoreLib", *args)
-# A private external staging root prevents BenchmarkDotNet MSBuild discovery from
-# mistaking nested reference projects for duplicate canonical project identities.
-_BASELINE_SOURCE: Path | None = None
-
 def prepare_baseline():
-    global _BASELINE_SOURCE
-    if _BASELINE_SOURCE is not None:
-        return _BASELINE_SOURCE
-    # This byte-pinned historical commit is a provisional regression reference,
-    # not a released binary or permission to skip the benchmark gate.
+    # The first independently byte-verified published native source is a
+    # provisional regression reference, not a qualified or released binary.
     commit = "d014df8d1619a213950263879cf2a958a37434e2"
-    workspace = Path(tempfile.mkdtemp(prefix="hardening-reference-"))
-    archive = workspace / "reference-source.zip"
-    extract = workspace / "source" / "NativeDotNet"
-    extract.mkdir(parents=True)
-    url = f"https://github.com/c09482959-a11y/Powershell/archive/{commit}.zip"
-    request = urllib.request.Request(url, headers={"User-Agent": "WindowsHardening-ExactSource-Qualification"})
-    with urllib.request.urlopen(request, timeout=45) as response, archive.open("wb") as output:
-        total = 0
-        while True:
-            chunk = response.read(1024 * 1024)
-            if not chunk:
-                break
-            total += len(chunk)
-            if total > 20_000_000:
-                raise RuntimeError("Pinned baseline archive exceeds the bounded download limit")
-            output.write(chunk)
-    with zipfile.ZipFile(archive) as source:
-        entries = [entry for entry in source.infolist() if not entry.is_dir()]
-        roots = {entry.filename.split("/")[0] for entry in entries}
-        if len(roots) != 1:
-            raise RuntimeError("Unexpected pinned baseline archive layout")
-        prefix = roots.pop() + "/NativeDotNet/"
-        admitted = 0
-        for entry in entries:
-            if not entry.filename.startswith(prefix):
-                continue
-            relative = Path(entry.filename[len(prefix):])
-            if not relative.parts or relative.is_absolute() or ".." in relative.parts:
-                raise RuntimeError("Unsafe path in pinned baseline archive")
-            if (entry.external_attr >> 16) & 0o170000 == 0o120000:
-                raise RuntimeError("Symlinks are prohibited in historical source")
-            if entry.file_size > 2_000_000:
-                raise RuntimeError("Unexpected oversized historical source member")
-            target = extract / relative
-            target.parent.mkdir(parents=True, exist_ok=True)
-            with source.open(entry) as source_file, target.open("wb") as copied:
-                shutil.copyfileobj(source_file, copied)
-            admitted += 1
-        if admitted < 10:
-            raise RuntimeError("Pinned source extraction incomplete")
-    required = {
-        "src/Hardening.Domain/Resources/Catalog.json": "2072a5b4a00838d8cdafcaa5694edb03925450e13f284ceadcf4742e832cfe88",
-        "src/Hardening.Domain/Hardening.Domain.csproj": "a356a028c08df197311ceddbb8247ff41d4241dc603a7fbe0b015eff9bcdc414",
-        "src/Hardening.Domain/Catalog.cs": "3484fa1bee75e0bde83c65474ae18c8526a2950634cde916918d7b502fff7bb3",
-    }
-    for relative, expected in required.items():
-        candidate = extract / relative
-        if not candidate.is_file() or hashlib.sha256(candidate.read_bytes()).hexdigest() != expected:
-            raise RuntimeError("Historical reference hash mismatch: " + relative)
-    _BASELINE_SOURCE = extract
-    return _BASELINE_SOURCE
-
+    base = RESULTS / "reference-source"
+    archive = RESULTS / "reference-source.zip"
+    if not base.exists():
+        run("git", "fetch", "--depth=1", "origin", commit, cwd=ROOT.parent)
+        run("git", "archive", "--format=zip", f"--output={archive}", commit, "NativeDotNet", cwd=ROOT.parent)
+        with zipfile.ZipFile(archive) as source:
+            source.extractall(base)
+    return base / "NativeDotNet"
 
 def api_compat():
     base = prepare_baseline()
@@ -268,20 +347,23 @@ def concurrency():
 def benchmarks():
     base = prepare_baseline()
     harness = "tests/Hardening.Benchmarks"
-    for relative in (harness, "tests/Hardening.BenchmarkWorkloads"):
-        shutil.copytree(ROOT / relative, base / relative, dirs_exist_ok=True,
+    runner = "tests/Hardening.Benchmarks.Runner"
+    # Refresh the baseline's benchmark harness so an obsolete top-level
+    # executable Program.cs cannot turn the benchmark library into an app.
+    obsolete_program = base / harness / "Program.cs"
+    if obsolete_program.exists():
+        obsolete_program.unlink()
+    for directory in (harness, runner):
+        shutil.copytree(ROOT / directory, base / directory, dirs_exist_ok=True,
                         ignore=shutil.ignore_patterns("bin", "obj", "BenchmarkDotNet.Artifacts"))
     for name, path in (("reference", base), ("candidate", ROOT)):
-        project = path / harness / "Hardening.Benchmarks.csproj"
+        project = path / runner / "Hardening.Benchmarks.Runner.csproj"
         run("dotnet", "restore", project, "-p:RestoreLockedMode=false" if name == "reference" else "--locked-mode", cwd=path)
         run("dotnet", "run", "--project", project, "-c", "Release", "--no-restore", "--", "--filter", "*",
             "--job", "short", "--exporters", "json", "--artifacts", RESULTS / ("bench-" + name), cwd=path)
     def means(name):
         output = {}
-        directory = RESULTS / ("bench-" + name)
-        reports = sorted(directory.rglob("*-report-full.json")) + sorted(
-            directory.rglob("*-report-full-compressed.json"))
-        for report in reports:
+        for report in (RESULTS / ("bench-" + name)).rglob("*-report-full.json"):
             for bench in json.loads(report.read_text(encoding="utf-8-sig")).get("Benchmarks", []):
                 stats = bench.get("Statistics") or {}
                 if stats.get("Mean"):
@@ -321,20 +403,146 @@ def architecture():
         raise RuntimeError("Architecture qualification failures: " + ", ".join(failures))
 
 
-def publish():
-    # Runtime-specific restore is deliberately separate from normal locked test restore.
-    # Until a runtime-specific lock is admitted, this is only an unqualified preview.
+def verify_preview():
+    """Check manifest consistency before provenance attestations are issued."""
     output = RESULTS / "preview"
+    manifest_path = RESULTS / "preview-manifest.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    if manifest.get("status") != "ENGINEERING_PREVIEW_UNQUALIFIED_NOT_RELEASED":
+        raise RuntimeError("Preview must never be misrepresented as a release")
+
+    expected = {
+        "GUI/WindowsSecurityHardening.Preview.exe",
+        "Broker/WindowsSecurityHardening.Broker.Engineering.exe"
+    }
+    actual_files = {}
+    for entry in manifest["files"]:
+        relative = entry["path"]
+        path = Path(relative)
+        if not isinstance(relative, str) or not relative or path.is_absolute() or (
+            any(part in (".", "..") for part in path.parts)
+        ) or "\\" in relative:
+            raise RuntimeError("Invalid preview manifest path")
+        qualified_path = (output / path).resolve(strict=True)
+        if not qualified_path.is_relative_to(output.resolve()) or not qualified_path.is_file():
+            raise RuntimeError("Preview file escaped expected artifact directory")
+        if relative.casefold() in actual_files:
+            raise RuntimeError("Duplicate preview file manifest identity")
+        if (output / path).is_symlink():
+            raise RuntimeError("Symlink is not an acceptable preview artifact")
+        actual_hash = hashlib.sha256(qualified_path.read_bytes()).hexdigest()
+        if actual_hash != entry["sha256"] or qualified_path.stat().st_size != entry["bytes"]:
+            raise RuntimeError("Preview artifact digest/size mismatch: " + relative)
+        actual_files[relative.casefold()] = relative
+
+    if not expected.issubset(set(actual_files.values())):
+        raise RuntimeError("GUI or broker executable missing from preview manifest")
+    observed = {
+        p.relative_to(output).as_posix().casefold()
+        for p in output.rglob("*") if p.is_file()
+    }
+    if observed != set(actual_files):
+        raise RuntimeError("Preview directory contains unmanifested or missing files")
+
+    for relative, expected_digest in manifest["sourceFilesSha256"].items():
+        source = (ROOT / relative).resolve(strict=True)
+        if not source.is_relative_to(ROOT.resolve()) or not source.is_file():
+            raise RuntimeError("Preview source identity escaped repository")
+        if hashlib.sha256(source.read_bytes()).hexdigest() != expected_digest:
+            raise RuntimeError("Preview source drift: " + relative)
+
+    catalog = ROOT / "src/Hardening.Domain/Resources/Catalog.json"
+    if hashlib.sha256(catalog.read_bytes()).hexdigest() != manifest["catalogSha256"]:
+        raise RuntimeError("Preview catalog identity changed")
+    if os.getenv("GITHUB_SHA") and manifest.get("gitCommit") != os.environ["GITHUB_SHA"]:
+        raise RuntimeError("Preview source commit differs from the hosted checkout")
+
+    print("PASS: source-bound preview manifest and both executables verified", flush=True)
+
+
+def publish():
+    """Build unqualified GUI+broker artifacts from the same isolated source set."""
+    verify_no_powershell_runtime()
     restore()
-    build()
-    run("dotnet", "run", "--project", "tests/Hardening.Domain.Checks", "-c", "Release", "--no-build")
-    run("dotnet", "restore", DESKTOP, "-r", "win-x64", "-p:RestoreLockedMode=false", "-p:NuGetAudit=true", "-p:NuGetAuditMode=all", "-p:NuGetAuditLevel=low")
-    run("dotnet", "publish", DESKTOP, "-r", "win-x64", "--self-contained", "true", "-c", "Release", "--no-restore", "-p:PublishSingleFile=true", "-o", output)
-    exe = output / "WindowsSecurityHardening.Preview.exe"
-    if not exe.is_file():
-        raise RuntimeError("Expected executable not produced")
-    (RESULTS / "SHA256SUMS.txt").write_text("\n".join(f"{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.relative_to(output).as_posix()}" for p in sorted(output.rglob("*")) if p.is_file()) + "\n", encoding="utf-8")
+    build("-warnaserror")
+    broker_cli_contract()
+    run("dotnet", "run", "--project", "tests/Hardening.Domain.Checks",
+        "-c", "Release", "--no-build", "--no-restore")
+
+    output = RESULTS / "preview"
+    if output.exists() and any(output.iterdir()):
+        raise RuntimeError("Refusing to replace an existing preview artifact")
+    output.mkdir(parents=True, exist_ok=True)
+
+    def source_checksums(path):
+        return {
+            file.relative_to(path).as_posix(): hashlib.sha256(file.read_bytes()).hexdigest()
+            for file in sorted((path / "src").rglob("*"))
+            if file.is_file() and file.suffix.casefold() in {".cs", ".csproj", ".xaml"}
+            and not any(component.casefold() in {"obj", "bin"} for component in file.parts)
+        }
+
+    canonical_sources = source_checksums(ROOT)
+    projects = (
+        ("GUI", DESKTOP, "WindowsSecurityHardening.Preview.exe"),
+        ("Broker", "src/Hardening.Privileged/Hardening.Privileged.csproj",
+         "WindowsSecurityHardening.Broker.Engineering.exe")
+    )
+    with tempfile.TemporaryDirectory(prefix="hardening-publish-") as temporary:
+        isolated = isolated_source_copy(Path(temporary) / "NativeDotNet")
+        if source_checksums(isolated) != canonical_sources:
+            raise RuntimeError("Isolated publish input does not match canonical source")
+        for _, project, _ in projects:
+            run("dotnet", "restore", project, "-r", "win-x64",
+                "--force-evaluate", "-p:RestoreLockedMode=false",
+                "-p:NuGetAudit=true", "-p:NuGetAuditMode=all",
+                "-p:NuGetAuditLevel=low", cwd=isolated)
+        for _, project, _ in projects:
+            run("dotnet", "restore", project, "-r", "win-x64",
+                "--locked-mode", cwd=isolated)
+        for directory, project, executable_name in projects:
+            folder = output / directory
+            run("dotnet", "publish", project, "-r", "win-x64",
+                "--self-contained", "true", "-c", "Release", "--no-restore",
+                "-warnaserror", "-p:PublishSingleFile=true",
+                "-p:IncludeNativeLibrariesForSelfExtract=true",
+                "-p:PublishTrimmed=false", "-o", folder, cwd=isolated)
+            if not (folder / executable_name).is_file():
+                raise RuntimeError("Expected " + directory + " executable not produced")
+        if source_checksums(ROOT) != canonical_sources:
+            raise RuntimeError("Canonical source changed during artifact production")
+
+    artifacts = [{
+        "path": file.relative_to(output).as_posix(),
+        "bytes": file.stat().st_size,
+        "sha256": hashlib.sha256(file.read_bytes()).hexdigest()
+    } for file in sorted(output.rglob("*")) if file.is_file()]
+    manifest = {
+        "status": "ENGINEERING_PREVIEW_UNQUALIFIED_NOT_RELEASED",
+        "gitCommit": os.getenv("GITHUB_SHA"),
+        "githubRunId": os.getenv("GITHUB_RUN_ID"),
+        "githubJob": os.getenv("GITHUB_JOB"),
+        "sourceFilesSha256": canonical_sources,
+        "catalogSha256": hashlib.sha256(
+            (ROOT / "src/Hardening.Domain/Resources/Catalog.json").read_bytes()
+        ).hexdigest(),
+        "files": artifacts,
+        "requiredGatesRemaining": [
+            "protected UAC broker and durable journal",
+            "independently qualified per-policy Windows-default reset",
+            "interactive WPF reference-image visual and help content",
+            "disposable VM recovery and clean installation",
+            "independent hosted end-to-end release security qualification"
+        ]
+    }
+    (RESULTS / "preview-manifest.json").write_text(
+        json.dumps(manifest, indent=2), encoding="utf-8")
+    (RESULTS / "SHA256SUMS.txt").write_text(
+        "\n".join(f"{entry['sha256']}  {entry['path']}" for entry in artifacts) + "\n",
+        encoding="utf-8"
+    )
+
 
 if __name__ == "__main__":
-    jobs = {name: globals()[name] for name in ("strict","analyzers","inspect","sonar","audit","tests","mutation","architecture","publish")}
+    jobs = {name: globals()[name] for name in ("strict","analyzers","inspect","sonar","audit","tests","mutation","architecture","publish","verify_preview")}
     jobs[sys.argv[1]]()

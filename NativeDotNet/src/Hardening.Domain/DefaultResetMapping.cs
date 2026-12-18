@@ -66,6 +66,27 @@ public static class DefaultResetMapping
         return Array.AsReadOnly(catalog.Where(row => managedIds.Contains(row.Id)).Select(Inspect).ToArray());
     }
 
+    /// <summary>Projects an explicitly chosen subset without ever extending the protected managed scope.</summary>
+    /// <param name="catalog">The exact immutable original catalog.</param>
+    /// <param name="managedIds">The canonical policy IDs established by protected managed state.</param>
+    /// <param name="selectedIds">The IDs explicitly requested within that already-managed scope.</param>
+    /// <returns>Only explicitly selected managed controls in canonical order; no reset authority is granted.</returns>
+    public static IReadOnlyList<DefaultResetDisposition> ForManagedSelection(
+        IReadOnlyList<CatalogEntry> catalog,
+        IReadOnlySet<string> managedIds,
+        IReadOnlySet<string> selectedIds)
+    {
+        // Validate the entire protected managed set, including IDs not selected, before reducing scope.
+        var managed = ForManaged(catalog, managedIds);
+        ArgumentNullException.ThrowIfNull(selectedIds);
+        if (selectedIds.Any(id => !OriginalById.ContainsKey(id) || !managedIds.Contains(id)))
+        {
+            throw new InvalidDataException("Selected reset scope includes an unknown or unmanaged policy identity.");
+        }
+
+        return Array.AsReadOnly(managed.Where(item => selectedIds.Contains(item.Control.Id)).ToArray());
+    }
+
     private static void ValidateOriginal(IReadOnlyList<CatalogEntry> catalog)
     {
         ArgumentNullException.ThrowIfNull(catalog);
