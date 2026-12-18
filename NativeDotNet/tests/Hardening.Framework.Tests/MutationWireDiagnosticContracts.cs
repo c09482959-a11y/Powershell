@@ -13,6 +13,8 @@ using Xunit;
 /// <summary>Ensures bounded untrusted input fails with stable and non-leaking diagnostics.</summary>
 public sealed class MutationWireDiagnosticContracts
 {
+    private static readonly string[] SinglePolicyIds = ["R001"];
+
     private const string OperationId = "11111111-1111-4111-8111-111111111111";
 
     /// <summary>More than four nested JSON levels are rejected before schema inspection.</summary>
@@ -102,7 +104,7 @@ public sealed class MutationWireDiagnosticContracts
             OperationId = "arbitrary caller content",
             Action = "Apply",
             CatalogHash = Catalog.ExpectedHash,
-            ControlIds = new[] { "R001" },
+            ControlIds = SinglePolicyIds,
         });
         var failure = Assert.Throws<InvalidDataException>(() => MutationEnvelopeWireParser.Parse(encoded));
         Assert.Equal("Invalid operation field types or bounds.", failure.Message);

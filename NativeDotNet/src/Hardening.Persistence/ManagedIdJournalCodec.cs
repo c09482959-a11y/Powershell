@@ -28,7 +28,7 @@ public sealed record ManagedIdJournal(
 public static class ManagedIdJournalCodec
 {
     private const int MaximumLength = 32_768;
-    private static readonly IReadOnlyDictionary<string, int> Indexes = Catalog.LoadEmbedded()
+    private static readonly Dictionary<string, int> Indexes = Catalog.LoadEmbedded()
         .Select((row, index) => (row.Id, index))
         .ToDictionary(entry => entry.Id, entry => entry.index, StringComparer.Ordinal);
 

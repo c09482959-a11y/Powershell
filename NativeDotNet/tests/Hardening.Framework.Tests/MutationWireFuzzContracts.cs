@@ -12,6 +12,8 @@ using Xunit;
 /// <summary>Deterministic adversarial checks of untrusted operation inputs without policy writes.</summary>
 public sealed class MutationWireFuzzContracts
 {
+    private static readonly string[] TwoPolicyIds = ["R001", "R002"];
+
     /// <summary>Mutations of a well-formed request can never become authorization or crash the parser.</summary>
     [Fact]
     public void MutatedWireRequestsAlwaysFailClosed()
@@ -21,7 +23,7 @@ public sealed class MutationWireFuzzContracts
             OperationId = "11111111-1111-4111-8111-111111111111",
             Action = "Apply",
             CatalogHash = Catalog.ExpectedHash,
-            ControlIds = new[] { "R001", "R002" },
+            ControlIds = TwoPolicyIds,
         });
         uint state = 0x9e3779b9;
         for (int sample = 0; sample < 768; sample++)
@@ -63,7 +65,7 @@ public sealed class MutationWireFuzzContracts
             OperationId = "11111111-1111-4111-8111-111111111111",
             Action = "Reset",
             CatalogHash = Catalog.ExpectedHash,
-            ControlIds = new[] { "R001", "R002" },
+            ControlIds = TwoPolicyIds,
         });
         uint state = 0x85ebca6b;
         for (int sample = 0; sample < 256; sample++)

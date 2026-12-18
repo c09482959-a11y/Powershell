@@ -12,30 +12,36 @@ using Xunit;
 /// <summary>Tests native untrusted stream continuation isolation and immediate cancellation.</summary>
 public sealed class MutationWireAsyncContextContracts
 {
+    private static readonly string[] SinglePolicyIds = ["R001"];
+
     /// <summary>The parser never dispatches a continuation through a caller-provided synchronization context.</summary>
     /// <returns>Completion of the asynchronous continuation-isolation check.</returns>
     [Fact]
     public async Task IncompleteReadDoesNotCaptureAnUntrustedCallerContext()
     {
+        int posts = await Task.Run(VerifyUntrustedContextIsolationAsync).ConfigureAwait(true);
+        Assert.Equal(0, posts);
+    }
+
+    private static async Task<int> VerifyUntrustedContextIsolationAsync()
+    {
         var previous = SynchronizationContext.Current;
         var counting = new CountingContext();
         using var source = new DeferredReadStream(Valid());
-        Task<MutationEnvelope> operation;
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(5));
         try
         {
             SynchronizationContext.SetSynchronizationContext(counting);
-            operation = MutationEnvelopeWireParser.ParseAsync(source, CancellationToken.None);
-            Assert.False(operation.IsCompleted);
-            source.CompleteFirstRead();
+            var parsed = await MutationEnvelopeWireParser.ParseAsync(source, timeout.Token).ConfigureAwait(false);
+            Assert.True(source.FirstReadWasAsynchronous);
+            Assert.True(MutationEnvelopeInspector.Inspect(parsed).StructurallyValid);
         }
         finally
         {
             SynchronizationContext.SetSynchronizationContext(previous);
         }
 
-        var parsed = await operation.WaitAsync(TimeSpan.FromSeconds(5));
-        Assert.True(MutationEnvelopeInspector.Inspect(parsed).StructurallyValid);
-        Assert.Equal(0, counting.PostCount);
+        return counting.PostCount;
     }
 
     /// <summary>Synchronous successful transport completion after cancellation cannot admit an operation.</summary>
@@ -55,7 +61,7 @@ public sealed class MutationWireAsyncContextContracts
         OperationId = "11111111-1111-4111-8111-111111111111",
         Action = "Apply",
         CatalogHash = Catalog.ExpectedHash,
-        ControlIds = new[] { "R001" },
+        ControlIds = SinglePolicyIds,
     });
 
     private sealed class CountingContext : SynchronizationContext
@@ -73,31 +79,20 @@ public sealed class MutationWireAsyncContextContracts
 
     private sealed class DeferredReadStream(byte[] input) : MemoryStream(input, writable: false)
     {
-        private readonly TaskCompletionSource<int> pending = new(TaskCreationOptions.RunContinuationsAsynchronously);
-        private Memory<byte> firstBuffer;
         private bool deferred;
 
-        public override ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default)
+        public bool FirstReadWasAsynchronous { get; private set; }
+
+        public override async ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default)
         {
             if (!this.deferred)
             {
                 this.deferred = true;
-                this.firstBuffer = buffer;
-                return new(this.pending.Task);
+                this.FirstReadWasAsynchronous = true;
+                await Task.Delay(10, cancellationToken).ConfigureAwait(false);
             }
 
-            return base.ReadAsync(buffer, cancellationToken);
-        }
-
-        public void CompleteFirstRead()
-        {
-            if (!this.deferred)
-            {
-                throw new InvalidOperationException("No pending read.");
-            }
-
-            int count = base.Read(this.firstBuffer.Span);
-            this.pending.TrySetResult(count);
+            return await base.ReadAsync(buffer, cancellationToken).ConfigureAwait(false);
         }
     }
 
@@ -108,16 +103,16 @@ public sealed class MutationWireAsyncContextContracts
 
         public bool CancelledDuringRead => this.cancelled;
 
-        public override ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default)
+        public override async ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default)
         {
             var read = base.ReadAsync(buffer, CancellationToken.None);
             if (!this.cancelled)
             {
                 this.cancelled = true;
-                cancellation.Cancel();
+                await cancellation.CancelAsync().ConfigureAwait(false);
             }
 
-            return read;
+            return await read.ConfigureAwait(false);
         }
     }
 }

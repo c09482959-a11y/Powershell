@@ -12,6 +12,8 @@ using Xunit;
 /// <summary>Mutation-driven edge cases for the non-authorizing broker envelope parser.</summary>
 public sealed class MutationWireBoundaryContracts
 {
+    private static readonly string[] SinglePolicyIds = ["R001"];
+
     private const string ExampleOperation = "11111111-1111-4111-8111-111111111111";
 
     /// <summary>Null caller bytes fail before any JSON decoder is invoked.</summary>
@@ -77,7 +79,7 @@ public sealed class MutationWireBoundaryContracts
             OperationId = ExampleOperation,
             Action = "Apply",
             CatalogHash = Catalog.ExpectedHash,
-            ControlIds = new[] { "R001" },
+            ControlIds = SinglePolicyIds,
             Extra = "untrusted user secret",
         });
         var ex = Assert.Throws<InvalidDataException>(() => MutationEnvelopeWireParser.Parse(encoded));
@@ -107,7 +109,7 @@ public sealed class MutationWireBoundaryContracts
         {
             OperationId = ExampleOperation,
             CatalogHash = Catalog.ExpectedHash,
-            ControlIds = new[] { "R001" },
+            ControlIds = SinglePolicyIds,
         });
         var ex = Assert.Throws<InvalidDataException>(() => MutationEnvelopeWireParser.Parse(encoded));
         Assert.Equal("Missing required operation field.", ex.Message);

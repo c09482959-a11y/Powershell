@@ -12,6 +12,8 @@ using Xunit;
 /// <summary>Mutation-driven tests for bounded native managed-ID journal data parsing.</summary>
 public sealed class ManagedIdJournalDiagnosticContracts
 {
+    private static readonly string[] UnadmittedPolicyIds = ["X999"];
+
     /// <summary>The encoder explicitly requires a non-null record.</summary>
     [Fact]
     public void MissingRecordHasStableParameterDiagnostic()
@@ -134,7 +136,7 @@ public sealed class ManagedIdJournalDiagnosticContracts
     [Fact]
     public void UnknownPolicyIdentityHasStableDiagnostic()
     {
-        var state = new ManagedIdJournal(Guid.NewGuid(), 1, "Idle", new[] { "X999" }, Array.Empty<string>());
+        var state = new ManagedIdJournal(Guid.NewGuid(), 1, "Idle", UnadmittedPolicyIds, Array.Empty<string>());
         var failure = Assert.Throws<InvalidDataException>(() => ManagedIdJournalCodec.Encode(state));
         Assert.Equal("Managed-ID journal identities must be unique canonical ordered IDs.", failure.Message);
     }

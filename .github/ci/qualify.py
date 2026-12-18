@@ -206,34 +206,19 @@ def audit():
     validate_nuget_audit(report)
 
 def broker_cli_contract():
-    """Verify the engineering broker has no working privileged policy action."""
-    from datetime import datetime, timezone
-    import uuid
-
-    executable = ROOT / "src/Hardening.Privileged/bin/Release/net10.0-windows/WindowsSecurityHardening.Broker.Engineering.exe"
+    """Verify that the actual native broker denies all unqualified mutations."""
+    executable = ROOT / "src/Hardening.Broker/bin/Release/net10.0-windows/WindowsSecurityHardening.Broker.exe"
     if not executable.is_file():
         raise RuntimeError("Expected native engineering broker executable is missing")
 
-    stamp = datetime.now(timezone.utc)
-    catalog_hash = hashlib.sha256(
-        (ROOT / "src/Hardening.Domain/Resources/Catalog.json").read_bytes()
-    ).hexdigest()
-    request = json.dumps({
-        "schemaVersion": 1,
-        "operation": "Apply",
-        "operationId": str(uuid.uuid4()),
-        "catalogSha256": catalog_hash,
-        "createdUtc": stamp.strftime("%Y-%m-%dT%H:%M:%S.") +
-                      f"{stamp.microsecond:06d}0+00:00",
-        "policyIds": ["R001"]
-    }).encode("utf-8")
-
     scenarios = [
-        ("read-only-self-check", ["--self-check"], None, 0),
-        ("unknown-command", ["--unsupported"], None, 64),
-        ("unqualified-apply", ["--validate-untrusted-request"], request, 78),
-        ("invalid-json", ["--validate-untrusted-request"], b"{", 78),
-        ("oversized-request", ["--validate-untrusted-request"], b"x" * 20000, 78),
+        ("read-only-self-check", ["--broker-self-check"], None, 0),
+        ("unknown-command", ["--unsupported"], None, 3),
+        ("unqualified-apply", ["--apply"], None, 3),
+        ("unqualified-reset", ["--reset-to-windows-defaults"], None, 3),
+        ("untrusted-request", ["--validate-untrusted-request"], b"{}", 3),
+        ("invalid-json", ["--validate-untrusted-request"], b"{", 3),
+        ("oversized-request", ["--validate-untrusted-request"], b"x" * 20000, 3),
     ]
     for name, arguments, payload, expected_exit in scenarios:
         finished = subprocess.run(
@@ -244,35 +229,74 @@ def broker_cli_contract():
             raise RuntimeError(
                 f"Broker {name}: expected {expected_exit}, got {finished.returncode}"
             )
-        if name == "read-only-self-check" and b"ENGINEERING ONLY" not in finished.stdout:
-            raise RuntimeError("Broker did not identify itself as engineering-only")
+        if name == "read-only-self-check" and not finished.stdout.strip():
+            raise RuntimeError("Broker self-check produced no denial diagnostic")
+        if name != "read-only-self-check" and not finished.stderr.strip():
+            raise RuntimeError("Denied broker request produced no diagnostic")
         print("PASS broker:", name, flush=True)
 
 
 def tests():
     restore()
     build()
-    for name in ("Hardening.Domain.Checks", "Hardening.Windows.Checks"):
+    for name in ("Hardening.Domain.Checks", "Hardening.Windows.Checks", "Hardening.Persistence.Checks"):
         run("dotnet", "run", "--project", f"tests/{name}", "-c", "Release", "--no-build")
-    result_dir = RESULTS / ("test-" + uuid.uuid4().hex)
-    result_dir.mkdir()
-    run("dotnet", "test", TEST, "-c", "Release", "--no-build", "--logger", "trx", "--collect", "XPlat Code Coverage", "--results-directory", result_dir)
-    trx = list(result_dir.rglob("*.trx"))
-    coverage = list(result_dir.rglob("coverage.cobertura.xml"))
-    if not trx or not coverage:
-        raise RuntimeError("No test or Coverlet report")
-    for p in trx:
-        root = ET.parse(p).getroot()
-        counters = root.find(".//{*}Counters")
-        if counters is None or int(counters.get("total", "0")) < 63 or int(counters.get("failed", "1")):
-            raise RuntimeError("Missing or failed tests")
-    for p in coverage:
-        root = ET.parse(p).getroot()
-        if int(root.get("lines-covered", "0")) <= 0 or int(root.get("branches-covered", "0")) <= 0:
-            raise RuntimeError("Empty line or branch coverage")
-        print("Coverlet line rate:", root.get("line-rate"), "branch rate:", root.get("branch-rate"))
+
+    # Require precisely the cases discovered from this compiled solution revision.
+    # Never silently undercount framework tests or use a stale constant.
+    projects = (
+        ("framework", "tests/Hardening.Framework.Tests/Hardening.Framework.Tests.csproj"),
+        ("qualification", TEST),
+    )
+    for label, project in projects:
+        discovered = subprocess.run(
+            ["dotnet", "test", project, "-c", "Release", "--no-restore",
+             "--no-build", "--list-tests"], cwd=ROOT, check=True,
+            text=True, encoding="utf-8", errors="replace",
+            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=110,
+        )
+        marker = "The following Tests are available:"
+        if marker not in discovered.stdout:
+            raise RuntimeError(f"{label}: no test discovery marker")
+        cases = [
+            line.strip() for line in discovered.stdout.split(marker, 1)[1].splitlines()
+            if line.startswith(("    ", "\t")) and line.strip()
+        ]
+        expected = len(cases)
+        if expected <= 0 or len(set(cases)) != expected:
+            raise RuntimeError(f"{label}: no cases or duplicate discovered cases")
+        print("Discovered", label, expected, "exact-source xUnit cases", flush=True)
+
+        result_dir = RESULTS / ("test-" + label + "-" + uuid.uuid4().hex)
+        result_dir.mkdir()
+        run("dotnet", "test", project, "-c", "Release", "--no-build",
+            "--no-restore", "--logger", "trx", "--collect",
+            "XPlat Code Coverage", "--results-directory", result_dir)
+        trx = list(result_dir.rglob("*.trx"))
+        coverage = list(result_dir.rglob("coverage.cobertura.xml"))
+        if len(trx) != 1 or not coverage:
+            raise RuntimeError(f"{label}: missing or ambiguous TRX/Coverlet report")
+        counters = ET.parse(trx[0]).getroot().find(".//{*}Counters")
+        if counters is None:
+            raise RuntimeError(f"{label}: missing xUnit test counters")
+        total = int(counters.get("total", "0"))
+        executed = int(counters.get("executed", "0"))
+        passed = int(counters.get("passed", "0"))
+        failed = int(counters.get("failed", "1"))
+        if total != expected or executed != expected or passed != expected or failed != 0:
+            raise RuntimeError(
+                f"{label}: incomplete tests: discovered={expected}, "
+                f"total={total}, executed={executed}, passed={passed}, failed={failed}"
+            )
+        for path in coverage:
+            report = ET.parse(path).getroot()
+            if int(report.get("lines-covered", "0")) <= 0 or int(report.get("branches-covered", "0")) <= 0:
+                raise RuntimeError(f"{label}: empty Coverlet line or branch coverage")
+            print(label, "Coverlet line rate:", report.get("line-rate"),
+                  "branch rate:", report.get("branch-rate"), flush=True)
 
     broker_cli_contract()
+
 
 def mutation():
     restore()
@@ -346,8 +370,8 @@ def concurrency():
 
 def benchmarks():
     base = prepare_baseline()
-    harness = "tests/Hardening.Benchmarks"
-    runner = "tests/Hardening.Benchmarks.Runner"
+    harness = "tests/Hardening.BenchmarkWorkloads"
+    runner = "tests/Hardening.Benchmarks"
     # Refresh the baseline's benchmark harness so an obsolete top-level
     # executable Program.cs cannot turn the benchmark library into an app.
     obsolete_program = base / harness / "Program.cs"
@@ -413,7 +437,7 @@ def verify_preview():
 
     expected = {
         "GUI/WindowsSecurityHardening.Preview.exe",
-        "Broker/WindowsSecurityHardening.Broker.Engineering.exe"
+        "Broker/WindowsSecurityHardening.Broker.exe"
     }
     actual_files = {}
     for entry in manifest["files"]:
@@ -485,8 +509,8 @@ def publish():
     canonical_sources = source_checksums(ROOT)
     projects = (
         ("GUI", DESKTOP, "WindowsSecurityHardening.Preview.exe"),
-        ("Broker", "src/Hardening.Privileged/Hardening.Privileged.csproj",
-         "WindowsSecurityHardening.Broker.Engineering.exe")
+        ("Broker", "src/Hardening.Broker/Hardening.Broker.csproj",
+         "WindowsSecurityHardening.Broker.exe")
     )
     with tempfile.TemporaryDirectory(prefix="hardening-publish-") as temporary:
         isolated = isolated_source_copy(Path(temporary) / "NativeDotNet")
