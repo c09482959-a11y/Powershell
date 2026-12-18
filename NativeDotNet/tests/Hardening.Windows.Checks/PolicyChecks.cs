@@ -53,7 +53,7 @@ internal static class PolicyChecks
         Reject(bytes[..^1], "truncated policy");
         Reject(new byte[8], "invalid signature");
         Reject(Fixture(("K", "A", 4, new byte[3])), "invalid DWORD width");
-        Reject(Fixture(("K", "A", 1, [65, 0])), "unterminated string");
+        Reject(Fixture(("K", "A", 1, "A\0"u8.ToArray())), "unterminated string");
         var inf = SecurityInf.Parse("[System Access]\nMaximumPasswordAge = 365\n[Privilege Rights]\nSeDenyInteractiveLogonRight =\n");
         Check(string.Equals(inf.Observe("System Access", "MaximumPasswordAge").Display, "365", StringComparison.Ordinal), "INF scalar");
         Check(inf.Observe("Privilege Rights", "SeDenyInteractiveLogonRight").Display.Length == 0, "INF explicit empty");

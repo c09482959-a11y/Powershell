@@ -2,8 +2,6 @@
 // Copyright (c) Windows Security Hardening. All rights reserved.
 // </copyright>
 
-using Hardening.Domain;
-using Hardening.Windows;
 using Hardening.Windows.Checks;
 using Microsoft.Win32;
 

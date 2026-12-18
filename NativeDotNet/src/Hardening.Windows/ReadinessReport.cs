@@ -25,6 +25,6 @@ public static class ReadinessReport
             "Secure Boot, TPM readiness, VBS service details, ASR, BitLocker, firewall, application control, recovery accounts, servicing and WinRE: further independent readiness probes pending.",
             "Manual recovery and mitigation checks remain required. No secrets collected.",
         ];
-        return Array.AsReadOnly(headings.Concat(ReadinessProbes.Read()).ToArray());
+        return Array.AsReadOnly<string>([.. headings, .. ReadinessProbes.Read()]);
     }
 }

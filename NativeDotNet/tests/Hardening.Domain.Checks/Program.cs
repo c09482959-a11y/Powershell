@@ -4,7 +4,6 @@
 
 using System.Text;
 using System.Text.Json;
-using Hardening.Domain;
 using Hardening.Domain.Checks;
 
 var messages = new System.Resources.ResourceManager("Hardening.Domain.Checks.Messages", typeof(Program).Assembly);

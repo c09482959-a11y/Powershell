@@ -4,8 +4,6 @@
 
 namespace Hardening.Framework.Tests;
 
-using Hardening.Domain;
-using Hardening.Privileged;
 using Xunit;
 
 /// <summary>Proves the original 342 controls cannot acquire selection or reset authority from forged records.</summary>

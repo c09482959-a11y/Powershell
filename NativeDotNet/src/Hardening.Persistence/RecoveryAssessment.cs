@@ -20,7 +20,7 @@ public static class RecoveryAssessment
         byte[] envelope,
         JournalAnchor expected,
         ReadOnlySpan<byte> key,
-        IReadOnlyList<Domain.CatalogEntry> catalog,
+        IReadOnlyList<CatalogEntry> catalog,
         IReadOnlyDictionary<string, string?> observations)
     {
         ArgumentNullException.ThrowIfNull(observations);
