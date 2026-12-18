@@ -1,7 +1,7 @@
 WINDOWS SECURITY HARDENING — ENGINEERING PREVIEW GUIDE
 
 1. Purpose and limitations
-This application helps inspect and prepare Windows security settings. Hardening reduces some risks but does not guarantee safety or certify compliance with ASD or CIS. The current engineering preview reads configuration and prepares a selection. It cannot apply or restore live policies. The independent Recovery Inspector reads copied state; it does not restore the computer.
+This application helps inspect and prepare Windows security settings. Hardening reduces some risks but does not guarantee safety or certify compliance with ASD or CIS. The current engineering preview reads configuration and prepares a selection. It cannot apply policies or reset them to Windows defaults. The independent Recovery Inspector reads copied state; it does not restore the computer.
 
 2. Before opening
 Use the full self-contained preview distribution, not a loose executable separated from its required companion files. Do not replace an existing working installation. Windows 11 Pro remains preview-only; supported production environments are not yet independently qualified. No administrator elevation is needed simply to open a preview; restricted reads may return Unknown. Do not disable Windows security controls to run it.
@@ -37,4 +37,4 @@ The help text and available rule articles are embedded offline. Source URLs are 
 Policy: a configured administrative setting. Effective or live state: a value observed from Windows. Desired: the target for a selected rule. Preset: a predefined selection. GPO: Group Policy Object. DWORD: a 32-bit registry number. SID: security identifier. ACL: access control list. SACL: system access control list for auditing. SMB: network file sharing protocol. WPAD: Web Proxy Auto-Discovery. SHA-256: a file or content digest; not proof of authorization. Journal: a durable record of intended and completed operations.
 
 13. Sources and review status
-Rule-specific references and ASD/CIS traceability are recorded in each available article. The admitted source catalog defines the exact configuration values. The reference dashboard defines visual presentation, not security authority. This guide describes the engineering preview only; independent semantic review of all 342 drafts, interactive visual checks, protected state, native Apply and Restore, and release qualification remain outstanding.
+Rule-specific references and ASD/CIS traceability are recorded in each available article. The admitted source catalog defines the exact configuration values. The reference dashboard defines visual presentation, not security authority. This guide describes the engineering preview only; independent semantic review of all 342 drafts, interactive visual checks, protected state, native Apply and Reset to Windows Defaults, and release qualification remain outstanding.

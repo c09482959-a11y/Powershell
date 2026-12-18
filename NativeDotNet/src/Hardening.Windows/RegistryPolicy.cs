@@ -135,7 +135,16 @@ public sealed class RegistryPolicy
             }
         }
 
-        var value = Utf16.GetString(bytes, start, position - start);
+        string value;
+        try
+        {
+            value = Utf16.GetString(bytes, start, position - start);
+        }
+        catch (DecoderFallbackException ex)
+        {
+            throw new InvalidDataException("Malformed registry policy UTF-16 field.", ex);
+        }
+
         position += 2;
         return value;
     }
@@ -170,7 +179,16 @@ public sealed class RegistryPolicy
             throw new InvalidDataException("Malformed policy string.");
         }
 
-        var value = Utf16.GetString(data[..^2]);
+        string value;
+        try
+        {
+            value = Utf16.GetString(data[..^2]);
+        }
+        catch (DecoderFallbackException ex)
+        {
+            throw new InvalidDataException("Malformed registry policy UTF-16 data.", ex);
+        }
+
         if (value.Contains('\0', StringComparison.Ordinal))
         {
             throw new InvalidDataException("Embedded NUL in policy string.");
