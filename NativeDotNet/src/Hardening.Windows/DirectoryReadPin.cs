@@ -43,22 +43,7 @@ public sealed class DirectoryReadPin : IDisposable
             uint? volume = null;
             foreach (var path in chain)
             {
-                var handle = CreateFileW(path, 0x80, 3, nint.Zero, 3, 0x02200000, nint.Zero);
-                try
-                {
-                    if (handle.IsInvalid)
-                    {
-                        throw new Win32Exception(Marshal.GetLastWin32Error());
-                    }
-
-                    pin.handles.Add(handle);
-                }
-                catch
-                {
-                    handle.Dispose();
-                    throw;
-                }
-
+                var handle = pin.OpenAndPin(path);
                 if (!GetFileInformationByHandle(handle, out var info))
                 {
                     throw new Win32Exception(Marshal.GetLastWin32Error());
@@ -105,6 +90,30 @@ public sealed class DirectoryReadPin : IDisposable
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
     [return: MarshalAs(UnmanagedType.Bool)]
     private static extern bool GetFileInformationByHandle(SafeFileHandle handle, out Information information);
+
+    /// <summary>Opens and owns a directory handle, disposing it if ownership cannot be transferred.</summary>
+    /// <param name="path">The directory in the canonical ancestor chain.</param>
+    /// <returns>The handle retained by this pin until disposal.</returns>
+    private SafeFileHandle OpenAndPin(string path)
+    {
+        SafeFileHandle? pending = CreateFileW(path, 0x80, 3, nint.Zero, 3, 0x02200000, nint.Zero);
+        try
+        {
+            if (pending.IsInvalid)
+            {
+                throw new Win32Exception(Marshal.GetLastWin32Error());
+            }
+
+            SafeFileHandle pinned = pending;
+            this.handles.Add(pinned);
+            pending = null;
+            return pinned;
+        }
+        finally
+        {
+            pending?.Dispose();
+        }
+    }
 
     [StructLayout(LayoutKind.Sequential)]
     private struct Information
