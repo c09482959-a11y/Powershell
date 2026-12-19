@@ -159,8 +159,8 @@ public sealed class ManagedIdJournalDiagnosticContracts
             Guid.NewGuid(),
             1,
             "Prepared",
-            new[] { ids[0].Id },
-            new[] { ids[1].Id });
+            [ids[0].Id],
+            [ids[1].Id]);
         var failure = Assert.Throws<InvalidDataException>(() => ManagedIdJournalCodec.Encode(state));
         Assert.Equal("Managed-ID journal request exceeds its managed scope.", failure.Message);
     }

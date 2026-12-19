@@ -21,8 +21,8 @@ public sealed class ManagedIdJournalCodecContracts
             Guid.NewGuid(),
             7,
             "Prepared",
-            new[] { catalog[0].Id, catalog[2].Id },
-            new[] { catalog[2].Id });
+            [catalog[0].Id, catalog[2].Id],
+            [catalog[2].Id]);
         byte[] bytes = ManagedIdJournalCodec.Encode(state);
         var decoded = ManagedIdJournalCodec.Decode(bytes);
         Assert.Equal(state.OperationId, decoded.OperationId);
@@ -52,7 +52,7 @@ public sealed class ManagedIdJournalCodecContracts
     public void UnmanagedRequestedIdentityIsRejected()
     {
         var catalog = Catalog.LoadEmbedded();
-        var value = new ManagedIdJournal(Guid.NewGuid(), 1, "Prepared", new[] { catalog[0].Id }, new[] { catalog[1].Id });
+        var value = new ManagedIdJournal(Guid.NewGuid(), 1, "Prepared", [catalog[0].Id], [catalog[1].Id]);
         Assert.Throws<InvalidDataException>(() => ManagedIdJournalCodec.Encode(value));
     }
 

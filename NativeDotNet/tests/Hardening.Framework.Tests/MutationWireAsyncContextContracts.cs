@@ -29,7 +29,8 @@ public sealed class MutationWireAsyncContextContracts
     public async Task CancellationDuringCompletedReadInvalidatesOtherwiseValidIntent()
     {
         using var stop = new CancellationTokenSource();
-        await using var source = new SynchronousCancelStream(Valid(), stop);
+        var source = new SynchronousCancelStream(Valid(), stop);
+        await using var sourceDisposal = source.ConfigureAwait(false);
         await Assert.ThrowsAnyAsync<OperationCanceledException>(
             () => MutationEnvelopeWireParser.ParseAsync(source, stop.Token));
         Assert.True(source.CancelledDuringRead);

@@ -63,7 +63,8 @@ public sealed class MutationWireDiagnosticContracts
         var valid = Valid(["R001"]);
         var bytes = Enumerable.Repeat((byte)' ', 8193).ToArray();
         valid.CopyTo(bytes, 0);
-        await using var input = new OverreportingTailStream(bytes);
+        var input = new OverreportingTailStream(bytes);
+        await using var inputDisposal = input.ConfigureAwait(false);
         var failure = await Assert.ThrowsAsync<InvalidDataException>(
             () => MutationEnvelopeWireParser.ParseAsync(input, CancellationToken.None));
         Assert.Equal("Untrusted request stream reported an invalid byte count.", failure.Message);
