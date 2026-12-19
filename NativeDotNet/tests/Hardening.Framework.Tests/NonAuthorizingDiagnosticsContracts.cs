@@ -21,22 +21,27 @@ public sealed class NonAuthorizingDiagnosticsContracts
                 VerifiedPrefixLength: 0,
                 ReportedCommitted: status == RegistryPolReconciliationStatus.ReportedCommitMatchesProposal,
                 JournalRequiresReconciliation: status != RegistryPolReconciliationStatus.OriginalUnchanged);
-            Assert.False(diagnostic.ExecutionAuthorized);
+            Assert.Equal(status, diagnostic.Status);
+            Assert.False(RegistryPolReconciliationDiagnostic.ExecutionAuthorized);
         }
     }
 
-    /// <summary>Neither diagnostic type exposes a writable execution-permission property.</summary>
+    /// <summary>Neither diagnostic type exposes a mutable execution-permission field.</summary>
     [Fact]
-    public void DiagnosticAndRehearsalAuthorizationPropertiesAreImmutable()
+    public void DiagnosticAndRehearsalAuthorizationFieldsAreImmutable()
     {
-        var diagnosticProperty = typeof(RegistryPolReconciliationDiagnostic).GetProperty(
+        var diagnosticField = typeof(RegistryPolReconciliationDiagnostic).GetField(
             nameof(RegistryPolReconciliationDiagnostic.ExecutionAuthorized));
-        Assert.NotNull(diagnosticProperty);
-        Assert.False(diagnosticProperty.CanWrite);
+        Assert.NotNull(diagnosticField);
+        Assert.True(diagnosticField.IsLiteral);
+        Assert.True(diagnosticField.IsStatic);
+        Assert.False((bool)diagnosticField.GetRawConstantValue()!);
 
-        var rehearsalProperty = typeof(RegistryPolTransactionRehearsal).GetProperty(
+        var rehearsalField = typeof(RegistryPolTransactionRehearsal).GetField(
             nameof(RegistryPolTransactionRehearsal.ExecutionAuthorized));
-        Assert.NotNull(rehearsalProperty);
-        Assert.False(rehearsalProperty.CanWrite);
+        Assert.NotNull(rehearsalField);
+        Assert.True(rehearsalField.IsLiteral);
+        Assert.True(rehearsalField.IsStatic);
+        Assert.False((bool)rehearsalField.GetRawConstantValue()!);
     }
 }

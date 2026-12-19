@@ -46,9 +46,9 @@ public static class RuleQualificationRegistry
     /// <returns>Only independently qualified and applicable identities.</returns>
     public static IReadOnlySet<string> ForPreset(IReadOnlyList<CatalogEntry> catalog, Preset preset, int build)
     {
-        ValidateOriginal(catalog);
-        var historical = Selection.ForPreset(catalog, preset, build);
-        return catalog.Where(row => historical.Contains(row.Id) && Inspect(row).CanSelect)
+        var snapshot = SnapshotOriginal(catalog);
+        var historical = Selection.ForPreset(snapshot, preset, build);
+        return snapshot.Where(row => historical.Contains(row.Id) && Inspect(row).CanSelect)
             .Select(row => row.Id).ToFrozenSet(StringComparer.Ordinal);
     }
 
@@ -57,16 +57,19 @@ public static class RuleQualificationRegistry
     /// <returns>The same original catalog entry objects in their original order.</returns>
     public static IReadOnlyList<CatalogEntry> Nonqualified(IReadOnlyList<CatalogEntry> catalog)
     {
-        ValidateOriginal(catalog);
-        return Array.AsReadOnly(catalog.Where(row => !Inspect(row).CanSelect).ToArray());
+        var snapshot = SnapshotOriginal(catalog);
+        return Array.AsReadOnly(snapshot.Where(row => !Inspect(row).CanSelect).ToArray());
     }
 
-    private static void ValidateOriginal(IReadOnlyList<CatalogEntry> catalog)
+    private static CatalogEntry[] SnapshotOriginal(IReadOnlyList<CatalogEntry> catalog)
     {
         ArgumentNullException.ThrowIfNull(catalog);
-        if (catalog.Count != Original.Count || !catalog.SequenceEqual(Original))
+        var snapshot = catalog.ToArray();
+        if (snapshot.Length != Original.Count || !snapshot.SequenceEqual(Original))
         {
             throw new InvalidDataException("REV005 qualification projection requires the exact original catalog.");
         }
+
+        return snapshot;
     }
 }

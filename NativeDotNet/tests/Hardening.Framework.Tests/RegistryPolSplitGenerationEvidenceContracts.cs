@@ -23,7 +23,7 @@ public sealed class RegistryPolSplitGenerationEvidenceContracts
     {
         var evidence = MakeEvidence();
         Assert.Equal(RegistryPolObservedState.MatchesCaptured, Inspect(evidence, evidence.Original));
-        Assert.False(evidence.Rehearsal.ExecutionAuthorized);
+        Assert.False(RegistryPolTransactionRehearsal.ExecutionAuthorized);
     }
 
     /// <summary>The journal phase and original snapshot can be reconciled at different generations.</summary>
@@ -34,7 +34,7 @@ public sealed class RegistryPolSplitGenerationEvidenceContracts
         var result = Reconcile(evidence, evidence.Original);
         Assert.Equal(RegistryPolReconciliationStatus.OriginalAfterProgress, result.Status);
         Assert.True(result.JournalRequiresReconciliation);
-        Assert.False(result.ExecutionAuthorized);
+        Assert.False(RegistryPolReconciliationDiagnostic.ExecutionAuthorized);
     }
 
     /// <summary>Proposed policy with uncommitted journal remains an untrusted diagnostic.</summary>
@@ -45,7 +45,7 @@ public sealed class RegistryPolSplitGenerationEvidenceContracts
         var observed = evidence.Rehearsal.CopyFinalCandidate();
         var result = Reconcile(evidence, observed);
         Assert.Equal(RegistryPolReconciliationStatus.ProposedWithoutCommit, result.Status);
-        Assert.False(result.ExecutionAuthorized);
+        Assert.False(RegistryPolReconciliationDiagnostic.ExecutionAuthorized);
     }
 
     /// <summary>The former single-generation signature rejects a generation-one immutable original.</summary>
@@ -221,7 +221,7 @@ public sealed class RegistryPolSplitGenerationEvidenceContracts
             };
             var result = Reconcile(files, files.Original);
             Assert.Equal(RegistryPolReconciliationStatus.OriginalAfterProgress, result.Status);
-            Assert.False(result.ExecutionAuthorized);
+            Assert.False(RegistryPolReconciliationDiagnostic.ExecutionAuthorized);
         }
         finally
         {

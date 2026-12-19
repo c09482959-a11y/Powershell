@@ -30,7 +30,7 @@ public sealed class RegistryPolTransactionRehearsalContracts
         Assert.Equal(RegistryPolCandidateEncoder.Encode([Machine[0], Machine[1]], "Computer"), rehearsal.CopyFinalCandidate());
         Assert.All(steps, step => Assert.Equal(StepPhase.Captured, step.Phase));
         Assert.False(rehearsal.CapturedJournal.Committed);
-        Assert.False(rehearsal.ExecutionAuthorized);
+        Assert.False(RegistryPolTransactionRehearsal.ExecutionAuthorized);
     }
 
     /// <summary>Captures the digest of unrelated existing policy without discarding its bytes.</summary>
@@ -56,7 +56,7 @@ public sealed class RegistryPolTransactionRehearsalContracts
         Assert.True(intended.RequiresReconciliation);
         Assert.Throws<InvalidOperationException>(intended.Commit);
         Assert.Throws<InvalidOperationException>(() => intended.RecordVerification(step.Id, step.BeforeDigest));
-        Assert.False(snapshot.ExecutionAuthorized);
+        Assert.False(RegistryPolTransactionRehearsal.ExecutionAuthorized);
     }
 
     /// <summary>Per-step phase observations must be complete before a simulated journal can commit.</summary>
@@ -75,7 +75,7 @@ public sealed class RegistryPolTransactionRehearsalContracts
         var committed = verified.Commit();
         Assert.True(committed.Committed);
         Assert.False(committed.RequiresReconciliation);
-        Assert.False(rehearsal.ExecutionAuthorized);
+        Assert.False(RegistryPolTransactionRehearsal.ExecutionAuthorized);
     }
 
     /// <summary>The captured journal and final candidate cannot be externally modified via returned bytes.</summary>
@@ -93,7 +93,7 @@ public sealed class RegistryPolTransactionRehearsalContracts
         selection[0] = Machine[1];
         Assert.Equal(expected, rehearsal.CopyFinalCandidate());
         Assert.Equal(original, EmptyPolicy());
-        Assert.False(rehearsal.ExecutionAuthorized);
+        Assert.False(RegistryPolTransactionRehearsal.ExecutionAuthorized);
     }
 
     /// <summary>Forged catalog values cannot be converted into transaction evidence.</summary>
@@ -158,7 +158,7 @@ public sealed class RegistryPolTransactionRehearsalContracts
         var fakeIntent = rehearsal.CapturedJournal.RecordIntent(step.Id, step.BeforeDigest);
         var fakeVerified = fakeIntent.RecordVerification(step.Id, step.DesiredDigest);
         Assert.True(fakeVerified.Commit().Committed);
-        Assert.False(rehearsal.ExecutionAuthorized);
+        Assert.False(RegistryPolTransactionRehearsal.ExecutionAuthorized);
     }
 
     /// <summary>The captured original bytes are retained exactly for read-only recovery inspection.</summary>
@@ -173,7 +173,7 @@ public sealed class RegistryPolTransactionRehearsalContracts
         Assert.Equal(copy, returned);
         returned[1] ^= 7;
         Assert.Equal(copy, rehearsal.CopyCapturedPolicy());
-        Assert.False(rehearsal.ExecutionAuthorized);
+        Assert.False(RegistryPolTransactionRehearsal.ExecutionAuthorized);
     }
 
     /// <summary>Distinguishes exact original and final observations without trusting them.</summary>
@@ -184,7 +184,7 @@ public sealed class RegistryPolTransactionRehearsalContracts
         var rehearsal = RegistryPolTransactionRehearsal.Create(before, [Machine[0]], "Computer", Guid.NewGuid());
         Assert.Equal(RegistryPolObservedState.MatchesCaptured, rehearsal.InspectObservedPolicy(before));
         Assert.Equal(RegistryPolObservedState.MatchesProposed, rehearsal.InspectObservedPolicy(rehearsal.CopyFinalCandidate()));
-        Assert.False(rehearsal.ExecutionAuthorized);
+        Assert.False(RegistryPolTransactionRehearsal.ExecutionAuthorized);
     }
 
     /// <summary>When the proposed policy already matches the original, classify it as both states.</summary>
@@ -209,7 +209,7 @@ public sealed class RegistryPolTransactionRehearsalContracts
         Assert.Equal(RegistryPolObservedState.MatchesIntermediate, rehearsal.InspectObservedPolicy(secondStep));
         Assert.Equal(RegistryPolObservedState.MatchesProposed, rehearsal.InspectObservedPolicy(rehearsal.CopyFinalCandidate()));
         Assert.False(rehearsal.CapturedJournal.Committed);
-        Assert.False(rehearsal.ExecutionAuthorized);
+        Assert.False(RegistryPolTransactionRehearsal.ExecutionAuthorized);
     }
 
     /// <summary>Foreign or unexpectedly modified policy content is classified as divergence.</summary>
@@ -239,7 +239,7 @@ public sealed class RegistryPolTransactionRehearsalContracts
         var rehearsal = RegistryPolTransactionRehearsal.Create(EmptyPolicy(), [Machine[0]], "Computer", Guid.NewGuid());
         Assert.Equal(RegistryPolObservedState.Unknown, rehearsal.InspectObservedPolicy(null));
         Assert.Equal(RegistryPolObservedState.Unknown, rehearsal.InspectObservedPolicy(new byte[(16 * 1024 * 1024) + 1]));
-        Assert.False(rehearsal.ExecutionAuthorized);
+        Assert.False(RegistryPolTransactionRehearsal.ExecutionAuthorized);
     }
 
     /// <summary>Empty or malformed observations do not match a valid original policy file.</summary>
@@ -261,7 +261,7 @@ public sealed class RegistryPolTransactionRehearsalContracts
         Assert.Equal(RegistryPolObservedState.MatchesIntermediate, rehearsal.InspectObservedPolicy(first));
         var capture = rehearsal.CapturedJournal;
         Assert.All(capture.Steps, step => Assert.Equal(StepPhase.Captured, step.Phase));
-        Assert.False(rehearsal.ExecutionAuthorized);
+        Assert.False(RegistryPolTransactionRehearsal.ExecutionAuthorized);
         Assert.Throws<InvalidOperationException>(capture.Commit);
     }
 

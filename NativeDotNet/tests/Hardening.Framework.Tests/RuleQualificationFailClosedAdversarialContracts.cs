@@ -4,6 +4,7 @@
 
 namespace Hardening.Framework.Tests;
 
+using System.Collections;
 using Xunit;
 
 /// <summary>Negative controls prove the unadmitted rule projection never accidentally grants policy authority.</summary>
@@ -97,5 +98,41 @@ public sealed class RuleQualificationFailClosedAdversarialContracts
         var failure = Assert.Throws<InvalidDataException>(() =>
             RuleQualificationRegistry.ForPreset(forged, Preset.Maximal, 26300));
         Assert.Equal("REV005 qualification projection requires the exact original catalog.", failure.Message);
+    }
+
+    /// <summary>The excluded cross-index must use the same canonical rows that passed validation.</summary>
+    [Fact]
+    public void CrossIndexCannotSubstituteRowsAfterValidation()
+    {
+        var original = Catalog.LoadEmbedded();
+        var catalog = new ChangingCatalog(original);
+        var actual = RuleQualificationRegistry.Nonqualified(catalog);
+        Assert.Equal(original, actual);
+    }
+
+    /// <summary>Preset qualification cannot consult a different catalog after admission.</summary>
+    [Fact]
+    public void PresetUsesOnlyTheValidatedCatalogSnapshot()
+    {
+        var catalog = new ChangingCatalog(Catalog.LoadEmbedded());
+        Assert.Empty(RuleQualificationRegistry.ForPreset(catalog, Preset.Maximal, 26300));
+        Assert.Equal(1, catalog.EnumerationCount);
+    }
+
+    private sealed class ChangingCatalog(IReadOnlyList<CatalogEntry> original) : IReadOnlyList<CatalogEntry>
+    {
+        public int EnumerationCount { get; private set; }
+
+        public int Count => original.Count;
+
+        public CatalogEntry this[int index] => original[index];
+
+        public IEnumerator<CatalogEntry> GetEnumerator()
+        {
+            this.EnumerationCount++;
+            return (this.EnumerationCount == 1 ? original : [original[0] with { Id = "X999" }]).GetEnumerator();
+        }
+
+        IEnumerator IEnumerable.GetEnumerator() => this.GetEnumerator();
     }
 }

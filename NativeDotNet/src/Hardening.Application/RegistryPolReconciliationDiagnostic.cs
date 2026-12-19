@@ -21,5 +21,5 @@ public sealed record RegistryPolReconciliationDiagnostic(
     bool JournalRequiresReconciliation)
 {
     /// <summary>Gets a value indicating whether these diagnostics authorize policy mutation; always false.</summary>
-    public bool ExecutionAuthorized { get; }
+    public const bool ExecutionAuthorized = false;
 }

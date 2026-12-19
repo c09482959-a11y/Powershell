@@ -28,7 +28,7 @@ public sealed class RegistryPolRecoverySnapshotInspectorContracts
             Assert.Equal(
                 RegistryPolObservedState.MatchesCaptured,
                 RegistryPolRecoverySnapshotInspector.Assess(rehearsal, envelope, 3, key, baseline));
-            Assert.False(rehearsal.ExecutionAuthorized);
+            Assert.False(RegistryPolTransactionRehearsal.ExecutionAuthorized);
         }
         finally
         {
@@ -50,7 +50,7 @@ public sealed class RegistryPolRecoverySnapshotInspectorContracts
                 RegistryPolRecoverySnapshotInspector.Assess(
                     rehearsal, envelope, 1, key, rehearsal.CopyFinalCandidate()));
             Assert.False(rehearsal.CapturedJournal.Committed);
-            Assert.False(rehearsal.ExecutionAuthorized);
+            Assert.False(RegistryPolTransactionRehearsal.ExecutionAuthorized);
         }
         finally
         {
@@ -73,7 +73,7 @@ public sealed class RegistryPolRecoverySnapshotInspectorContracts
                 RegistryPolObservedState.MatchesIntermediate,
                 RegistryPolRecoverySnapshotInspector.Assess(rehearsal, envelope, 9, key, firstStep));
             Assert.False(rehearsal.CapturedJournal.Committed);
-            Assert.False(rehearsal.ExecutionAuthorized);
+            Assert.False(RegistryPolTransactionRehearsal.ExecutionAuthorized);
         }
         finally
         {
@@ -189,7 +189,7 @@ public sealed class RegistryPolRecoverySnapshotInspectorContracts
                 RegistryPolObservedState.Unknown,
                 RegistryPolRecoverySnapshotInspector.Assess(
                     rehearsal, Snapshot(rehearsal, 1, key), 1, key, null));
-            Assert.False(rehearsal.ExecutionAuthorized);
+            Assert.False(RegistryPolTransactionRehearsal.ExecutionAuthorized);
         }
         finally
         {
@@ -231,7 +231,7 @@ public sealed class RegistryPolRecoverySnapshotInspectorContracts
                 RegistryPolObservedState.MatchesBoth,
                 RegistryPolRecoverySnapshotInspector.Assess(
                     rehearsal, Snapshot(rehearsal, 1, key), 1, key, original));
-            Assert.False(rehearsal.ExecutionAuthorized);
+            Assert.False(RegistryPolTransactionRehearsal.ExecutionAuthorized);
         }
         finally
         {

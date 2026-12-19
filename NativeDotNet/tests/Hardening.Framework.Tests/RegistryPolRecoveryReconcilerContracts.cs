@@ -22,7 +22,7 @@ public sealed class RegistryPolRecoveryReconcilerContracts
         var result = Assess(context, context.Rehearsal.CopyCapturedPolicy());
         Assert.Equal(RegistryPolReconciliationStatus.OriginalUnchanged, result.Status);
         Assert.Equal(0, result.VerifiedPrefixLength);
-        Assert.False(result.ExecutionAuthorized);
+        Assert.False(RegistryPolReconciliationDiagnostic.ExecutionAuthorized);
     }
 
     /// <summary>Uncommitted final bytes require external reconciliation.</summary>
@@ -33,7 +33,7 @@ public sealed class RegistryPolRecoveryReconcilerContracts
         var result = Assess(context, context.Rehearsal.CopyFinalCandidate());
         Assert.Equal(RegistryPolReconciliationStatus.ProposedWithoutCommit, result.Status);
         Assert.False(result.ReportedCommitted);
-        Assert.False(result.ExecutionAuthorized);
+        Assert.False(RegistryPolReconciliationDiagnostic.ExecutionAuthorized);
     }
 
     /// <summary>Unavailable observation cannot establish a completed recovery.</summary>
@@ -73,7 +73,7 @@ public sealed class RegistryPolRecoveryReconcilerContracts
         var result = Assess(context with { Journal = journal }, context.Rehearsal.CopyCapturedPolicy());
         Assert.Equal(RegistryPolReconciliationStatus.OriginalAfterProgress, result.Status);
         Assert.True(result.JournalRequiresReconciliation);
-        Assert.False(result.ExecutionAuthorized);
+        Assert.False(RegistryPolReconciliationDiagnostic.ExecutionAuthorized);
     }
 
     /// <summary>Even a verified journal prefix cannot establish actual host writes.</summary>
@@ -88,7 +88,7 @@ public sealed class RegistryPolRecoveryReconcilerContracts
         var result = Assess(context with { Journal = journal }, intermediate);
         Assert.Equal(RegistryPolReconciliationStatus.MatchesVerifiedBoundary, result.Status);
         Assert.Equal(1, result.VerifiedPrefixLength);
-        Assert.False(result.ExecutionAuthorized);
+        Assert.False(RegistryPolReconciliationDiagnostic.ExecutionAuthorized);
     }
 
     /// <summary>Observed intermediate changes with a captured-only journal are ahead of the record.</summary>
@@ -129,7 +129,7 @@ public sealed class RegistryPolRecoveryReconcilerContracts
         var result = Assess(context with { Journal = journal }, context.Rehearsal.CopyFinalCandidate());
         Assert.Equal(RegistryPolReconciliationStatus.ReportedCommitMatchesProposal, result.Status);
         Assert.True(result.ReportedCommitted);
-        Assert.False(result.ExecutionAuthorized);
+        Assert.False(RegistryPolReconciliationDiagnostic.ExecutionAuthorized);
     }
 
     /// <summary>Reported commitment with original bytes contradicts the journal's final claim.</summary>
@@ -141,7 +141,7 @@ public sealed class RegistryPolRecoveryReconcilerContracts
         var result = Assess(context with { Journal = journal }, context.Rehearsal.CopyCapturedPolicy());
         Assert.Equal(RegistryPolReconciliationStatus.ReportedCommitContradicted, result.Status);
         Assert.True(result.ReportedCommitted);
-        Assert.False(result.ExecutionAuthorized);
+        Assert.False(RegistryPolReconciliationDiagnostic.ExecutionAuthorized);
     }
 
     /// <summary>Reported commit without observed policy is not proof of success.</summary>
@@ -163,7 +163,7 @@ public sealed class RegistryPolRecoveryReconcilerContracts
         var context = Make(original, [RegistryControls[0]]);
         var result = Assess(context, original);
         Assert.Equal(RegistryPolReconciliationStatus.AmbiguousNoOp, result.Status);
-        Assert.False(result.ExecutionAuthorized);
+        Assert.False(RegistryPolReconciliationDiagnostic.ExecutionAuthorized);
     }
 
     /// <summary>A validly authenticated but different original snapshot fails before reconciliation.</summary>

@@ -33,7 +33,7 @@ public sealed class RegistrySelectionSnapshotContracts
         var rehearsal = RegistryPolTransactionRehearsal.Create(original, shifting, "Computer", Guid.NewGuid());
         Assert.Equal(RegistryPolCandidateEncoder.Encode([Original], "Computer"), rehearsal.CopyFinalCandidate());
         Assert.Equal(Original.Id, Assert.Single(rehearsal.CapturedJournal.Steps).Id);
-        Assert.False(rehearsal.ExecutionAuthorized);
+        Assert.False(RegistryPolTransactionRehearsal.ExecutionAuthorized);
     }
 
     // An IReadOnlyList can give inconsistent enumerations even if Count and indexer are stable.

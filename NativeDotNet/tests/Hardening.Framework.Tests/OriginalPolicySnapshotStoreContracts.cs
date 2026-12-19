@@ -26,7 +26,7 @@ public sealed class OriginalPolicySnapshotStoreContracts
             var receipt = fixture.Save();
             Assert.Equal(fixture.Original, fixture.Store.LoadOriginalSnapshot(
                 fixture.Anchor, receipt, fixture.JournalKey, fixture.PolicyKey, Catalog.LoadEmbedded()));
-            Assert.False(fixture.Rehearsal.ExecutionAuthorized);
+            Assert.False(RegistryPolTransactionRehearsal.ExecutionAuthorized);
         });
     }
 

@@ -22,7 +22,7 @@ public sealed class RegistryPolEvidenceChainInspectorContracts
         Assert.Equal(
             RegistryPolObservedState.MatchesCaptured,
             Assess(context, context.Rehearsal.CopyCapturedPolicy()));
-        Assert.False(context.Rehearsal.ExecutionAuthorized);
+        Assert.False(RegistryPolTransactionRehearsal.ExecutionAuthorized);
     }
 
     /// <summary>An authenticated final candidate is still read-only evidence.</summary>
@@ -34,7 +34,7 @@ public sealed class RegistryPolEvidenceChainInspectorContracts
             RegistryPolObservedState.MatchesProposed,
             Assess(context, context.Rehearsal.CopyFinalCandidate()));
         Assert.False(context.Rehearsal.CapturedJournal.Committed);
-        Assert.False(context.Rehearsal.ExecutionAuthorized);
+        Assert.False(RegistryPolTransactionRehearsal.ExecutionAuthorized);
     }
 
     /// <summary>Intermediate state never grants permission to continue an interrupted transaction.</summary>
@@ -46,7 +46,7 @@ public sealed class RegistryPolEvidenceChainInspectorContracts
         Assert.Equal(
             RegistryPolObservedState.MatchesIntermediate,
             Assess(context, intermediate));
-        Assert.False(context.Rehearsal.ExecutionAuthorized);
+        Assert.False(RegistryPolTransactionRehearsal.ExecutionAuthorized);
     }
 
     /// <summary>An unknown observation is not treated as a completed policy operation.</summary>
@@ -193,7 +193,7 @@ public sealed class RegistryPolEvidenceChainInspectorContracts
             RegistryPolObservedState.Unknown,
             Inspect(context.Rehearsal, journal, anchor, context.JournalKey, context.Policy, context.PolicyKey));
         Assert.True(intended.RequiresReconciliation);
-        Assert.False(context.Rehearsal.ExecutionAuthorized);
+        Assert.False(RegistryPolTransactionRehearsal.ExecutionAuthorized);
     }
 
     /// <summary>Reading evidence does not modify the caller's journal, policy or observation buffers.</summary>

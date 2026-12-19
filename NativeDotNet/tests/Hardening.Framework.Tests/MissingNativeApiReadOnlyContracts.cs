@@ -19,13 +19,14 @@ public sealed class MissingNativeApiReadOnlyContracts
     {
         var catalog = Catalog.LoadEmbedded();
         string badId = catalog[0].Id;
+        Exception unavailableApi = missingDll
+            ? new DllNotFoundException("sensitive native library")
+            : new EntryPointNotFoundException("sensitive native entry point");
         var report = await ReadOnlyScanCoordinator.ScanAsync(
             catalog,
             (entry, _) => string.Equals(entry.Id, badId, StringComparison.Ordinal)
                 ? Task.FromException<(PolicyObservation, RegistryObservation)>(
-                    missingDll
-                        ? new DllNotFoundException("sensitive native library")
-                        : new EntryPointNotFoundException("sensitive native entry point"))
+                    unavailableApi)
                 : Task.FromResult((
                     new PolicyObservation("Configured", Known: true),
                     new RegistryObservation("Effective", Known: true))),

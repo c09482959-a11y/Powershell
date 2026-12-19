@@ -12,8 +12,10 @@ using System.Security.Cryptography;
 /// </summary>
 public sealed class RegistryPolTransactionRehearsal
 {
-    private const int MaximumObservedBytes = 16 * 1024 * 1024;
+    /// <summary>Gets a value indicating whether this rehearsal authorizes policy execution; always false.</summary>
+    public const bool ExecutionAuthorized = false;
 
+    private const int MaximumObservedBytes = 16 * 1024 * 1024;
     private readonly byte[] capturedPolicy;
     private readonly byte[] finalCandidate;
 
@@ -26,9 +28,6 @@ public sealed class RegistryPolTransactionRehearsal
 
     /// <summary>Gets the captured-only journal for independent, non-authoritative phase simulation.</summary>
     public RecoveryJournal CapturedJournal { get; }
-
-    /// <summary>Gets a value indicating whether this rehearsal authorizes policy execution; always false.</summary>
-    public bool ExecutionAuthorized { get; }
 
     /// <summary>Constructs a capture for each selected original catalog control in admitted order.</summary>
     /// <param name="existing">Untrusted original Registry.pol bytes; never read from the host by this method.</param>
