@@ -63,7 +63,7 @@ public sealed class MutationWireBoundaryContracts
     {
         using var stop = new CancellationTokenSource();
         await stop.CancelAsync();
-        using var stream = new TrackingReadStream(Valid(["R001"]));
+        await using var stream = new TrackingReadStream(Valid(["R001"]));
         await Assert.ThrowsAnyAsync<OperationCanceledException>(
             () => MutationEnvelopeWireParser.ParseAsync(stream, stop.Token));
         Assert.Equal(0, stream.ReadCalls);

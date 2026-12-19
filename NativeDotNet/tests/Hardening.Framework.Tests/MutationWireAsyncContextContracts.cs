@@ -29,7 +29,7 @@ public sealed class MutationWireAsyncContextContracts
     public async Task CancellationDuringCompletedReadInvalidatesOtherwiseValidIntent()
     {
         using var stop = new CancellationTokenSource();
-        using var source = new SynchronousCancelStream(Valid(), stop);
+        await using var source = new SynchronousCancelStream(Valid(), stop);
         await Assert.ThrowsAnyAsync<OperationCanceledException>(
             () => MutationEnvelopeWireParser.ParseAsync(source, stop.Token));
         Assert.True(source.CancelledDuringRead);
@@ -39,7 +39,8 @@ public sealed class MutationWireAsyncContextContracts
     {
         var previous = SynchronizationContext.Current;
         var counting = new CountingContext();
-        using var source = new DeferredReadStream(Valid());
+        var source = new DeferredReadStream(Valid());
+        await using var sourceDisposal = source.ConfigureAwait(false);
         using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(5));
         try
         {
