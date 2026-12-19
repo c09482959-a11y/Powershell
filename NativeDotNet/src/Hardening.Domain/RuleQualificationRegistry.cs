@@ -24,6 +24,15 @@ public static class RuleQualificationRegistry
             return new("Unadmitted original catalog identity", "The record does not match the canonical original catalog.", CanSelect: false);
         }
 
+        // Retain the original control for traceability, but never permit disabling IPv6.
+        if (string.Equals(row.Id, "C001", StringComparison.Ordinal))
+        {
+            return new(
+                "Prohibited: IPv6 must remain enabled",
+                "This retained historical control cannot be selected or applied, including Custom.",
+                CanSelect: false);
+        }
+
         return new(
             "Pending individual qualification",
             "Rule-specific primary-source review, independent approval, compatibility and isolated recovery evidence are pending.",
