@@ -44,8 +44,8 @@ public static class DefaultResetMapping
     /// <returns>Exactly one disposition for each original policy, with unchanged object identity.</returns>
     public static IReadOnlyList<DefaultResetDisposition> ForCatalog(IReadOnlyList<CatalogEntry> catalog)
     {
-        ValidateOriginal(catalog);
-        return Array.AsReadOnly(catalog.Select(Inspect).ToArray());
+        var admitted = ValidateOriginal(catalog);
+        return Array.AsReadOnly(admitted.Select(Inspect).ToArray());
     }
 
     /// <summary>Limits reset consideration to known managed policy identities; grants no reset authority.</summary>
@@ -56,7 +56,7 @@ public static class DefaultResetMapping
         IReadOnlyList<CatalogEntry> catalog,
         IReadOnlySet<string> managedIds)
     {
-        ValidateOriginal(catalog);
+        var admitted = ValidateOriginal(catalog);
         ArgumentNullException.ThrowIfNull(managedIds);
         var managed = managedIds.ToHashSet(StringComparer.Ordinal);
         if (managed.Any(id => string.IsNullOrEmpty(id) || !OriginalById.ContainsKey(id)))
@@ -64,7 +64,7 @@ public static class DefaultResetMapping
             throw new InvalidDataException("Reset scope includes a noncanonical managed policy identity.");
         }
 
-        return Array.AsReadOnly(catalog.Where(row => managed.Contains(row.Id)).Select(Inspect).ToArray());
+        return Array.AsReadOnly(admitted.Where(row => managed.Contains(row.Id)).Select(Inspect).ToArray());
     }
 
     /// <summary>Projects an explicitly chosen subset without ever extending the protected managed scope.</summary>
@@ -90,12 +90,15 @@ public static class DefaultResetMapping
         return Array.AsReadOnly(managed.Where(item => selected.Contains(item.Control.Id)).ToArray());
     }
 
-    private static void ValidateOriginal(IReadOnlyList<CatalogEntry> catalog)
+    private static CatalogEntry[] ValidateOriginal(IReadOnlyList<CatalogEntry> catalog)
     {
         ArgumentNullException.ThrowIfNull(catalog);
-        if (catalog.Count != Original.Count || !catalog.SequenceEqual(Original))
+        CatalogEntry[] snapshot = catalog.ToArray();
+        if (catalog.Count != Original.Count || !snapshot.SequenceEqual(Original))
         {
             throw new InvalidDataException("Reset mapping requires the exact immutable original catalog.");
         }
+
+        return snapshot;
     }
 }
