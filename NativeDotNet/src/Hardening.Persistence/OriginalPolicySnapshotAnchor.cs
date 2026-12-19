@@ -14,4 +14,4 @@ namespace Hardening.Persistence;
 public sealed record OriginalPolicySnapshotAnchor(
     Guid OperationId,
     ulong Generation,
-    string EnvelopeSha256);
+    string? EnvelopeSha256);
