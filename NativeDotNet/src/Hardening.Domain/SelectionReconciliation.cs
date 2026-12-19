@@ -27,10 +27,13 @@ public sealed record SelectionReconciliation(IReadOnlyList<PlannedControl> Contr
     {
         ArgumentNullException.ThrowIfNull(catalog);
         ArgumentNullException.ThrowIfNull(selected);
-        ValidateIdentities(catalog, selected, managed);
+        var catalogSnapshot = catalog.ToArray();
+        var selectedSnapshot = selected.ToHashSet(StringComparer.Ordinal);
+        var managedSnapshot = managed?.ToHashSet(StringComparer.Ordinal);
+        ValidateIdentities(catalogSnapshot, selectedSnapshot, managedSnapshot);
 
         var blockers = new List<string>();
-        if (managed is null)
+        if (managedSnapshot is null)
         {
             blockers.Add("Managed policy IDs unavailable; Reset to Windows Defaults scope unknown.");
         }
@@ -40,56 +43,67 @@ public sealed record SelectionReconciliation(IReadOnlyList<PlannedControl> Contr
             blockers.Add("Pending policy operation requires reconciliation before Apply Hardening or Reset to Windows Defaults.");
         }
 
-        if (catalog.Any(row => selected.Contains(row.Id) && !RuleQualificationRegistry.Inspect(row).CanSelect))
+        if (catalogSnapshot.Any(row => selectedSnapshot.Contains(row.Id) && !RuleQualificationRegistry.Inspect(row).CanSelect))
         {
             blockers.Add("REV005 individual policy qualification and compatibility approvals pending; unqualified selection cannot authorize mutation.");
         }
 
-        if (selected.Contains("R219") && (selected.Contains("R105") || selected.Contains("R112") || selected.Contains("R131")))
+        if (selectedSnapshot.Contains("R219") && (selectedSnapshot.Contains("R105") || selectedSnapshot.Contains("R112") || selectedSnapshot.Contains("R131")))
         {
             blockers.Add("FIPS and BitLocker password/passphrase conflict.");
         }
 
-        if (selected.Contains("R108"))
+        if (selectedSnapshot.Contains("R108"))
         {
             blockers.Add("Fixed data volume encryption and recovery prerequisites require verification.");
         }
 
-        if (selected.Contains("C001"))
+        if (selectedSnapshot.Contains("C001"))
         {
             blockers.Add("IPv6 custom-only separate confirmation and isolated recovery required.");
         }
 
-        foreach (var row in catalog.Where(r => !r.Applicable(build) && (selected.Contains(r.Id) || (managed?.Contains(r.Id) ?? false))))
+        foreach (var row in catalogSnapshot.Where(r => !r.Applicable(build) && (selectedSnapshot.Contains(r.Id) || (managedSnapshot?.Contains(r.Id) ?? false))))
         {
             blockers.Add(row.Id + ": unsupported build.");
         }
 
-        var planned = new List<PlannedControl>();
-        if (managed is not null)
-        {
-            planned.AddRange(catalog
-                .Where(row => selected.Contains(row.Id) || managed.Contains(row.Id))
-                .OrderBy(row => row.Kind switch { "Registry" => 0, "Security" => 1, "Audit" => 2, "Local" => 3, _ => 4 })
-                .Select(row => new PlannedControl(
-                    row.Id,
-                    (selected.Contains(row.Id), managed.Contains(row.Id)) switch
-                    {
-                        (true, true) => PlannedDisposition.PreviouslyManagedSelected,
-                        (true, false) => PlannedDisposition.NewlySelected,
-                        _ => PlannedDisposition.RestorePreviouslyManaged,
-                    })));
-        }
-
+        var planned = PlanManagedControls(catalogSnapshot, selectedSnapshot, managedSnapshot);
         blockers.Add("Verified Windows-default mapping, protected operation journal and trusted native broker qualification required. No mutation authorized.");
         return new(planned.AsReadOnly(), blockers.AsReadOnly());
+    }
+
+    /// <summary>Classifies the already validated managed and selected identities without granting execution rights.</summary>
+    /// <param name="catalog">Stable validated catalog snapshot.</param>
+    /// <param name="selected">Stable validated selected identity set.</param>
+    /// <param name="managed">Stable validated managed identities, if available.</param>
+    /// <returns>Only a list of read-only dispositions.</returns>
+    private static List<PlannedControl> PlanManagedControls(CatalogEntry[] catalog, HashSet<string> selected, HashSet<string>? managed)
+    {
+        if (managed is null)
+        {
+            return [];
+        }
+
+        return catalog
+            .Where(row => selected.Contains(row.Id) || managed.Contains(row.Id))
+            .OrderBy(row => row.Kind switch { "Registry" => 0, "Security" => 1, "Audit" => 2, "Local" => 3, _ => 4 })
+            .Select(row => new PlannedControl(
+                row.Id,
+                (selected.Contains(row.Id), managed.Contains(row.Id)) switch
+                {
+                    (true, true) => PlannedDisposition.PreviouslyManagedSelected,
+                    (true, false) => PlannedDisposition.NewlySelected,
+                    _ => PlannedDisposition.RestorePreviouslyManaged,
+                }))
+            .ToList();
     }
 
     /// <summary>Rejects missing, duplicated, or unrecognized identities before a safety plan is classified.</summary>
     /// <param name="catalog">The complete reference catalog.</param>
     /// <param name="selected">The desired catalog identities.</param>
     /// <param name="managed">The recorded managed identities, if independently known.</param>
-    private static void ValidateIdentities(IReadOnlyList<CatalogEntry?> catalog, IReadOnlySet<string> selected, IReadOnlySet<string>? managed)
+    private static void ValidateIdentities(CatalogEntry?[] catalog, IReadOnlySet<string> selected, IReadOnlySet<string>? managed)
     {
         if (catalog.Any(row => row is null || string.IsNullOrWhiteSpace(row.Id)))
         {
@@ -97,7 +111,7 @@ public sealed record SelectionReconciliation(IReadOnlyList<PlannedControl> Contr
         }
 
         var ids = catalog.Select(r => r?.Id).ToHashSet(StringComparer.Ordinal);
-        if (ids.Count != catalog.Count || selected.Any(id => !ids.Contains(id)) ||
+        if (ids.Count != catalog.Length || selected.Any(id => !ids.Contains(id)) ||
             (managed?.Any(id => !ids.Contains(id)) == true))
         {
             throw new InvalidDataException("Unknown or duplicate control identity.");

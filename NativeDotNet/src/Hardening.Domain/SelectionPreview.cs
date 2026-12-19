@@ -27,24 +27,27 @@ public sealed record SelectionPreview(IReadOnlyList<PreviewItem> Items, IReadOnl
         ArgumentNullException.ThrowIfNull(catalog);
         ArgumentNullException.ThrowIfNull(selected);
         ArgumentNullException.ThrowIfNull(observed);
-        if (catalog.Any(IsInvalidCatalogRow))
+        var catalogSnapshot = catalog.ToArray();
+        var selectedSnapshot = selected.ToHashSet(StringComparer.Ordinal);
+        var observedSnapshot = observed.ToDictionary(row => row.Key, row => row.Value, StringComparer.Ordinal);
+        if (catalogSnapshot.Any(IsInvalidCatalogRow))
         {
             throw new InvalidDataException("Missing catalog control identity.");
         }
 
-        var ids = catalog.Select(row => row.Id).ToHashSet(StringComparer.Ordinal);
-        if (ids.Count != catalog.Count || selected.Any(id => !ids.Contains(id)) || observed.Keys.Any(id => !ids.Contains(id)))
+        var ids = catalogSnapshot.Select(row => row.Id).ToHashSet(StringComparer.Ordinal);
+        if (ids.Count != catalogSnapshot.Length || selectedSnapshot.Any(id => !ids.Contains(id)) || observedSnapshot.Keys.Any(id => !ids.Contains(id)))
         {
             throw new InvalidDataException("Unknown or duplicate preview control identity.");
         }
 
-        var items = catalog.Where(r => selected.Contains(r.Id)).Select(r =>
+        var items = catalogSnapshot.Where(r => selectedSnapshot.Contains(r.Id)).Select(r =>
         {
             var current = "Not scanned";
             var policyKnown = false;
             var live = string.Empty;
             var liveKnown = false;
-            if (observed.TryGetValue(r.Id, out var observation))
+            if (observedSnapshot.TryGetValue(r.Id, out var observation))
             {
                 (current, policyKnown, live, liveKnown) = observation;
             }
@@ -56,8 +59,8 @@ public sealed record SelectionPreview(IReadOnlyList<PreviewItem> Items, IReadOnl
                 current,
                 PolicyComparison.Status(r, r.Applicable(build), selected: true, policyKnown, current, liveKnown, live));
         }).ToArray();
-        var reconciliation = SelectionReconciliation.Build(catalog, selected, managed: null, pending: false, build);
-        return new(Array.AsReadOnly(items), Selection.Warnings(catalog, selected), reconciliation.Blockers);
+        var reconciliation = SelectionReconciliation.Build(catalogSnapshot, selectedSnapshot, managed: null, pending: false, build);
+        return new(Array.AsReadOnly(items), Selection.Warnings(catalogSnapshot, selectedSnapshot), reconciliation.Blockers);
     }
 
     /// <summary>Detects absent or invalid catalog identities before producing a preview.</summary>
