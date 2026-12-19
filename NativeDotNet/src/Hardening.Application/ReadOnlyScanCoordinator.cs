@@ -78,7 +78,7 @@ public static class ReadOnlyScanCoordinator
             var (policy, live) = await observer(entry, cancellationToken).WaitAsync(cancellationToken).ConfigureAwait(false);
             return new(entry.Id, ValidatePolicy(policy), ValidateLive(live));
         }
-        catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException or SecurityException or Win32Exception or COMException or TimeoutException or ObjectDisposedException or DllNotFoundException or EntryPointNotFoundException)
+        catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException or SecurityException or Win32Exception or COMException or TimeoutException or ObjectDisposedException or DllNotFoundException or EntryPointNotFoundException or BadImageFormatException)
         {
             // A failed read must remain unknown, never silently become a configured state.
             return Unknown(entry.Id);
