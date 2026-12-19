@@ -15,7 +15,7 @@ public static class GuestAccountReader
     /// <param name="rows">The account observations.</param>
     /// <param name="machine">The local machine name.</param>
     /// <returns>The account state observation or an unknown result when identity is ambiguous.</returns>
-    public static PolicyObservation Evaluate(IEnumerable<AccountObservation> rows, string machine)
+    public static PolicyObservation Evaluate(IEnumerable<AccountObservation?> rows, string machine)
     {
         ArgumentNullException.ThrowIfNull(rows);
         if (string.IsNullOrWhiteSpace(machine))
