@@ -223,12 +223,12 @@ internal static class JournalProcessChecks
     /// <summary>Records a passing fixture invariant.</summary>
     private static int Check(bool ok, string label)
     {
+        Console.WriteLine((ok ? "PASS " : "FAIL ") + label);
         if (!ok)
         {
             throw new InvalidOperationException(label);
         }
 
-        Console.WriteLine("PASS " + label);
         return 1;
     }
 }

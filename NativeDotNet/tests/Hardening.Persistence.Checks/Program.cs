@@ -31,13 +31,13 @@ LegacyStateHeader Inspect(string xml)
 int passed = 0;
 void Check(bool ok, string name)
 {
+    Console.WriteLine((ok ? "PASS " : "FAIL ") + name);
     if (!ok)
     {
         throw new InvalidOperationException(name);
     }
 
     passed++;
-    Console.WriteLine("PASS " + name);
 }
 
 void Reject(string xml, string name)

@@ -17,13 +17,13 @@ internal static class ScalarPriorChecks
         int count = 0;
         void Check(bool ok, string label)
         {
+            Console.WriteLine((ok ? "PASS " : "FAIL ") + label);
             if (!ok)
             {
                 throw new InvalidOperationException(label);
             }
 
             count++;
-            Console.WriteLine("PASS " + label);
         }
 
         static string Fixture(string id, string kind, string value) => $"""

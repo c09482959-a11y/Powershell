@@ -126,12 +126,12 @@ internal static class AnchoredStoreChecks
     /// <summary>Records a passing fixture invariant without changing an actual system policy.</summary>
     private static int Check(bool satisfied, string label)
     {
+        Console.WriteLine((satisfied ? "PASS " : "FAIL ") + label);
         if (!satisfied)
         {
             throw new InvalidOperationException(label);
         }
 
-        Console.WriteLine("PASS " + label);
         return 1;
     }
 

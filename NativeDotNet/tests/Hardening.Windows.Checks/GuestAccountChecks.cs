@@ -14,13 +14,13 @@ internal static class GuestAccountChecks
         int count = 0;
         void Check(bool ok, string label)
         {
+            Console.WriteLine((ok ? "PASS " : "FAIL ") + label);
             if (!ok)
             {
                 throw new InvalidOperationException(label);
             }
 
             count++;
-            Console.WriteLine("PASS " + label);
         }
 
         var guest = new AccountObservation("S-1-5-21-1-2-3-501", "HOST", Local: true, Disabled: true);

@@ -18,13 +18,13 @@ internal static class PriorReportChecks
         var catalog = Catalog.LoadEmbedded();
         void Check(bool ok, string label)
         {
+            Console.WriteLine((ok ? "PASS " : "FAIL ") + label);
             if (!ok)
             {
                 throw new InvalidOperationException(label);
             }
 
             count++;
-            Console.WriteLine("PASS " + label);
         }
 
         static string Pair(string k, string v) => $"<En><S N=\"Key\">{k}</S><S N=\"Value\">{v}</S></En>";

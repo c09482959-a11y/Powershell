@@ -111,12 +111,12 @@ internal static class HandleFileChecks
     /// <summary>Records a checked invariant without changing the fixture.</summary>
     private static int Check(bool accepted, string label)
     {
+        Console.WriteLine((accepted ? "PASS " : "FAIL ") + label);
         if (!accepted)
         {
             throw new InvalidOperationException(label);
         }
 
-        Console.WriteLine("PASS " + label);
         return 1;
     }
 

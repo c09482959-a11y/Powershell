@@ -11,13 +11,13 @@ var records = Catalog.LoadEmbedded();
 int passed = 0;
 void Check(bool condition, string label)
 {
+    Console.WriteLine((condition ? "PASS " : "FAIL ") + label);
     if (!condition)
     {
         throw new InvalidOperationException(label);
     }
 
     passed++;
-    Console.WriteLine("PASS " + label);
 }
 
 void Reject(byte[] bytes, string label)

@@ -18,13 +18,13 @@ internal static class SecurityChecks
         int count = 0;
         void Check(bool ok, string label)
         {
+            Console.WriteLine((ok ? "PASS " : "FAIL ") + label);
             if (!ok)
             {
                 throw new InvalidOperationException(label);
             }
 
             count++;
-            Console.WriteLine("PASS " + label);
         }
 
         Check(SecurityPolicyReader.Duration(86400, 86400, unlimitedMeansZero: true) == new PolicyObservation("1", Known: true), "password age conversion");

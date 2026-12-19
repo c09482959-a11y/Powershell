@@ -114,12 +114,12 @@ internal static class JournalStoreChecks
     /// <summary>Records the successful isolated fixture invariant.</summary>
     private static int Check(bool satisfied, string label)
     {
+        Console.WriteLine((satisfied ? "PASS " : "FAIL ") + label);
         if (!satisfied)
         {
             throw new InvalidOperationException(label);
         }
 
-        Console.WriteLine("PASS " + label);
         return 1;
     }
 

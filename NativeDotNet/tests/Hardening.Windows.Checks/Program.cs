@@ -19,12 +19,11 @@ if (args.SequenceEqual(new[] { "--compare-gpo" }))
 
 static void Check(bool result, string name)
 {
+    Console.WriteLine((result ? "PASS " : "FAIL ") + name);
     if (!result)
     {
         throw new InvalidOperationException(name);
     }
-
-    Console.WriteLine("PASS " + name);
 }
 
 Check(string.Equals(RegistryReader.Format(RegistryValueKind.DWord, -1), "DWORD:4294967295", StringComparison.Ordinal), "unsigned DWORD");

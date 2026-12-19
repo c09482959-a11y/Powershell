@@ -15,13 +15,13 @@ internal static class RegistryNumericChecks
         var row = Catalog.LoadEmbedded().Single(r => string.Equals(r.Id, "R001", StringComparison.Ordinal));
         void Check(bool ok, string label)
         {
+            Console.WriteLine((ok ? "PASS " : "FAIL ") + label);
             if (!ok)
             {
                 throw new InvalidOperationException(label);
             }
 
             count++;
-            Console.WriteLine("PASS " + label);
         }
 
         Check(PolicyComparison.Equal(row, "DWORD:0x1", "DWORD:1"), "hex decimal DWORD equivalent");
