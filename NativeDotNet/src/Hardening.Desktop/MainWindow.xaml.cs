@@ -181,7 +181,7 @@ string.Equals(popup.ArticleText, this.help.Find(row.Entry.Id)!.Article, StringCo
 
         guide.Close();
         this.RowsGrid.SelectedItem = null;
-        require(this.NavigationTree.Items.Count == 1 && this.NavigationTree.Items[0] is TreeViewItem rootNode && rootNode.Items.Count == 14, "reference navigation regions and REV005 cross-index");
+        require(this.NavigationTree.Items is [TreeViewItem { Items.Count: 14 }], "reference navigation regions and REV005 cross-index");
         var root = this.NavigationTree.Items[0] as TreeViewItem ?? throw new InvalidOperationException("Missing root navigation item.");
         var first = root.Items[0] as TreeViewItem ?? throw new InvalidOperationException("Missing first navigation item.");
         first.IsSelected = true;
@@ -224,7 +224,7 @@ string.Equals(popup.ArticleText, this.help.Find(row.Entry.Id)!.Article, StringCo
         require(this.RowsGrid.Items.Count == 342, "filter reset");
         var custom = this.rows.First(r => r.Entry.CustomOnly && r.Applicable);
         custom.Selected = true;
-        require(!custom.Selected && !custom.CanSelect, "unapproved custom-only selection is denied");
+        require(custom is { Selected: false, CanSelect: false }, "unapproved custom-only selection is denied");
         this.RowsGrid.SelectedItem = custom;
         var customHelp = this.CreateSelectedHelp(setOwner: false);
         require(customHelp is not null && string.Equals(customHelp.ArticleText, this.help.Find(custom.Entry.Id)!.Article, StringComparison.Ordinal), "custom-only popup");
