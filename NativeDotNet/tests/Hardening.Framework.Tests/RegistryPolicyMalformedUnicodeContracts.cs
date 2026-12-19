@@ -25,7 +25,7 @@ public sealed class RegistryPolicyMalformedUnicodeContracts
         byte[] key = location == 0 ? invalidUtf16 : validKey;
         byte[] name = location == 1 ? invalidUtf16 : validName;
         uint type = location == 2 ? 1u : 4u;
-        byte[] value = location == 2 ? invalidUtf16 : new byte[] { 1, 0, 0, 0 };
+        byte[] value = location == 2 ? invalidUtf16 : [1, 0, 0, 0];
 
         using var stream = new MemoryStream();
         using (var writer = new BinaryWriter(stream, Encoding.Unicode, leaveOpen: true))

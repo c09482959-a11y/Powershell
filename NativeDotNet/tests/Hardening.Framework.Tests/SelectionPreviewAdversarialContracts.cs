@@ -17,7 +17,7 @@ public sealed class SelectionPreviewAdversarialContracts
         var catalog = Catalog.LoadEmbedded();
         var duplicate = catalog.Append(catalog[0]).ToArray();
         var selected = new HashSet<string>(StringComparer.Ordinal) { "R001" };
-        var observed = new Dictionary<string, (string Current, bool Known, string Live, bool LiveKnown)>(StringComparer.Ordinal);
+        IReadOnlyDictionary<string, (string Current, bool Known, string Live, bool LiveKnown)> observed = new Dictionary<string, (string Current, bool Known, string Live, bool LiveKnown)>(StringComparer.Ordinal);
 
         var failure = Assert.Throws<InvalidDataException>(() =>
             SelectionPreview.Build(duplicate, selected, 26300, observed));
@@ -29,8 +29,8 @@ public sealed class SelectionPreviewAdversarialContracts
     public void EmptySelectionIsNotMisclassifiedAsAnInvalidIdentity()
     {
         var catalog = Catalog.LoadEmbedded();
-        var selected = new HashSet<string>(StringComparer.Ordinal);
-        var observed = new Dictionary<string, (string Current, bool Known, string Live, bool LiveKnown)>(StringComparer.Ordinal);
+        IReadOnlySet<string> selected = new HashSet<string>(StringComparer.Ordinal);
+        IReadOnlyDictionary<string, (string Current, bool Known, string Live, bool LiveKnown)> observed = new Dictionary<string, (string Current, bool Known, string Live, bool LiveKnown)>(StringComparer.Ordinal);
 
         var preview = SelectionPreview.Build(catalog, selected, 26300, observed);
         Assert.Empty(preview.Items);
@@ -43,7 +43,7 @@ public sealed class SelectionPreviewAdversarialContracts
     public void MissingObservationKeepsCurrentAndSecurityStatusUnknown()
     {
         var selected = new HashSet<string>(StringComparer.Ordinal) { "R001" };
-        var observed = new Dictionary<string, (string Current, bool Known, string Live, bool LiveKnown)>(StringComparer.Ordinal);
+        IReadOnlyDictionary<string, (string Current, bool Known, string Live, bool LiveKnown)> observed = new Dictionary<string, (string Current, bool Known, string Live, bool LiveKnown)>(StringComparer.Ordinal);
         var preview = SelectionPreview.Build(Catalog.LoadEmbedded(), selected, 26300, observed);
 
         var item = Assert.Single(preview.Items);

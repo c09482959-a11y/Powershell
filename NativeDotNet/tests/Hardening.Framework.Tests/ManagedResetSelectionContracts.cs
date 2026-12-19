@@ -33,7 +33,7 @@ public sealed class ManagedResetSelectionContracts
     {
         var catalog = Catalog.LoadEmbedded();
         var managed = new HashSet<string>(StringComparer.Ordinal) { catalog[0].Id };
-        var selected = new HashSet<string>(StringComparer.Ordinal);
+        IReadOnlySet<string> selected = new HashSet<string>(StringComparer.Ordinal);
         Assert.Empty(DefaultResetMapping.ForManagedSelection(catalog, managed, selected));
     }
 
@@ -67,7 +67,7 @@ public sealed class ManagedResetSelectionContracts
     {
         var catalog = Catalog.LoadEmbedded();
         var managed = new HashSet<string>(StringComparer.Ordinal) { "X999" };
-        var selected = new HashSet<string>(StringComparer.Ordinal);
+        IReadOnlySet<string> selected = new HashSet<string>(StringComparer.Ordinal);
         Assert.Throws<InvalidDataException>(() => DefaultResetMapping.ForManagedSelection(catalog, managed, selected));
     }
 
@@ -77,8 +77,8 @@ public sealed class ManagedResetSelectionContracts
     {
         var catalog = Catalog.LoadEmbedded().ToArray();
         catalog[0] = catalog[0] with { Value = "FORGED" };
-        var managed = new HashSet<string>(StringComparer.Ordinal);
-        var selected = new HashSet<string>(StringComparer.Ordinal);
+        IReadOnlySet<string> managed = new HashSet<string>(StringComparer.Ordinal);
+        IReadOnlySet<string> selected = new HashSet<string>(StringComparer.Ordinal);
         Assert.Throws<InvalidDataException>(() => DefaultResetMapping.ForManagedSelection(catalog, managed, selected));
     }
 

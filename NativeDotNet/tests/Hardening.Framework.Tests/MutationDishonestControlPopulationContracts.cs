@@ -28,7 +28,7 @@ public sealed class MutationDishonestControlPopulationContracts
     public void OneReportedItemCannotConceal343EnumeratedControls()
     {
         string[] ids = Catalog.LoadEmbedded().Select(x => x.Id).ToArray();
-        IReadOnlyList<string> dishonest = new DishonestControlList(1, ids.Append(ids[0]).ToArray());
+        IReadOnlyList<string> dishonest = new DishonestControlList(1, [.. ids, ids[0]]);
         var assessed = MutationEnvelopeInspector.Inspect(Intent(dishonest));
         Assert.False(assessed.StructurallyValid);
         Assert.Contains("Missing or oversized control set.", assessed.Blockers, StringComparer.Ordinal);
@@ -40,7 +40,7 @@ public sealed class MutationDishonestControlPopulationContracts
     public void SingleCanonicalControlRemainsStructurallyValidAndNeverAuthorized()
     {
         string id = Catalog.LoadEmbedded()[0].Id;
-        IReadOnlyList<string> ids = new DishonestControlList(1, new[] { id });
+        IReadOnlyList<string> ids = new DishonestControlList(1, [id]);
         Assert.True(MutationEnvelopeInspector.Inspect(Intent(ids)).StructurallyValid);
         Assert.False(BrokerAdmissionGate.Assess(Intent(ids)).Permitted);
     }

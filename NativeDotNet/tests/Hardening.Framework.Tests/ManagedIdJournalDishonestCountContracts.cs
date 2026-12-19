@@ -18,7 +18,7 @@ public sealed class ManagedIdJournalDishonestCountContracts
     {
         string[] ids = Catalog.LoadEmbedded().Select(x => x.Id).ToArray();
         Assert.Equal(342, ids.Length);
-        IReadOnlyList<string> malicious = new DishonestCountList(ids.Append(ids[0]).ToArray());
+        IReadOnlyList<string> malicious = new DishonestCountList([.. ids, ids[0]]);
         Assert.True(malicious.Count == 1);
         var proposed = new ManagedIdJournal(Guid.NewGuid(), 1, "Idle", malicious, Array.Empty<string>());
         var error = Assert.Throws<InvalidDataException>(() => ManagedIdJournalCodec.Encode(proposed));
@@ -30,7 +30,7 @@ public sealed class ManagedIdJournalDishonestCountContracts
     public void DishonestRequestedCountCannotHideOversizedSnapshot()
     {
         string[] ids = Catalog.LoadEmbedded().Select(x => x.Id).ToArray();
-        IReadOnlyList<string> malicious = new DishonestCountList(ids.Append(ids[0]).ToArray());
+        IReadOnlyList<string> malicious = new DishonestCountList([.. ids, ids[0]]);
         Assert.True(malicious.Count == 1);
         var proposed = new ManagedIdJournal(Guid.NewGuid(), 1, "Prepared", ids, malicious);
         var error = Assert.Throws<InvalidDataException>(() => ManagedIdJournalCodec.Encode(proposed));

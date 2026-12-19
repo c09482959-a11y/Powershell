@@ -14,8 +14,8 @@ public sealed class SelectionPreviewMalformedAdmissionContracts
     [Fact]
     public void NullCatalogParameterIsIdentifiedExactly()
     {
-        var selected = new HashSet<string>(StringComparer.Ordinal);
-        var observations = new Dictionary<string, (string Current, bool Known, string Live, bool LiveKnown)>(StringComparer.Ordinal);
+        IReadOnlySet<string> selected = new HashSet<string>(StringComparer.Ordinal);
+        IReadOnlyDictionary<string, (string Current, bool Known, string Live, bool LiveKnown)> observations = new Dictionary<string, (string Current, bool Known, string Live, bool LiveKnown)>(StringComparer.Ordinal);
 
         var error = Assert.Throws<ArgumentNullException>(
             () => SelectionPreview.Build(null!, selected, 26300, observations));
@@ -26,7 +26,7 @@ public sealed class SelectionPreviewMalformedAdmissionContracts
     [Fact]
     public void NullSelectedSetIsIdentifiedExactly()
     {
-        var observations = new Dictionary<string, (string Current, bool Known, string Live, bool LiveKnown)>(StringComparer.Ordinal);
+        IReadOnlyDictionary<string, (string Current, bool Known, string Live, bool LiveKnown)> observations = new Dictionary<string, (string Current, bool Known, string Live, bool LiveKnown)>(StringComparer.Ordinal);
 
         var error = Assert.Throws<ArgumentNullException>(
             () => SelectionPreview.Build(Catalog.LoadEmbedded(), null!, 26300, observations));
@@ -51,7 +51,7 @@ public sealed class SelectionPreviewMalformedAdmissionContracts
         var catalog = Catalog.LoadEmbedded().ToArray();
         catalog[0] = null!;
         var selected = new HashSet<string>(StringComparer.Ordinal) { "R001" };
-        var observations = new Dictionary<string, (string Current, bool Known, string Live, bool LiveKnown)>(StringComparer.Ordinal);
+        IReadOnlyDictionary<string, (string Current, bool Known, string Live, bool LiveKnown)> observations = new Dictionary<string, (string Current, bool Known, string Live, bool LiveKnown)>(StringComparer.Ordinal);
 
         var failure = Assert.Throws<InvalidDataException>(
             () => SelectionPreview.Build(catalog, selected, 26300, observations));
@@ -65,7 +65,7 @@ public sealed class SelectionPreviewMalformedAdmissionContracts
         var catalog = Catalog.LoadEmbedded().ToArray();
         catalog[0] = catalog[0] with { Id = " " };
         var selected = new HashSet<string>(StringComparer.Ordinal) { "R001" };
-        var observations = new Dictionary<string, (string Current, bool Known, string Live, bool LiveKnown)>(StringComparer.Ordinal);
+        IReadOnlyDictionary<string, (string Current, bool Known, string Live, bool LiveKnown)> observations = new Dictionary<string, (string Current, bool Known, string Live, bool LiveKnown)>(StringComparer.Ordinal);
 
         var failure = Assert.Throws<InvalidDataException>(
             () => SelectionPreview.Build(catalog, selected, 26300, observations));
