@@ -302,7 +302,9 @@ def tests():
 def mutation():
     restore()
     stryker = tool("dotnet-stryker", "5.2.0", "dotnet-stryker")
-    run(stryker, "--project", "Hardening.Domain.csproj", "--reporter", "json", "--reporter", "html", "--break-at", "60", "--break-on-initial-test-failure", cwd=ROOT / "tests/Hardening.Qualification")
+    # Use explicit xUnit test-project selection; preserve the existing hosted artifact output location.
+    framework = ROOT / "tests/Hardening.Framework.Tests/Hardening.Framework.Tests.csproj"
+    run(stryker, "--project", "Hardening.Domain.csproj", "--test-project", framework, "--reporter", "json", "--reporter", "html", "--break-at", "60", "--concurrency", "2", "--break-on-initial-test-failure", cwd=ROOT / "tests/Hardening.Qualification")
     reports = list((ROOT / "tests/Hardening.Qualification/StrykerOutput").rglob("mutation-report.json"))
     if not reports:
         raise RuntimeError("No mutation report")
@@ -311,6 +313,33 @@ def mutation():
     if not mutants:
         raise RuntimeError("Stryker produced zero mutants")
     print("Mutants:", len(mutants))
+
+def mutation_preview():
+    """Full Framework xUnit test suite: independently qualify all preview mutants."""
+    restore()
+    stryker = tool("dotnet-stryker", "5.2.0", "dotnet-stryker")
+    target = ROOT / "tests/Hardening.Framework.Tests"
+    run(stryker, "--project", "Hardening.Domain.csproj", "--mutate",
+        "**/SelectionPreview.cs", "--reporter", "json",
+        "--break-at", "60", "--concurrency", "2",
+        "--break-on-initial-test-failure", cwd=target)
+    reports = list((target / "StrykerOutput").rglob("mutation-report.json"))
+    if len(reports) != 1:
+        raise RuntimeError("Preview mutation report missing or ambiguous")
+    data = json.loads(reports[0].read_text(encoding="utf-8-sig"))
+    mutants = [m for f in data.get("files", {}).values() for m in f.get("mutants", [])]
+    counts = {status: sum(m.get("status") == status for m in mutants)
+              for status in ("Killed", "Survived", "NoCoverage", "Timeout")}
+    eligible = sum(counts.values())
+    if eligible < 30 or counts["Timeout"] or 100 * counts["Killed"] < 60 * eligible:
+        raise RuntimeError(f"Preview mutation below strict threshold: {counts}")
+    (RESULTS / "selection-preview-mutation.json").write_text(
+        json.dumps({"target": "SelectionPreview.cs", "counts": counts,
+                    "eligible": eligible,
+                    "scorePercent": round(100 * counts["Killed"] / eligible, 2)},
+                   indent=2), encoding="utf-8")
+    print("Preview mutation full-framework census:", counts, flush=True)
+
 
 def verify_il():
     verify = tool("dotnet-ilverify", "10.0.16", "ilverify")
@@ -605,5 +634,5 @@ def publish():
 
 
 if __name__ == "__main__":
-    jobs = {name: globals()[name] for name in ("strict","analyzers","inspect","sonar","audit","tests","mutation","architecture","publish","verify_preview")}
+    jobs = {name: globals()[name] for name in ("strict","analyzers","inspect","sonar","audit","tests","mutation","mutation_preview","architecture","publish","verify_preview")}
     jobs[sys.argv[1]]()
