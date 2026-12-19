@@ -5,13 +5,12 @@
 namespace Hardening.Benchmarks;
 
 using BenchmarkDotNet.Running;
-using Hardening.BenchmarkWorkloads;
 
 /// <summary>Starts the framework runner for read-only benchmark workloads.</summary>
 internal static class Program
 {
     private static void Main(string[] args)
     {
-        BenchmarkSwitcher.FromAssembly(typeof(NativeBenchmarks).Assembly).Run(args);
+        BenchmarkSwitcher.FromAssembly(typeof(BenchmarkWorkloads.NativeBenchmarks).Assembly).Run(args);
     }
 }
