@@ -32,7 +32,13 @@ public static class RegistryPolicyScalar
             style = NumberStyles.AllowHexSpecifier;
         }
 
-        return text.Length > 0 && ulong.TryParse(text, style, CultureInfo.InvariantCulture, out number)
-            && (bits == 64 || number <= uint.MaxValue);
+        if (!ulong.TryParse(text, style, CultureInfo.InvariantCulture, out ulong parsed) ||
+            (bits == 32 && parsed > uint.MaxValue))
+        {
+            return false;
+        }
+
+        number = parsed;
+        return true;
     }
 }
