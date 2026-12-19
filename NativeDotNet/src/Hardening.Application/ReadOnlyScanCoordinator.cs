@@ -38,23 +38,24 @@ public static class ReadOnlyScanCoordinator
 
         cancellationToken.ThrowIfCancellationRequested();
         var admitted = Catalog.LoadEmbedded();
-        if (catalog.Count != admitted.Count || !catalog.SequenceEqual(admitted))
+        var selection = catalog.ToArray();
+        if (selection.Length != admitted.Count || !selection.SequenceEqual(admitted))
         {
             throw new InvalidDataException("The read-only scan requires the exact admitted catalog and order.");
         }
 
-        var observations = new ReadOnlyScanItem[catalog.Count];
+        var observations = new ReadOnlyScanItem[selection.Length];
         var parallelOptions = new ParallelOptions
         {
             CancellationToken = cancellationToken,
             MaxDegreeOfParallelism = concurrency,
         };
         await Parallel.ForEachAsync(
-            Enumerable.Range(0, catalog.Count),
+            Enumerable.Range(0, selection.Length),
             parallelOptions,
             async (index, token) =>
             {
-                observations[index] = await ObserveAsync(catalog[index], observer, token).ConfigureAwait(false);
+                observations[index] = await ObserveAsync(selection[index], observer, token).ConfigureAwait(false);
             }).ConfigureAwait(false);
 
         // A non-cooperative final reader must not turn a canceled scan into completed evidence.
