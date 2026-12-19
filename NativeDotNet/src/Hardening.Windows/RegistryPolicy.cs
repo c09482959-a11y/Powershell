@@ -87,7 +87,7 @@ public sealed class RegistryPolicy
     /// <param name="key">The registry key.</param>
     /// <param name="name">The registry value name.</param>
     /// <returns>The policy observation.</returns>
-    public PolicyObservation Observe(string key, string name)
+    public PolicyObservation Observe(string? key, string? name)
     {
         if (string.IsNullOrWhiteSpace(key) || name is null || MalformedIdentity(key) || MalformedIdentity(name))
         {

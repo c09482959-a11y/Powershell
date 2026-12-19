@@ -46,7 +46,7 @@ public static class SecurityPolicyReader
     /// <summary>Formats the supplied security principal identifiers for a rights observation.</summary>
     /// <param name="sids">The reported identifiers.</param>
     /// <returns>The formatted observation or an unknown result for invalid input.</returns>
-    public static PolicyObservation FormatRights(IEnumerable<string> sids)
+    public static PolicyObservation FormatRights(IEnumerable<string?> sids)
     {
         ArgumentNullException.ThrowIfNull(sids);
         var values = new SortedSet<string>(StringComparer.Ordinal);
