@@ -590,8 +590,8 @@ string.Equals(popup.ArticleText, this.help.Find(row.Entry.Id)!.Article, StringCo
     {
         if (this.activeRefresh is not null)
         {
-            await this.activeRefresh.CancelAsync().ConfigureAwait(true);
             this.RefreshButton.IsEnabled = false;
+            await this.activeRefresh.CancelAsync().ConfigureAwait(true);
             return;
         }
 
