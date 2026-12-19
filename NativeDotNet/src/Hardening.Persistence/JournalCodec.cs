@@ -43,9 +43,9 @@ public static class JournalCodec
             throw new InvalidDataException("Invalid journal schema.");
         }
 
-        var journal = RecoveryJournal.Capture(value.OperationId, value.CatalogHash, value.Steps.Select(s => s with { Phase = StepPhase.Captured }), catalog);
+        var journal = RecoveryJournal.Capture(value.OperationId, value.CatalogHash, value.Steps.Cast<CapturedStep>().Select(s => s with { Phase = StepPhase.Captured }), catalog);
         bool incomplete = false;
-        foreach (var step in value.Steps)
+        foreach (var step in value.Steps.Cast<CapturedStep>())
         {
             if (step.Phase == StepPhase.Captured)
             {
@@ -96,5 +96,5 @@ public static class JournalCodec
         }
     }
 
-    private sealed record Envelope(int Schema, Guid OperationId, string CatalogHash, CapturedStep[] Steps, bool Committed);
+    private sealed record Envelope(int Schema, Guid OperationId, string CatalogHash, CapturedStep?[]? Steps, bool Committed);
 }
