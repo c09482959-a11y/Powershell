@@ -38,10 +38,7 @@ internal sealed class PreviewRow(CatalogEntry entry, int build) : INotifyPropert
     /// <summary>Gets or sets a value indicating whether the applicable row is selected for preview.</summary>
     public bool Selected
     {
-        get
-        {
-            return this.selected;
-        }
+        get => this.selected;
 
         set
         {

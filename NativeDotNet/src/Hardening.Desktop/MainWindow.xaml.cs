@@ -66,7 +66,7 @@ internal sealed partial class MainWindow
     /// <summary>Renders mandatory preflight blockers in the read-only preview independently of optional selection cautions.</summary>
     /// <param name="preview">The immutable read-only preview and preflight evidence.</param>
     /// <returns>The visibly labeled read-only dialog contents.</returns>
-    internal static string CreatePreviewReport(SelectionPreview preview)
+    private static string CreatePreviewReport(SelectionPreview preview)
     {
         ArgumentNullException.ThrowIfNull(preview);
         return "Read-only REV008 preview. Managed policy IDs and pending operations are unverified; Apply Hardening and Reset to Windows Defaults remain blocked. Reset is not restoration of previous custom settings." + Environment.NewLine +
