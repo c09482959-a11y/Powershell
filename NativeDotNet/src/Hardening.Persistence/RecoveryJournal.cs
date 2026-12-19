@@ -138,11 +138,11 @@ public sealed record RecoveryJournal
     /// <summary>Validates captured step identity shape and population before accepting recovery evidence.</summary>
     /// <param name="steps">The captured records to validate.</param>
     /// <param name="catalogCount">The maximum admitted control population.</param>
-    private static void ValidateCapturePopulation(CapturedStep[] steps, int catalogCount)
+    private static void ValidateCapturePopulation(CapturedStep?[] steps, int catalogCount)
     {
         if (steps.Length == 0 || steps.Length > catalogCount ||
             steps.Any(step => step is null || string.IsNullOrWhiteSpace(step.Id)) ||
-            steps.Select(step => step.Id).Distinct(StringComparer.Ordinal).Take(steps.Length + 1).Count() != steps.Length)
+            steps.Select(step => step?.Id).Distinct(StringComparer.Ordinal).Take(steps.Length + 1).Count() != steps.Length)
         {
             throw new InvalidDataException("Invalid capture population.");
         }
@@ -150,10 +150,10 @@ public sealed record RecoveryJournal
 
     /// <summary>Requires the exact admitted embedded control identities and values before accepting a recovery capture.</summary>
     /// <param name="catalog">The caller-supplied reference catalog.</param>
-    private static void ValidateAdmittedCatalog(IReadOnlyList<CatalogEntry> catalog)
+    private static void ValidateAdmittedCatalog(IReadOnlyList<CatalogEntry?> catalog)
     {
         if (catalog.Count != AdmittedCatalog.Count || catalog.Any(row => row is null) ||
-            !catalog.OrderBy(row => row.Id, StringComparer.Ordinal).SequenceEqual(
+            !catalog.OrderBy(row => row?.Id, StringComparer.Ordinal).SequenceEqual(
                 AdmittedCatalog.OrderBy(row => row.Id, StringComparer.Ordinal)))
         {
             throw new InvalidDataException("Recovery capture catalog does not match the admitted embedded resource.");

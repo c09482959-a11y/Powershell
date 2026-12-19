@@ -144,7 +144,7 @@ public static class LegacyStateInspection
     /// <param name="input">The source stream that must exist.</param>
     /// <param name="catalog">The complete, unambiguous reference catalog.</param>
     /// <returns>The qualified bounded XML reader settings.</returns>
-    private static XmlReaderSettings ValidatedSettings(Stream input, IReadOnlyList<CatalogEntry> catalog)
+    private static XmlReaderSettings ValidatedSettings(Stream input, IReadOnlyList<CatalogEntry?> catalog)
     {
         ArgumentNullException.ThrowIfNull(input);
         ArgumentNullException.ThrowIfNull(catalog);
@@ -155,7 +155,7 @@ public static class LegacyStateInspection
 
         var admittedCatalog = Catalog.LoadEmbedded();
         if (catalog.Count != admittedCatalog.Count ||
-            !catalog.OrderBy(row => row.Id, StringComparer.Ordinal).SequenceEqual(
+            !catalog.OrderBy(row => row?.Id, StringComparer.Ordinal).SequenceEqual(
                 admittedCatalog.OrderBy(row => row.Id, StringComparer.Ordinal)))
         {
             throw new InvalidDataException("Legacy state inspection requires the exact admitted embedded catalog.");
