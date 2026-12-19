@@ -65,12 +65,12 @@ public static class Selection
 
         if (selected.Contains("C001"))
         {
-            result.Add("CUSTOM ONLY: IPv6 disable is not recommended by Microsoft; reboot required.");
+            result.Add("PROHIBITED: IPv6 disable is not selectable in any profile; historical control retained for traceability.");
         }
 
         if (selected.Contains("C002") || selected.Contains("C003"))
         {
-            result.Add("FONT CONTROLS: test private-font applications and reboot.");
+            result.Add("MAXIMUM ONLY (pending qualification): font controls require application compatibility and reboot testing.");
         }
 
         if (selected.Contains("R252"))

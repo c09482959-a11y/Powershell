@@ -315,13 +315,13 @@ public sealed class CatalogContracts
     [InlineData("R219,R112", "Partial BitLocker settings: check dependencies and recovery configuration.|INVALID COMBINATION: FIPS and BitLocker password/passphrase options cannot be selected together.")]
     [InlineData("R219,R131", "Partial BitLocker settings: check dependencies and recovery configuration.|INVALID COMBINATION: FIPS and BitLocker password/passphrase options cannot be selected together.")]
     [InlineData("R105,R112,R131", "Partial BitLocker settings: check dependencies and recovery configuration.")]
-    [InlineData("C001", "CUSTOM ONLY: IPv6 disable is not recommended by Microsoft; reboot required.")]
-    [InlineData("C002", "FONT CONTROLS: test private-font applications and reboot.")]
-    [InlineData("C003", "FONT CONTROLS: test private-font applications and reboot.")]
-    [InlineData("C002,C003", "FONT CONTROLS: test private-font applications and reboot.")]
+    [InlineData("C001", "PROHIBITED: IPv6 disable is not selectable in any profile; historical control retained for traceability.")]
+    [InlineData("C002", "MAXIMUM ONLY (pending qualification): font controls require application compatibility and reboot testing.")]
+    [InlineData("C003", "MAXIMUM ONLY (pending qualification): font controls require application compatibility and reboot testing.")]
+    [InlineData("C002,C003", "MAXIMUM ONLY (pending qualification): font controls require application compatibility and reboot testing.")]
     [InlineData("R252", "Device lockout can force BitLocker recovery; verify offline recovery keys.")]
     [InlineData("L003", "WPAD mitigation can break automatic proxy discovery.")]
-    [InlineData("R002,A001,R167,R219,R105,C001,C002,R252,L003", "ASR rules selected without the ASR master switch.|Advanced audit selected without the legacy audit override.|PowerShell script-policy settings form a compound policy.|Partial BitLocker settings: check dependencies and recovery configuration.|INVALID COMBINATION: FIPS and BitLocker password/passphrase options cannot be selected together.|CUSTOM ONLY: IPv6 disable is not recommended by Microsoft; reboot required.|FONT CONTROLS: test private-font applications and reboot.|Device lockout can force BitLocker recovery; verify offline recovery keys.|WPAD mitigation can break automatic proxy discovery.")]
+    [InlineData("R002,A001,R167,R219,R105,C001,C002,R252,L003", "ASR rules selected without the ASR master switch.|Advanced audit selected without the legacy audit override.|PowerShell script-policy settings form a compound policy.|Partial BitLocker settings: check dependencies and recovery configuration.|INVALID COMBINATION: FIPS and BitLocker password/passphrase options cannot be selected together.|PROHIBITED: IPv6 disable is not selectable in any profile; historical control retained for traceability.|MAXIMUM ONLY (pending qualification): font controls require application compatibility and reboot testing.|Device lockout can force BitLocker recovery; verify offline recovery keys.|WPAD mitigation can break automatic proxy discovery.")]
     [InlineData("r002,a001,r167,c001,l003", "")]
     public void SelectionWarningsMatchExactContract(string identifiers, string expected)
     {
