@@ -33,6 +33,22 @@ public sealed class MutationDishonestControlPopulationContracts
         Assert.False(BrokerAdmissionGate.Assess(Intent(dishonest)).Permitted);
     }
 
+    /// <summary>A nonempty enumerator must agree with the claimed count in both directions.</summary>
+    /// <param name="reportedCount">The untrusted list count.</param>
+    /// <param name="actualCount">The number of enumerated catalog IDs.</param>
+    [Theory]
+    [InlineData(1, 2)]
+    [InlineData(2, 1)]
+    public void MismatchedNonemptyCountIsRejected(int reportedCount, int actualCount)
+    {
+        string[] ids = Catalog.LoadEmbedded().Take(actualCount).Select(row => row.Id).ToArray();
+        var intent = Intent(new DishonestControlList(reportedCount, ids));
+        var assessed = MutationEnvelopeInspector.Inspect(intent);
+        Assert.False(assessed.StructurallyValid);
+        Assert.Contains("Control list count does not match enumerated controls.", assessed.Blockers, StringComparer.Ordinal);
+        Assert.False(BrokerAdmissionGate.Assess(intent).Permitted);
+    }
+
     /// <summary>When enumeration agrees with the reported size, structural validity still grants no authority.</summary>
     [Fact]
     public void SingleCanonicalControlRemainsStructurallyValidAndNeverAuthorized()

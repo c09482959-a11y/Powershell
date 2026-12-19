@@ -52,7 +52,8 @@ public static class MutationEnvelopeInspector
         IReadOnlyList<CatalogEntry> admitted,
         List<string> problems)
     {
-        if (controlIds is null || controlIds.Count is 0 or > MaximumControlCount)
+        int declaredCount = controlIds?.Count ?? 0;
+        if (controlIds is null || declaredCount is 0 or > MaximumControlCount)
         {
             problems.Add("Missing or oversized control set.");
             return;
@@ -96,6 +97,10 @@ public static class MutationEnvelopeInspector
         if (observedCount == 0)
         {
             problems.Add("Missing or oversized control set.");
+        }
+        else if (observedCount != declaredCount)
+        {
+            problems.Add("Control list count does not match enumerated controls.");
         }
     }
 }
