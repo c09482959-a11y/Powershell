@@ -119,7 +119,7 @@ public sealed class MutationWireDiagnosticContracts
             OperationId,
             Action = "Reset",
             CatalogHash = Catalog.ExpectedHash,
-            ControlIds = new string?[] { "R001", null },
+            ControlIds = new[] { "R001", null },
         });
         var failure = Assert.Throws<InvalidDataException>(() => MutationEnvelopeWireParser.Parse(encoded));
         Assert.Equal("Invalid control identity field.", failure.Message);
