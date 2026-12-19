@@ -49,12 +49,13 @@ public sealed class RegistryPolTransactionRehearsal
             throw new InvalidDataException("Missing operation correlation identity.");
         }
 
-        // Full selection validation happens before any simulated transition.
-        _ = RegistryPolCandidateEncoder.Encode(selected, scope);
+        // Snapshot caller-owned selections once so validation, capture and inspection agree.
+        var selection = selected.ToArray();
+        _ = RegistryPolCandidateEncoder.Encode(selection, scope);
         var starting = (byte[])existing.Clone();
         var current = (byte[])starting.Clone();
-        var captures = new List<CapturedStep>(selected.Count);
-        foreach (var row in selected)
+        var captures = new List<CapturedStep>(selection.Length);
+        foreach (var row in selection)
         {
             var next = RegistryPolPreservationInspector.ComposeCandidate(current, [row], scope);
             captures.Add(new(
@@ -65,7 +66,7 @@ public sealed class RegistryPolTransactionRehearsal
             current = next;
         }
 
-        if (!RegistryPolPreservationInspector.Inspect(starting, current, selected, scope).StructurallyPreserves)
+        if (!RegistryPolPreservationInspector.Inspect(starting, current, selection, scope).StructurallyPreserves)
         {
             throw new InvalidDataException("Full proposal violates original unmanaged policy preservation.");
         }

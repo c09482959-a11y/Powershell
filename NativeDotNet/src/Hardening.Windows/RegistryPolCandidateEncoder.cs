@@ -27,7 +27,13 @@ public static class RegistryPolCandidateEncoder
             throw new InvalidDataException("Invalid registry selection population or scope.");
         }
 
-        ValidateSelection(selected, scope);
+        var selection = selected.ToArray();
+        if (selection.Length is 0 or > 287)
+        {
+            throw new InvalidDataException("Invalid registry selection population or scope.");
+        }
+
+        ValidateSelection(selection, scope);
         using var bytes = new MemoryStream();
         using (var writer = new BinaryWriter(bytes, Encoding.Unicode, leaveOpen: true))
         {
@@ -36,7 +42,7 @@ public static class RegistryPolCandidateEncoder
             writer.Write((byte)'e');
             writer.Write((byte)'g');
             writer.Write(1U);
-            foreach (var row in selected)
+            foreach (var row in selection)
             {
                 WriteRecord(writer, row);
                 if (bytes.Length > MaxPolicyBytes)
