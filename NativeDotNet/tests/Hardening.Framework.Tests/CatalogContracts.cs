@@ -54,6 +54,13 @@ public sealed class CatalogContracts
     [InlineData("18446744073709551616", 64, false, 0UL)]
     [InlineData("-1", 32, false, 0UL)]
     [InlineData("0x", 64, false, 0UL)]
+    [InlineData("1", -1, false, 0UL)]
+    [InlineData("1", 0, false, 0UL)]
+    [InlineData("1", 16, false, 0UL)]
+    [InlineData("1", 31, false, 0UL)]
+    [InlineData("1", 33, false, 0UL)]
+    [InlineData("1", 63, false, 0UL)]
+    [InlineData("1", 65, false, 0UL)]
     public void NumericRepresentationsRespectWidth(string text, int bits, bool expected, ulong number)
     {
         Assert.Equal(expected, RegistryPolicyScalar.TryUnsigned(text, bits, out var value));
