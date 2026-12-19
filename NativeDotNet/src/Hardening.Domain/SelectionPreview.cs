@@ -27,7 +27,7 @@ public sealed record SelectionPreview(IReadOnlyList<PreviewItem> Items, IReadOnl
         ArgumentNullException.ThrowIfNull(catalog);
         ArgumentNullException.ThrowIfNull(selected);
         ArgumentNullException.ThrowIfNull(observed);
-        if (catalog.Any(row => row is null || string.IsNullOrWhiteSpace(row.Id)))
+        if (catalog.Any(IsInvalidCatalogRow))
         {
             throw new InvalidDataException("Missing catalog control identity.");
         }
@@ -59,4 +59,9 @@ public sealed record SelectionPreview(IReadOnlyList<PreviewItem> Items, IReadOnl
         var reconciliation = SelectionReconciliation.Build(catalog, selected, managed: null, pending: false, build);
         return new(Array.AsReadOnly(items), Selection.Warnings(catalog, selected), reconciliation.Blockers);
     }
+
+    /// <summary>Detects absent or invalid catalog identities before producing a preview.</summary>
+    /// <param name="row">The potentially missing catalog record.</param>
+    /// <returns>Whether the record is absent or has no usable identity.</returns>
+    private static bool IsInvalidCatalogRow(CatalogEntry? row) => row is null || string.IsNullOrWhiteSpace(row.Id);
 }
