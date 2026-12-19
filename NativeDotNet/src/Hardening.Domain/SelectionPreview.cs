@@ -40,13 +40,21 @@ public sealed record SelectionPreview(IReadOnlyList<PreviewItem> Items, IReadOnl
 
         var items = catalog.Where(r => selected.Contains(r.Id)).Select(r =>
         {
-            var has = observed.TryGetValue(r.Id, out var o);
+            var current = "Not scanned";
+            var policyKnown = false;
+            var live = string.Empty;
+            var liveKnown = false;
+            if (observed.TryGetValue(r.Id, out var observation))
+            {
+                (current, policyKnown, live, liveKnown) = observation;
+            }
+
             return new PreviewItem(
                 r.Id,
                 r.Label,
                 r.EffectiveDesired,
-                has ? o.Current : "Not scanned",
-                PolicyComparison.Status(r, r.Applicable(build), selected: true, has && o.Known, has ? o.Current : string.Empty, has && o.LiveKnown, has ? o.Live : string.Empty));
+                current,
+                PolicyComparison.Status(r, r.Applicable(build), selected: true, policyKnown, current, liveKnown, live));
         }).ToArray();
         var reconciliation = SelectionReconciliation.Build(catalog, selected, managed: null, pending: false, build);
         return new(Array.AsReadOnly(items), Selection.Warnings(catalog, selected), reconciliation.Blockers);
