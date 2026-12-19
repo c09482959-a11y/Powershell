@@ -183,7 +183,7 @@ public static class ManagedIdJournalCodec
         }
     }
 
-    private static void ValidateIds(IReadOnlyList<string> ids)
+    private static void ValidateIds(IReadOnlyList<string?> ids)
     {
         ArgumentNullException.ThrowIfNull(ids);
         if (ids.Count > Indexes.Count)
@@ -192,7 +192,7 @@ public static class ManagedIdJournalCodec
         }
 
         int previous = -1;
-        foreach (string id in ids)
+        foreach (string? id in ids)
         {
             if (id is null || !Indexes.TryGetValue(id, out int index) || index <= previous)
             {

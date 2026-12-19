@@ -49,7 +49,7 @@ public static class RegistryPolCandidateEncoder
         return bytes.ToArray();
     }
 
-    private static void ValidateSelection(IReadOnlyList<CatalogEntry> selected, string scope)
+    private static void ValidateSelection(IReadOnlyList<CatalogEntry?> selected, string scope)
     {
         var admitted = Catalog.LoadEmbedded()
             .Select((row, index) => (row, index))

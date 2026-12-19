@@ -48,7 +48,7 @@ public static class MutationEnvelopeInspector
     }
 
     private static void InspectControlIds(
-        IReadOnlyList<string>? controlIds,
+        IReadOnlyList<string?>? controlIds,
         IReadOnlyList<CatalogEntry> admitted,
         List<string> problems)
     {
