@@ -4,8 +4,6 @@
 
 namespace Hardening.Domain.Checks;
 
-using Hardening.Domain;
-
 /// <summary>Contains checks for selection classification, managed identifiers and prerequisite blockers.</summary>
 internal static class SelectionReconciliationChecks
 {

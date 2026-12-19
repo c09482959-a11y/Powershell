@@ -5,4 +5,7 @@
   <ItemGroup>
     <ProjectReference Include="../Hardening.Domain/Hardening.Domain.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <Using Include="Hardening.Domain" />
+  </ItemGroup>
 </Project>

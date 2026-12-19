@@ -9,4 +9,7 @@
   <ItemGroup>
     <ProjectReference Include="../Hardening.Privileged/Hardening.Privileged.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <Using Include="Hardening.Privileged" />
+  </ItemGroup>
 </Project>

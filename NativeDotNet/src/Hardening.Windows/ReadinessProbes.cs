@@ -21,8 +21,7 @@ public static class ReadinessProbes
     /// <returns>The read-only collection of observation lines.</returns>
     public static IReadOnlyList<string> Read()
     {
-        return Array.AsReadOnly(new[]
-        {
+        return Array.AsReadOnly<string>([
             Query("Windows edition/build", @"root\cimv2", "SELECT Caption,BuildNumber,OSArchitecture FROM Win32_OperatingSystem", ProbeFields0),
             Query("Domain and virtualization", @"root\cimv2", "SELECT PartOfDomain,HypervisorPresent FROM Win32_ComputerSystem", ProbeFields1),
             Query("Defender health", @"root\Microsoft\Windows\Defender", "SELECT AntivirusEnabled,RealTimeProtectionEnabled,IsTamperProtected FROM MSFT_MpComputerStatus", ProbeFields2),
@@ -32,7 +31,7 @@ public static class ReadinessProbes
             "SMB1 client: " + LocalFeatureReader.ReadSmb().Display,
             "NetBIOS: " + LocalFeatureReader.ReadNetbios().Display,
             "WPAD: " + HostsObservation.Read().Display,
-        });
+        ]);
     }
 
     // Read-only, fixed queries. Do not return account names, domain names or secrets.

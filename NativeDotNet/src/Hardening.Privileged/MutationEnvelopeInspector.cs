@@ -4,8 +4,6 @@
 
 namespace Hardening.Privileged;
 
-using Hardening.Domain;
-
 /// <summary>Inspects an untrusted, exact-catalog operation envelope without granting authority.</summary>
 public static class MutationEnvelopeInspector
 {
