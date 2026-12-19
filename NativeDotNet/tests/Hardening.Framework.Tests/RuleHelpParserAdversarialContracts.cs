@@ -174,6 +174,126 @@ public sealed class RuleHelpParserAdversarialContracts
         Assert.Null(help.Find(null));
     }
 
+    /// <summary>The size limit accepts exactly four million valid UTF-8 JSON bytes.</summary>
+    [Fact]
+    public void ExactMaximumHelpDocumentSizeRetainsValidCanonicalArticles()
+    {
+        var canonical = Encoding.UTF8.GetBytes(Document().ToJsonString());
+        Assert.True(canonical.Length < 4_000_000);
+        var padded = new byte[4_000_000];
+        Array.Fill(padded, (byte)' ');
+        canonical.CopyTo(padded, 0);
+        Assert.Equal(342, RuleHelp.Parse(padded, Guide(), Catalog.LoadEmbedded()).Count);
+    }
+
+    /// <summary>The caller must supply independent guide and catalog inputs.</summary>
+    [Fact]
+    public void NullGuideAndCatalogInputsFailNamedPublicPreconditions()
+    {
+        var valid = Encoding.UTF8.GetBytes(Document().ToJsonString());
+        var nullGuide = Assert.Throws<ArgumentNullException>(() => RuleHelp.Parse(valid, null!, Catalog.LoadEmbedded()));
+        var nullCatalog = Assert.Throws<ArgumentNullException>(() => RuleHelp.Parse(valid, Guide(), null!));
+        Assert.Equal("guide", nullGuide.ParamName);
+        Assert.Equal("catalog", nullCatalog.ParamName);
+    }
+
+    /// <summary>Bad guide content and excess byte count have the same exact size/guide rejection reason.</summary>
+    [Fact]
+    public void InvalidGuideAndOversizedDocumentReportTheSizeGuard()
+    {
+        var document = Encoding.UTF8.GetBytes(Document().ToJsonString());
+        var empty = Assert.Throws<InvalidDataException>(() =>
+            RuleHelp.Parse(document, "   ", Catalog.LoadEmbedded()));
+        Assert.Equal("Invalid help size.", empty.Message);
+        var oversized = Assert.Throws<InvalidDataException>(() =>
+            RuleHelp.Parse(new byte[4_000_001], Guide(), Catalog.LoadEmbedded()));
+        Assert.Equal("Invalid help size.", oversized.Message);
+    }
+
+    /// <summary>A malformed root is rejected as a document, not as an otherwise trustworthy catalog.</summary>
+    [Fact]
+    public void ArrayRootHasExactDocumentFailure()
+    {
+        var failure = Assert.Throws<InvalidDataException>(() =>
+            RuleHelp.Parse("[]"u8.ToArray(), Guide(), Catalog.LoadEmbedded()));
+        Assert.Equal("Invalid help document.", failure.Message);
+    }
+
+    /// <summary>Unexpected root metadata is separately rejected at the catalog binding check.</summary>
+    [Fact]
+    public void UnexpectedRootMetadataHasExactCatalogFailure()
+    {
+        var document = Document();
+        document["Unexpected"] = 1;
+        var failure = Assert.Throws<InvalidDataException>(() => Parse(document));
+        Assert.Equal("Help catalog mismatch.", failure.Message);
+    }
+
+    /// <summary>Extra article fields must be rejected before any article content is trusted.</summary>
+    [Fact]
+    public void UnexpectedArticlePropertyHasExactShapeFailure()
+    {
+        var document = Document();
+        document["Articles"]![0]!["Unexpected"] = 1;
+        var failure = Assert.Throws<InvalidDataException>(() => Parse(document));
+        Assert.Equal("Invalid article shape.", failure.Message);
+    }
+
+    /// <summary>Malformed source URI is not accepted even if a malicious author recomputes its digest.</summary>
+    [Fact]
+    public void MaliciousSourceWithValidRecomputedDigestHasExactArticleFailure()
+    {
+        var document = Document();
+        var article = document["Articles"]![0]!;
+        article["Source"] = "file:///C:/untrusted";
+        Sign(article);
+        var failure = Assert.Throws<InvalidDataException>(() => Parse(document));
+        Assert.Equal("Invalid help article.", failure.Message);
+    }
+
+    /// <summary>Changing otherwise valid article text without re-signing must fail checksum verification.</summary>
+    [Fact]
+    public void AlteredArticleTextHasExactDigestFailure()
+    {
+        var document = Document();
+        var originalArticle = document["Articles"]![0]!["Article"]!.GetValue<string>();
+        document["Articles"]![0]!["Article"] = originalArticle + " Additional unsanctioned text invalidates its original digest.";
+        var failure = Assert.Throws<InvalidDataException>(() => Parse(document));
+        Assert.Equal("Help article digest mismatch.", failure.Message);
+    }
+
+    /// <summary>Duplicate root keys must be found before any other missing-metadata rejection.</summary>
+    [Fact]
+    public void DuplicateRootPropertyIsDetectedBeforeRequiredMetadataValidation()
+    {
+        var document = Document();
+        Assert.True(document.Remove("CatalogSha256"));
+        var json = document.ToJsonString();
+        const string field = "\"Schema\":2";
+        Assert.Contains(field, json, StringComparison.Ordinal);
+        var duplicated = json.Replace(field, field + "," + field, StringComparison.Ordinal);
+        var failure = Assert.Throws<InvalidDataException>(() =>
+            RuleHelp.Parse(Encoding.UTF8.GetBytes(duplicated), Guide(), Catalog.LoadEmbedded()));
+        Assert.Equal("Duplicate help property.", failure.Message);
+    }
+
+    /// <summary>Duplicate article names must fail even when the field count is otherwise unchanged.</summary>
+    [Fact]
+    public void DuplicateArticleIdIsDetectedBeforeMissingChecksumFieldValidation()
+    {
+        var document = Document();
+        var article = document["Articles"]![0]!.AsObject();
+        var id = article["Id"]!.GetValue<string>();
+        Assert.True(article.Remove("ContentSha256"));
+        var json = document.ToJsonString();
+        var field = "\"Id\":\"" + id + "\"";
+        Assert.Contains(field, json, StringComparison.Ordinal);
+        var duplicated = json.Replace(field, field + "," + field, StringComparison.Ordinal);
+        var failure = Assert.Throws<InvalidDataException>(() =>
+            RuleHelp.Parse(Encoding.UTF8.GetBytes(duplicated), Guide(), Catalog.LoadEmbedded()));
+        Assert.Equal("Duplicate help property.", failure.Message);
+    }
+
     private static JsonObject Document()
     {
         using var stream = typeof(RuleHelp).Assembly.GetManifestResourceStream("Hardening.RuleHelp.json")

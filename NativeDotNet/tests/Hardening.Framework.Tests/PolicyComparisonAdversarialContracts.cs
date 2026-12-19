@@ -136,4 +136,124 @@ public sealed class PolicyComparisonAdversarialContracts
         var row = Catalog.LoadEmbedded().Single(item => string.Equals(item.Id, "S011", StringComparison.Ordinal));
         Assert.Equal(expected, PolicyComparison.Equal(row, actual, desired));
     }
+
+    /// <summary>Null equality operands must be rejected at the exact public argument boundary.</summary>
+    [Fact]
+    public void NullRegistryOperandsCannotBypassNamedPreconditionChecks()
+    {
+        var entry = Catalog.LoadEmbedded().Single(row => string.Equals(row.Id, "R001", StringComparison.Ordinal));
+        var nullEntry = Assert.Throws<ArgumentNullException>(() => PolicyComparison.Equal(null!, "DWORD:1", "DWORD:1"));
+        var nullActual = Assert.Throws<ArgumentNullException>(() => PolicyComparison.Equal(entry, null!, "DWORD:1"));
+        var nullDesired = Assert.Throws<ArgumentNullException>(() => PolicyComparison.Equal(entry, "DWORD:1", null!));
+        Assert.Equal("entry", nullEntry.ParamName);
+        Assert.Equal("actual", nullActual.ParamName);
+        Assert.Equal("desired", nullDesired.ParamName);
+    }
+
+    /// <summary>A null control cannot silently be classified as unsupported rather than rejected.</summary>
+    [Fact]
+    public void NullStatusEntryCannotBeClassifiedAsUnsupported()
+    {
+        var failure = Assert.Throws<ArgumentNullException>(() =>
+            PolicyComparison.Status(null!, false, false, false, string.Empty, false, string.Empty));
+        Assert.Equal("entry", failure.ParamName);
+    }
+
+    /// <summary>Malformed truncated registry observations cannot cause slicing errors or typed aliasing.</summary>
+    /// <param name="actual">The observed untrusted value.</param>
+    /// <param name="desired">The required typed value.</param>
+    [Theory]
+    [InlineData("x", "QWORD:1")]
+    [InlineData("QWORD:1", "x")]
+    [InlineData("x", "DWORD:1")]
+    [InlineData("DWORD:1", "x")]
+    public void TruncatedTypedRegistryValuesAreRejectedWithoutThrowing(string actual, string desired)
+    {
+        var row = Catalog.LoadEmbedded().Single(item => string.Equals(item.Id, "R001", StringComparison.Ordinal));
+        Assert.False(PolicyComparison.Equal(row, actual, desired));
+    }
+
+    /// <summary>Local adapter classification requires the matching control identity and exact target.</summary>
+    [Fact]
+    public void NetbiosAdapterObservationCannotMatchUnrelatedPolicyOrTarget()
+    {
+        var row = Catalog.LoadEmbedded().Single(item => string.Equals(item.Id, "L002", StringComparison.Ordinal));
+        Assert.False(PolicyComparison.Equal(row with { Id = "L999" }, "Disabled (1 adapters)", "Disabled on adapters"));
+        Assert.False(PolicyComparison.Equal(row, "Disabled (1 adapters)", "Other"));
+    }
+
+    /// <summary>Security rights parsing is gated by both the Security kind and exact Privilege Rights key.</summary>
+    [Fact]
+    public void PrivilegeRightsIdentityMatchingIsForbiddenForUnrelatedAdapterKinds()
+    {
+        var row = Catalog.LoadEmbedded().Single(item => string.Equals(item.Id, "S011", StringComparison.Ordinal));
+        const string actual = "*S-1-5-18,*S-1-5-19";
+        const string desired = "*S-1-5-19,*S-1-5-18";
+        Assert.True(PolicyComparison.Equal(row, actual, desired));
+        Assert.False(PolicyComparison.Equal(row with { Kind = "Local" }, actual, desired));
+        Assert.False(PolicyComparison.Equal(row with { Key = "Unrelated" }, actual, desired));
+    }
+
+    /// <summary>SID authority and subauthority maxima are valid inclusive boundaries, not overflows.</summary>
+    /// <param name="actual">The tested exact canonical SID assignment.</param>
+    /// <param name="expected">Whether all SID numeric fields are within their respective inclusive maxima.</param>
+    [Theory]
+    [InlineData("*S-1-281474976710655-4294967295", true)]
+    [InlineData("*S-1-281474976710656-4294967295", false)]
+    [InlineData("*S-1-281474976710655-4294967296", false)]
+    [InlineData("*S-1-0-0", true)]
+    public void CanonicalSidAuthorityAndSubauthorityLimitsAreInclusive(string actual, bool expected)
+    {
+        var row = Catalog.LoadEmbedded().Single(item => string.Equals(item.Id, "S011", StringComparison.Ordinal));
+        Assert.Equal(expected, PolicyComparison.Equal(row, actual, actual));
+    }
+
+    /// <summary>Exactly sixteen canonical SID numeric elements are permitted; seventeen are rejected.</summary>
+    /// <param name="numberOfSegments">Total authority and subauthority numeric components.</param>
+    /// <param name="expected">Whether the canonical SID falls inside the accepted component bound.</param>
+    [Theory]
+    [InlineData(16, true)]
+    [InlineData(17, false)]
+    [InlineData(1, false)]
+    public void SidComponentCountBoundaryIsInclusiveAtSixteen(int numberOfSegments, bool expected)
+    {
+        var actual = "*S-1-" + string.Join("-", Enumerable.Repeat("1", numberOfSegments));
+        var row = Catalog.LoadEmbedded().Single(item => string.Equals(item.Id, "S011", StringComparison.Ordinal));
+        Assert.Equal(expected, PolicyComparison.Equal(row, actual, actual));
+    }
+
+    /// <summary>Long, otherwise canonical identity sets must fail closed at the 64KiB parser boundary.</summary>
+    [Fact]
+    public void OversizedCanonicalSidSetIsRejectedBeforeItsContentCanMatch()
+    {
+        var suffix = string.Join("-", Enumerable.Repeat("4294967295", 10));
+        var actual = string.Join(",", Enumerable.Range(1, 700)
+            .Select(index => string.Create(System.Globalization.CultureInfo.InvariantCulture, $"*S-1-281474976710655-{index}-{suffix}")));
+        Assert.True(actual.Length > 65_536);
+        var row = Catalog.LoadEmbedded().Single(item => string.Equals(item.Id, "S011", StringComparison.Ordinal));
+        Assert.False(PolicyComparison.Equal(row, actual, actual));
+    }
+
+    /// <summary>Malformed NetBIOS status text must not be accepted when only the prefix and number match.</summary>
+    [Fact]
+    public void NetbiosMalformedTenCharacterSuffixCannotPassTheDisabledAdapterGate()
+    {
+        const string malformed = "Disabled (1 xxxxxxxx)";
+        Assert.Equal(21, malformed.Length);
+        var row = Catalog.LoadEmbedded().Single(item => string.Equals(item.Id, "L002", StringComparison.Ordinal));
+        Assert.False(PolicyComparison.Equal(row, malformed, "Disabled on adapters"));
+    }
+
+    /// <summary>Exactly 65,536 canonical SID characters remain an accepted inclusive boundary.</summary>
+    [Fact]
+    public void ExactlySixtyFourKiBCanonicalSidSetRemainsAcceptable()
+    {
+        var first = Enumerable.Range(1, 5_545)
+            .Select(i => "*S-1-5-" + i.ToString(System.Globalization.CultureInfo.InvariantCulture));
+        var finalSid = "*S-1-281474976710655-" + string.Join("-", Enumerable.Repeat("4294967295", 7)) + "-12345";
+        var bounded = string.Join(",", first.Append(finalSid));
+        Assert.Equal(65_536, bounded.Length);
+        var row = Catalog.LoadEmbedded().Single(item => string.Equals(item.Id, "S011", StringComparison.Ordinal));
+        Assert.True(PolicyComparison.Equal(row, bounded, bounded));
+    }
 }
