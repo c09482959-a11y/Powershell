@@ -40,19 +40,7 @@ internal sealed class PreviewRow(CatalogEntry entry, int build) : INotifyPropert
     {
         get => this.selected;
 
-        set
-        {
-            bool admitted = value && this.CanSelect;
-            if (this.selected == admitted)
-            {
-                return;
-            }
-
-            this.selected = admitted;
-            this.Changed();
-            this.Changed(nameof(this.Desired));
-            this.Changed(nameof(this.RowStatus));
-        }
+        set => this.SetSelected(value);
     }
 
     /// <summary>Gets the current policy display value.</summary>
@@ -85,6 +73,20 @@ internal sealed class PreviewRow(CatalogEntry entry, int build) : INotifyPropert
     {
         this.live = value;
         this.Changed(nameof(this.Live));
+        this.Changed(nameof(this.RowStatus));
+    }
+
+    private void SetSelected(bool value)
+    {
+        bool admitted = value && this.CanSelect;
+        if (this.selected == admitted)
+        {
+            return;
+        }
+
+        this.selected = admitted;
+        this.Changed(nameof(this.Selected));
+        this.Changed(nameof(this.Desired));
         this.Changed(nameof(this.RowStatus));
     }
 

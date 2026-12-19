@@ -95,9 +95,27 @@ def analyzers():
 
 def inspect():
     restore()
+    build("-warnaserror")
+    pinned_sdk = json.loads((ROOT / "global.json").read_text(encoding="utf-8"))["sdk"]["version"]
+    discovered = subprocess.run(
+        ["dotnet", "--list-sdks"], text=True, capture_output=True, check=True,
+        encoding="utf-8", errors="replace"
+    )
+    matching = [
+        Path(line[len(pinned_sdk) + 2:-1]) / pinned_sdk / "MSBuild.dll"
+        for line in discovered.stdout.splitlines()
+        if line.startswith(pinned_sdk + " [") and line.endswith("]")
+    ]
+    dotnet_executable = shutil.which("dotnet")
+    if len(matching) != 1 or not matching[0].is_file() or not dotnet_executable:
+        raise RuntimeError("Pinned .NET SDK/MSBuild unavailable for full JetBrains inspection")
     jb = tool("JetBrains.ReSharper.GlobalTools", "2026.3.1", "jb")
     report = RESULTS / "inspect.sarif"
-    run(jb, "inspectcode", SOLUTION, "--format=Sarif", f"--output={report}")
+    run(
+        jb, "inspectcode", SOLUTION, "--format=Sarif", f"--output={report}",
+        "--no-build", "--jobs=2", f"--toolset-path={matching[0]}",
+        f"--dotnetcore={dotnet_executable}", f"--dotnetcoresdk={pinned_sdk}"
+    )
     data = json.loads(report.read_text(encoding="utf-8-sig"))
     runs = data.get("runs", [])
     if not runs:

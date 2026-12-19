@@ -63,19 +63,6 @@ internal sealed partial class MainWindow
         this.UpdateStatus();
     }
 
-    /// <summary>Renders mandatory preflight blockers in the read-only preview independently of optional selection cautions.</summary>
-    /// <param name="preview">The immutable read-only preview and preflight evidence.</param>
-    /// <returns>The visibly labeled read-only dialog contents.</returns>
-    private static string CreatePreviewReport(SelectionPreview preview)
-    {
-        ArgumentNullException.ThrowIfNull(preview);
-        return "Read-only REV008 preview. Managed policy IDs and pending operations are unverified; Apply Hardening and Reset to Windows Defaults remain blocked. Reset is not restoration of previous custom settings." + Environment.NewLine +
-            "Exploit XML remains independent. Selected: " + preview.Items.Count.ToString(System.Globalization.CultureInfo.CurrentCulture) + Environment.NewLine + Environment.NewLine +
-            "Mandatory preflight blockers:" + Environment.NewLine + string.Join(Environment.NewLine, preview.Blockers) + Environment.NewLine + Environment.NewLine +
-            "Selection cautions:" + Environment.NewLine + string.Join(Environment.NewLine, preview.Warnings) + Environment.NewLine + Environment.NewLine +
-            string.Join(Environment.NewLine, preview.Items.Select(r => $"{r.Id} {r.Label} [{r.Status}] Current: {r.Current}; Desired: {r.Desired}"));
-    }
-
     // Compiled WPF construction and selection smoke test, without displaying a window or scanning.
 
     /// <summary>Checks compiled WPF construction and article bindings without showing the window or scanning live policy.</summary>
@@ -127,6 +114,19 @@ string.Equals(popup.ArticleText, this.help.Find(row.Entry.Id)!.Article, StringCo
         this.FilterBox.Text = string.Empty;
         this.view.SortDescriptions.Clear();
         this.CheckPreviewGuideAndNavigation(Require);
+    }
+
+    /// <summary>Renders mandatory preflight blockers in the read-only preview independently of optional selection cautions.</summary>
+    /// <param name="preview">The immutable read-only preview and preflight evidence.</param>
+    /// <returns>The visibly labeled read-only dialog contents.</returns>
+    private static string CreatePreviewReport(SelectionPreview preview)
+    {
+        ArgumentNullException.ThrowIfNull(preview);
+        return "Read-only REV008 preview. Managed policy IDs and pending operations are unverified; Apply Hardening and Reset to Windows Defaults remain blocked. Reset is not restoration of previous custom settings." + Environment.NewLine +
+            "Exploit XML remains independent. Selected: " + preview.Items.Count.ToString(System.Globalization.CultureInfo.CurrentCulture) + Environment.NewLine + Environment.NewLine +
+            "Mandatory preflight blockers:" + Environment.NewLine + string.Join(Environment.NewLine, preview.Blockers) + Environment.NewLine + Environment.NewLine +
+            "Selection cautions:" + Environment.NewLine + string.Join(Environment.NewLine, preview.Warnings) + Environment.NewLine + Environment.NewLine +
+            string.Join(Environment.NewLine, preview.Items.Select(r => $"{r.Id} {r.Label} [{r.Status}] Current: {r.Current}; Desired: {r.Desired}"));
     }
 
     /// <summary>Reads one independent catalog row using pre-captured policy sources; never mutates host policy.</summary>
