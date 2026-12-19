@@ -159,10 +159,10 @@ public sealed class MutationStreamContracts
             var parsing = MutationEnvelopeWireParser.ParseAsync(source, stop.Token);
             try
             {
-                await source.Started.WaitAsync(TimeSpan.FromSeconds(5));
+                await source.Started.WaitAsync(TimeSpan.FromSeconds(5), CancellationToken.None);
                 await stop.CancelAsync();
                 await Assert.ThrowsAnyAsync<OperationCanceledException>(
-                    () => parsing.WaitAsync(TimeSpan.FromSeconds(5)));
+                    () => parsing.WaitAsync(TimeSpan.FromSeconds(5), CancellationToken.None));
             }
             finally
             {

@@ -93,7 +93,7 @@ public sealed class ManagedIdJournalCapacityContracts
         var state = new ManagedIdJournal(Guid.NewGuid(), 9, phase, [id], [id]);
         var result = ManagedIdJournalCodec.Decode(ManagedIdJournalCodec.Encode(state));
         Assert.Equal(phase, result.Phase);
-        Assert.Equal(new[] { id }, result.RequestedIds);
+        Assert.Equal<string>([id], result.RequestedIds, StringComparer.Ordinal);
     }
 
     /// <summary>Committed state can contain an empty request without implying a new mutation.</summary>

@@ -21,7 +21,7 @@ public sealed class ManagedIdJournalMutatingCollectionContracts
         byte[] serialized = ManagedIdJournalCodec.Encode(journal);
         string encoded = Encoding.UTF8.GetString(serialized);
         Assert.DoesNotContain("X999", encoded, StringComparison.Ordinal);
-        Assert.Equal(new[] { original }, ManagedIdJournalCodec.Decode(serialized).ManagedIds);
+        Assert.Equal<string>([original], ManagedIdJournalCodec.Decode(serialized).ManagedIds, StringComparer.Ordinal);
     }
 
     private sealed class PassDependentIdentityList(string firstIdentity, string secondIdentity)

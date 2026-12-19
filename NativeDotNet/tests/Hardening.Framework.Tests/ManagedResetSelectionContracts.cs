@@ -20,7 +20,7 @@ public sealed class ManagedResetSelectionContracts
         };
         var selected = new HashSet<string>(StringComparer.Ordinal) { catalog[9].Id, catalog[1].Id };
         var scoped = DefaultResetMapping.ForManagedSelection(catalog, managed, selected);
-        Assert.Equal(new[] { catalog[1].Id, catalog[9].Id }, scoped.Select(x => x.Control.Id), StringComparer.Ordinal);
+        Assert.Equal<string>([catalog[1].Id, catalog[9].Id], scoped.Select(x => x.Control.Id), StringComparer.Ordinal);
         Assert.All(scoped, x => Assert.False(x.CanReset));
         Assert.All(scoped, x => Assert.Null(x.VerifiedDefaultPolicyState));
         Assert.All(scoped, x => Assert.Null(x.VerifiedDefaultEffectiveState));
