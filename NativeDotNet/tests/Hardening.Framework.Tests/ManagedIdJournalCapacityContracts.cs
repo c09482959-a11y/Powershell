@@ -66,7 +66,7 @@ public sealed class ManagedIdJournalCapacityContracts
     public void IdlePhaseNeverRetainsRequestedWork()
     {
         string id = Catalog.LoadEmbedded()[0].Id;
-        var state = new ManagedIdJournal(Guid.NewGuid(), 1, "Idle", new[] { id }, new[] { id });
+        var state = new ManagedIdJournal(Guid.NewGuid(), 1, "Idle", [id], [id]);
         var error = Assert.Throws<InvalidDataException>(() => ManagedIdJournalCodec.Encode(state));
         Assert.Equal("Managed-ID journal request exceeds its managed scope.", error.Message);
     }
@@ -79,7 +79,7 @@ public sealed class ManagedIdJournalCapacityContracts
     public void ActivePhasesRequireAnExplicitRequestedScope(string phase)
     {
         string id = Catalog.LoadEmbedded()[0].Id;
-        var state = new ManagedIdJournal(Guid.NewGuid(), 1, phase, new[] { id }, Array.Empty<string>());
+        var state = new ManagedIdJournal(Guid.NewGuid(), 1, phase, [id], Array.Empty<string>());
         var error = Assert.Throws<InvalidDataException>(() => ManagedIdJournalCodec.Encode(state));
         Assert.Equal("Managed-ID journal request exceeds its managed scope.", error.Message);
     }
@@ -92,7 +92,7 @@ public sealed class ManagedIdJournalCapacityContracts
     public void ActivePhasesRoundTripWithOneRequestedManagedPolicy(string phase)
     {
         string id = Catalog.LoadEmbedded()[0].Id;
-        var state = new ManagedIdJournal(Guid.NewGuid(), 9, phase, new[] { id }, new[] { id });
+        var state = new ManagedIdJournal(Guid.NewGuid(), 9, phase, [id], [id]);
         var result = ManagedIdJournalCodec.Decode(ManagedIdJournalCodec.Encode(state));
         Assert.Equal(phase, result.Phase);
         Assert.Equal(new[] { id }, result.RequestedIds);
@@ -113,7 +113,7 @@ public sealed class ManagedIdJournalCapacityContracts
     public void DuplicateRequestedIdsCannotBeHiddenByValidManagedSet()
     {
         var ids = Catalog.LoadEmbedded().Take(2).Select(x => x.Id).ToArray();
-        var state = new ManagedIdJournal(Guid.NewGuid(), 1, "Prepared", ids, new[] { ids[0], ids[0] });
+        var state = new ManagedIdJournal(Guid.NewGuid(), 1, "Prepared", ids, [ids[0], ids[0]]);
         var error = Assert.Throws<InvalidDataException>(() => ManagedIdJournalCodec.Encode(state));
         Assert.Equal("Managed-ID journal identities must be unique canonical ordered IDs.", error.Message);
     }

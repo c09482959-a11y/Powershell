@@ -110,7 +110,7 @@ public sealed class ManagedIdJournalDiagnosticContracts
     public void NullPolicyElementHasStableDiagnostic()
     {
         string id = Catalog.LoadEmbedded()[0].Id;
-        var source = new ManagedIdJournal(Guid.NewGuid(), 1, "Idle", new[] { id }, Array.Empty<string>());
+        var source = new ManagedIdJournal(Guid.NewGuid(), 1, "Idle", [id], Array.Empty<string>());
         string json = Encoding.UTF8.GetString(ManagedIdJournalCodec.Encode(source));
         char q = (char)34;
         string forged = json.Replace($"{q}{id}{q}", "null", StringComparison.Ordinal);
