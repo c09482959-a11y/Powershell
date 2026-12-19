@@ -2,7 +2,7 @@
 // Copyright (c) Windows Security Hardening. All rights reserved.
 // </copyright>
 
-namespace Hardening.Benchmarks;
+namespace Hardening.BenchmarkWorkloads;
 
 using BenchmarkDotNet.Attributes;
 using Hardening.Domain;
