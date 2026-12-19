@@ -5,10 +5,6 @@
 namespace Hardening.Framework.Tests;
 
 using System.Security.Cryptography;
-using Hardening.Application;
-using Hardening.Domain;
-using Hardening.Persistence;
-using Hardening.Windows;
 using Xunit;
 
 /// <summary>Validates separately authenticated journal and snapshot evidence without host mutation.</summary>

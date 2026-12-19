@@ -6,7 +6,6 @@ namespace Hardening.Framework.Tests;
 
 using System.Text;
 using System.Text.Json.Nodes;
-using Hardening.Domain;
 using Xunit;
 
 /// <summary>Checks rejection of inconsistent offline help documents and complete catalog lookup.</summary>

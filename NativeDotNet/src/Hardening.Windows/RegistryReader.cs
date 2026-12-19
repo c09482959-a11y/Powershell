@@ -9,7 +9,6 @@ using System.Collections.Frozen;
 using System.Globalization;
 using System.Security;
 using System.Security.Principal;
-using Hardening.Domain;
 using Microsoft.Win32;
 
 /// <summary>Provides read-only registry observations and supported value formatting.</summary>

@@ -4,7 +4,6 @@
 
 namespace Hardening.Framework.Tests;
 
-using Hardening.Domain;
 using Xunit;
 
 /// <summary>Tests read-only preflight with incomplete, conflicting or malformed observations.</summary>

@@ -9,10 +9,6 @@ using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
-using Hardening.Application;
-using Hardening.Domain;
-using Hardening.Persistence;
-using Hardening.Windows;
 
 /// <summary>Hosts the read-only catalog preview, navigation and offline help workflows.</summary>
 internal sealed partial class MainWindow

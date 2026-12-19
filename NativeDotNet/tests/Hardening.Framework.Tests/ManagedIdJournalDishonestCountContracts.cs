@@ -5,8 +5,6 @@
 namespace Hardening.Framework.Tests;
 
 using System.Collections;
-using Hardening.Domain;
-using Hardening.Persistence;
 using Xunit;
 
 /// <summary>Malicious collection metadata cannot hide an excessive enumerated policy scope.</summary>

@@ -5,7 +5,6 @@
 namespace Hardening.Framework.Tests;
 
 using System.Text;
-using Hardening.Persistence;
 using Xunit;
 
 /// <summary>Untrusted JSON primitive types must fail closed with bounded data diagnostics.</summary>

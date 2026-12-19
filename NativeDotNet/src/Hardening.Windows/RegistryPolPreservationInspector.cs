@@ -7,7 +7,6 @@ namespace Hardening.Windows;
 using System.Buffers.Binary;
 using System.Collections.ObjectModel;
 using System.Text;
-using Hardening.Domain;
 
 /// <summary>Read-only structural and byte-preservation inspection of a proposed Registry.pol replacement.</summary>
 public static class RegistryPolPreservationInspector

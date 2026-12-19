@@ -4,7 +4,6 @@
 
 namespace Hardening.Framework.Tests;
 
-using Hardening.Domain;
 using Xunit;
 
 /// <summary>Mutation-driven diagnostics for fail-closed selected Windows-default reset planning.</summary>

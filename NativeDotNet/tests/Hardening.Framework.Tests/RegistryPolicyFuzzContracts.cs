@@ -4,8 +4,6 @@
 
 namespace Hardening.Framework.Tests;
 
-using Hardening.Domain;
-using Hardening.Windows;
 using Xunit;
 
 /// <summary>Deterministic malformed Registry.pol parsing without policy writes.</summary>

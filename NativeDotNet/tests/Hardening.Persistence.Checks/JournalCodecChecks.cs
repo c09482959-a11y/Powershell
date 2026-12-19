@@ -6,8 +6,6 @@ namespace Hardening.Persistence.Checks;
 
 using System.Text;
 using System.Text.Json;
-using Hardening.Domain;
-using Hardening.Persistence;
 
 /// <summary>Contains checks for journal serialization and isolated persistence round trips.</summary>
 internal static class JournalCodecChecks

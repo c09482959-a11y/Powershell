@@ -1,1 +1,8 @@
-<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><TargetFramework>net10.0-windows</TargetFramework><OutputType>WinExe</OutputType><UseWPF>true</UseWPF><AssemblyName>WindowsSecurityHardening.Preview</AssemblyName><Version>7.0.0-preview.24</Version></PropertyGroup><ItemGroup><ProjectReference Include="../Hardening.Domain/Hardening.Domain.csproj"/><ProjectReference Include="../Hardening.Application/Hardening.Application.csproj"/><ProjectReference Include="../Hardening.Windows/Hardening.Windows.csproj"/><ProjectReference Include="../Hardening.Persistence/Hardening.Persistence.csproj"/></ItemGroup></Project>
+<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><TargetFramework>net10.0-windows</TargetFramework><OutputType>WinExe</OutputType><UseWPF>true</UseWPF><AssemblyName>WindowsSecurityHardening.Preview</AssemblyName><Version>7.0.0-preview.24</Version></PropertyGroup><ItemGroup><ProjectReference Include="../Hardening.Domain/Hardening.Domain.csproj"/><ProjectReference Include="../Hardening.Application/Hardening.Application.csproj"/><ProjectReference Include="../Hardening.Windows/Hardening.Windows.csproj"/><ProjectReference Include="../Hardening.Persistence/Hardening.Persistence.csproj"/></ItemGroup>
+  <ItemGroup>
+    <Using Include="Hardening.Application" />
+    <Using Include="Hardening.Domain" />
+    <Using Include="Hardening.Persistence" />
+    <Using Include="Hardening.Windows" />
+  </ItemGroup>
+</Project>

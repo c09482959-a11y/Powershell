@@ -4,9 +4,6 @@
 
 namespace Hardening.Windows.Checks;
 
-using Hardening.Domain;
-using Hardening.Windows;
-
 /// <summary>Contains checks for audit report parsing, reconciliation and incomplete observations.</summary>
 internal static class AuditReportChecks
 {

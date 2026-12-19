@@ -5,10 +5,6 @@
 namespace Hardening.Framework.Tests;
 
 using System.Security.Cryptography;
-using Hardening.Application;
-using Hardening.Domain;
-using Hardening.Persistence;
-using Hardening.Windows;
 using Xunit;
 
 /// <summary>Tests non-authorizing reconciliation of encrypted and authenticated in-memory policy evidence.</summary>

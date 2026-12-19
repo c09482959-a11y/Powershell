@@ -5,8 +5,6 @@
 namespace Hardening.Persistence.Checks;
 
 using System.Security.Cryptography;
-using Hardening.Domain;
-using Hardening.Persistence;
 
 /// <summary>Contains checks for independent anchor validation and pending journal classification.</summary>
 internal static class JournalAnchorChecks

@@ -4,7 +4,6 @@
 
 namespace Hardening.Framework.Tests;
 
-using Hardening.Domain;
 using Xunit;
 
 /// <summary>Proves exact argument and malformed identity checks in the non-authorizing preview.</summary>

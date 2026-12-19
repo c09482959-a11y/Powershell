@@ -4,8 +4,6 @@
 
 namespace Hardening.Framework.Tests;
 
-using Hardening.Domain;
-using Hardening.Windows;
 using Xunit;
 
 /// <summary>Checks read-only parser and observation distinctions using synthetic inputs.</summary>

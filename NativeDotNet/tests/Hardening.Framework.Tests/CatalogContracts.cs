@@ -6,7 +6,6 @@ namespace Hardening.Framework.Tests;
 
 using System.Collections.Frozen;
 using System.Text;
-using Hardening.Domain;
 using Xunit;
 
 /// <summary>Checks the catalog selection, numeric representation and flat input contracts.</summary>

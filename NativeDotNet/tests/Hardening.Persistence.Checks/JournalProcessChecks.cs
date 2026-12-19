@@ -6,8 +6,6 @@ namespace Hardening.Persistence.Checks;
 
 using System.Diagnostics;
 using System.Security.Cryptography;
-using Hardening.Domain;
-using Hardening.Persistence;
 
 /// <summary>Contains checks for isolated journal process fixture coordination and durable evidence.</summary>
 internal static class JournalProcessChecks

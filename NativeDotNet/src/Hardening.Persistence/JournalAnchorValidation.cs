@@ -5,7 +5,6 @@
 namespace Hardening.Persistence;
 
 using System.Security.Cryptography;
-using Hardening.Domain;
 
 /// <summary>Compares journal evidence with a supplied anchor without establishing the trustworthiness of that anchor.</summary>
 public static class JournalAnchorValidation

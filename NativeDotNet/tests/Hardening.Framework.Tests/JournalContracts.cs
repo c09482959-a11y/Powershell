@@ -7,9 +7,6 @@ namespace Hardening.Framework.Tests;
 using System.Reflection;
 using System.Security.Cryptography;
 using System.Text.Json;
-using Hardening.Domain;
-using Hardening.Persistence;
-using Hardening.Windows;
 using Xunit;
 
 /// <summary>Checks journal transition and integrity contracts using isolated fixtures.</summary>

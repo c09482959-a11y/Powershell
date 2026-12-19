@@ -6,8 +6,6 @@ namespace Hardening.Framework.Tests;
 
 using System.Collections;
 using System.Text;
-using Hardening.Domain;
-using Hardening.Persistence;
 using Xunit;
 
 /// <summary>Adversarial in-memory collection cannot change a journal's IDs after validation.</summary>

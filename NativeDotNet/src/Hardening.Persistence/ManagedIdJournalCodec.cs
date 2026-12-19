@@ -6,7 +6,6 @@ namespace Hardening.Persistence;
 
 using System.Text;
 using System.Text.Json;
-using Hardening.Domain;
 
 /// <summary>
 /// Parses minimal typed state without original values. Serialization never establishes trusted

@@ -4,8 +4,6 @@
 
 using System.Text;
 using System.Xml;
-using Hardening.Domain;
-using Hardening.Persistence;
 using Hardening.Persistence.Checks;
 
 if (args.Length > 0 && string.Equals(args[0], "--journal-process-fixture", StringComparison.Ordinal))

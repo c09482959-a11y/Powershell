@@ -4,8 +4,6 @@
 
 namespace Hardening.Windows.Checks;
 
-using Hardening.Windows;
-
 /// <summary>Contains checks for local feature and adapter observation decoding.</summary>
 internal static class LocalFeatureChecks
 {

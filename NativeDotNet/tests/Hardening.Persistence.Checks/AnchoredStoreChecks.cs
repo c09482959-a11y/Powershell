@@ -5,8 +5,6 @@
 namespace Hardening.Persistence.Checks;
 
 using System.Security.Cryptography;
-using Hardening.Domain;
-using Hardening.Persistence;
 
 /// <summary>Contains checks for anchored journal storage, generation advancement and reopening.</summary>
 internal static class AnchoredStoreChecks

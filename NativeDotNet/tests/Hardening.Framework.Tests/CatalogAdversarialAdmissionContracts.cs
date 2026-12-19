@@ -7,7 +7,6 @@ namespace Hardening.Framework.Tests;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using Hardening.Domain;
 using Xunit;
 
 /// <summary>Rejects malformed catalog security records without changing machine policy.</summary>

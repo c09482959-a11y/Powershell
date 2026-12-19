@@ -5,8 +5,6 @@
 namespace Hardening.Application;
 
 using System.Security.Cryptography;
-using Hardening.Domain;
-using Hardening.Persistence;
 
 /// <summary>
 /// Correlates independently supplied authenticated policy evidence, journal phase and

@@ -6,7 +6,6 @@ namespace Hardening.Persistence;
 
 using System.Buffers.Binary;
 using System.Security.Cryptography;
-using Hardening.Domain;
 
 // The caller must supply a protected key and independently trusted operation/generation.
 // No key storage or rollback protection is supplied by this codec.

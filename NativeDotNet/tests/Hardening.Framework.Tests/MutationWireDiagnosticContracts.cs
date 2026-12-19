@@ -6,8 +6,6 @@ namespace Hardening.Framework.Tests;
 
 using System.Text;
 using System.Text.Json;
-using Hardening.Domain;
-using Hardening.Privileged;
 using Xunit;
 
 /// <summary>Ensures bounded untrusted input fails with stable and non-leaking diagnostics.</summary>

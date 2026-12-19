@@ -6,7 +6,6 @@ namespace Hardening.Persistence;
 
 using System.Buffers.Binary;
 using System.Security.Cryptography;
-using Hardening.Domain;
 
 /// <summary>
 /// Authenticates and encrypts an exact Registry.pol snapshot with an externally supplied

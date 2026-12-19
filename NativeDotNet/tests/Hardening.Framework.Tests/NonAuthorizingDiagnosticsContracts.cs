@@ -4,7 +4,6 @@
 
 namespace Hardening.Framework.Tests;
 
-using Hardening.Application;
 using Xunit;
 
 /// <summary>Checks that all read-only engineering observations have no mutation authority.</summary>

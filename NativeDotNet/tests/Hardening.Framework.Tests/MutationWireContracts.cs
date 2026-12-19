@@ -6,8 +6,6 @@ namespace Hardening.Framework.Tests;
 
 using System.Text;
 using System.Text.Json;
-using Hardening.Domain;
-using Hardening.Privileged;
 using Xunit;
 
 /// <summary>Exercises the bounded untrusted JSON operation envelope without policy mutations.</summary>

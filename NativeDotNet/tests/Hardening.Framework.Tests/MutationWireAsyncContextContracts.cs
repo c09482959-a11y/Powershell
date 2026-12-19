@@ -5,8 +5,6 @@
 namespace Hardening.Framework.Tests;
 
 using System.Text.Json;
-using Hardening.Domain;
-using Hardening.Privileged;
 using Xunit;
 
 /// <summary>Tests native untrusted stream continuation isolation and immediate cancellation.</summary>

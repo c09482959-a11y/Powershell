@@ -8,7 +8,6 @@ using System.Collections.Frozen;
 
 using System.Xml;
 using System.Xml.Linq;
-using Hardening.Domain;
 
 /// <summary>Provides inspection of the supported legacy state document structure.</summary>
 public static class LegacyStateInspection

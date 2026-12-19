@@ -4,7 +4,6 @@
 
 namespace Hardening.Framework.Tests;
 
-using Hardening.Domain;
 using Xunit;
 
 /// <summary>Independently checks the full original policy catalog remains fail-closed until qualification.</summary>

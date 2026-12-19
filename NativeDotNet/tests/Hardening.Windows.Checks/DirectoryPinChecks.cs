@@ -5,7 +5,6 @@
 namespace Hardening.Windows.Checks;
 
 using System.ComponentModel;
-using Hardening.Windows;
 
 /// <summary>Contains checks for isolated directory pin and bounded file read fixtures.</summary>
 internal static class DirectoryPinChecks

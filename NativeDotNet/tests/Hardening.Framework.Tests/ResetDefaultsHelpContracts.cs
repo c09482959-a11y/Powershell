@@ -4,7 +4,6 @@
 
 namespace Hardening.Framework.Tests;
 
-using Hardening.Domain;
 using Xunit;
 
 /// <summary>Checks REV009 help wording without mistaking source authenticity for semantic approval.</summary>

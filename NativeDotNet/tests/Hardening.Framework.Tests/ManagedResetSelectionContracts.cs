@@ -4,7 +4,6 @@
 
 namespace Hardening.Framework.Tests;
 
-using Hardening.Domain;
 using Xunit;
 
 /// <summary>REV008 guarded selected-reset scope contracts without native policy mutations.</summary>

@@ -6,7 +6,6 @@ namespace Hardening.Persistence;
 
 using System.Xml;
 using System.Xml.Linq;
-using Hardening.Domain;
 
 /// <summary>Inspects supported complex prior records from legacy state data.</summary>
 public static class LegacyComplexPrior

@@ -5,8 +5,6 @@
 namespace Hardening.Windows.Checks;
 
 using System.Text;
-using Hardening.Domain;
-using Hardening.Windows;
 
 /// <summary>Contains checks for audit flag and hosts observation parsing fixtures.</summary>
 internal static class AuditHostsChecks

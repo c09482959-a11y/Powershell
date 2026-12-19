@@ -8,7 +8,6 @@ using System.Collections.Frozen;
 
 using System.Globalization;
 using System.Runtime.InteropServices;
-using Hardening.Domain;
 
 /// <summary>Provides read-only observations of system audit subcategory policy.</summary>
 public static class AuditPolicyReader

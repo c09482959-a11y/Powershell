@@ -6,9 +6,6 @@ namespace Hardening.Framework.Tests;
 
 using System.Buffers.Binary;
 using System.Security.Cryptography;
-using Hardening.Domain;
-using Hardening.Persistence;
-using Hardening.Windows;
 using Xunit;
 
 /// <summary>Tests the in-memory encrypted snapshot shape without trusted machine keys or policy writes.</summary>

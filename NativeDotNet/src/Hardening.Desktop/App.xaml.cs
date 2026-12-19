@@ -5,8 +5,6 @@
 namespace Hardening.Desktop;
 
 using System.Windows;
-using Hardening.Domain;
-using Hardening.Persistence;
 
 /// <summary>Hosts the WPF engineering preview and its explicit self-check entry points.</summary>
 internal sealed partial class App

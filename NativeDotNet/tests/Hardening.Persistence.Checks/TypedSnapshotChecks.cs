@@ -5,8 +5,6 @@
 namespace Hardening.Persistence.Checks;
 
 using System.Text;
-using Hardening.Domain;
-using Hardening.Persistence;
 
 /// <summary>Contains checks for typed snapshot width, absence and collection representation.</summary>
 internal static class TypedSnapshotChecks

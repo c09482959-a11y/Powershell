@@ -5,9 +5,6 @@
 namespace Hardening.Application;
 
 using System.Security.Cryptography;
-using Hardening.Domain;
-using Hardening.Persistence;
-using Hardening.Windows;
 
 /// <summary>
 /// Constructs deterministic in-memory policy candidates and per-control recovery

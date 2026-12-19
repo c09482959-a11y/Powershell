@@ -15,4 +15,11 @@
     <ProjectReference Include="../../src/Hardening.Persistence/Hardening.Persistence.csproj" />
     <ProjectReference Include="../../src/Hardening.Windows/Hardening.Windows.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <Using Include="Hardening.Application" />
+    <Using Include="Hardening.Domain" />
+    <Using Include="Hardening.Persistence" />
+    <Using Include="Hardening.Privileged" />
+    <Using Include="Hardening.Windows" />
+  </ItemGroup>
 </Project>

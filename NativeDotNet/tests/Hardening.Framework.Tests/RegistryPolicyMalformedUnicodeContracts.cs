@@ -5,7 +5,6 @@
 namespace Hardening.Framework.Tests;
 
 using System.Text;
-using Hardening.Windows;
 using Xunit;
 
 /// <summary>Rejects malformed UTF-16 Registry.pol evidence using the documented parser exception contract.</summary>

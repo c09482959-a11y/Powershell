@@ -7,4 +7,9 @@
     <ProjectReference Include="../Hardening.Windows/Hardening.Windows.csproj" />
     <ProjectReference Include="../Hardening.Persistence/Hardening.Persistence.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <Using Include="Hardening.Domain" />
+    <Using Include="Hardening.Persistence" />
+    <Using Include="Hardening.Windows" />
+  </ItemGroup>
 </Project>

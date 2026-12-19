@@ -6,8 +6,6 @@ namespace Hardening.Framework.Tests;
 
 using System.Buffers.Binary;
 using System.Text;
-using Hardening.Domain;
-using Hardening.Windows;
 using Xunit;
 
 /// <summary>Independent fail-closed tests for in-memory Registry.pol preservation preflight.</summary>

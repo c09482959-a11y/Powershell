@@ -6,7 +6,6 @@ namespace Hardening.Windows;
 
 using System.Collections.Frozen;
 using System.Text;
-using Hardening.Domain;
 
 /// <summary>Provides read-only observations of local registry policy data.</summary>
 public sealed class LocalPolicyReader

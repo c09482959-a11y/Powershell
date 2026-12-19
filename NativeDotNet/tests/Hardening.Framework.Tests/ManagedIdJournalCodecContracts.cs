@@ -5,8 +5,6 @@
 namespace Hardening.Framework.Tests;
 
 using System.Text;
-using Hardening.Domain;
-using Hardening.Persistence;
 using Xunit;
 
 /// <summary>Typed minimal journal behavior before protected storage or privileged writes exist.</summary>

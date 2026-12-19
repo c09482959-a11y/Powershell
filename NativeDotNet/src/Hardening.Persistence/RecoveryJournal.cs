@@ -5,7 +5,6 @@
 namespace Hardening.Persistence;
 
 using System.Collections.ObjectModel;
-using Hardening.Domain;
 
 /// <summary>Represents immutable recorded recovery-step evidence, not authorization to modify policy.</summary>
 public sealed record RecoveryJournal

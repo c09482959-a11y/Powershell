@@ -5,8 +5,6 @@
 namespace Hardening.Persistence.Checks;
 
 using System.Security.Cryptography;
-using Hardening.Domain;
-using Hardening.Persistence;
 
 /// <summary>Contains checks for serialization of concurrent advancement in an isolated journal fixture.</summary>
 internal static class JournalThreadChecks

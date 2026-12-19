@@ -5,8 +5,6 @@
 namespace Hardening.Framework.Tests;
 
 using System.Text.Json;
-using Hardening.Domain;
-using Hardening.Privileged;
 using Xunit;
 
 /// <summary>Deterministic adversarial checks of untrusted operation inputs without policy writes.</summary>

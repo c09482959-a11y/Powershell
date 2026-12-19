@@ -5,8 +5,6 @@
 namespace Hardening.Framework.Tests;
 
 using System.Text;
-using Hardening.Domain;
-using Hardening.Persistence;
 using Xunit;
 
 /// <summary>Adversarial persisted wire data must be rejected without granting trusted state authority.</summary>
