@@ -58,12 +58,13 @@ public static class DefaultResetMapping
     {
         ValidateOriginal(catalog);
         ArgumentNullException.ThrowIfNull(managedIds);
-        if (managedIds.Any(id => !OriginalById.ContainsKey(id)))
+        var managed = managedIds.ToHashSet(StringComparer.Ordinal);
+        if (managed.Any(id => string.IsNullOrEmpty(id) || !OriginalById.ContainsKey(id)))
         {
             throw new InvalidDataException("Reset scope includes a noncanonical managed policy identity.");
         }
 
-        return Array.AsReadOnly(catalog.Where(row => managedIds.Contains(row.Id)).Select(Inspect).ToArray());
+        return Array.AsReadOnly(catalog.Where(row => managed.Contains(row.Id)).Select(Inspect).ToArray());
     }
 
     /// <summary>Projects an explicitly chosen subset without ever extending the protected managed scope.</summary>
@@ -79,12 +80,14 @@ public static class DefaultResetMapping
         // Validate the entire protected managed set, including IDs not selected, before reducing scope.
         var managed = ForManaged(catalog, managedIds);
         ArgumentNullException.ThrowIfNull(selectedIds);
-        if (selectedIds.Any(id => !OriginalById.ContainsKey(id) || !managedIds.Contains(id)))
+        var selected = selectedIds.ToHashSet(StringComparer.Ordinal);
+        var admitted = managed.Select(item => item.Control.Id).ToHashSet(StringComparer.Ordinal);
+        if (selected.Any(id => string.IsNullOrEmpty(id) || !admitted.Contains(id)))
         {
             throw new InvalidDataException("Selected reset scope includes an unknown or unmanaged policy identity.");
         }
 
-        return Array.AsReadOnly(managed.Where(item => selectedIds.Contains(item.Control.Id)).ToArray());
+        return Array.AsReadOnly(managed.Where(item => selected.Contains(item.Control.Id)).ToArray());
     }
 
     private static void ValidateOriginal(IReadOnlyList<CatalogEntry> catalog)
