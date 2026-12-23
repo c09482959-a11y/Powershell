@@ -18,7 +18,7 @@ public sealed class ExplicitReadOnlyCatalogReportExportContracts
             string target = Path.Combine(directory, "unknown.html");
             ExplicitReadOnlyCatalogReportExport.SaveNew(target, Catalog.LoadEmbedded(), "HTML");
             string html = File.ReadAllText(target);
-            Assert.Equal(342, html.Split("<tr><td>", StringSplitOptions.None).Length - 1);
+            Assert.Equal(342, html.Split("<tr><td>").Length - 1);
             Assert.Contains("No effective compliance or enforcement is certified.", html, StringComparison.Ordinal);
             Assert.Contains("Unknown", html, StringComparison.Ordinal);
             Assert.DoesNotContain("<script", html, StringComparison.OrdinalIgnoreCase);

@@ -221,7 +221,7 @@ public sealed class IsolatedLegacyPreferenceMigrationContracts
 
             // Initialize only the disposable lock file; leave encrypted destination absent.
             using (
-                var gate = new FileStream(
+                new FileStream(
                     Path.Combine(directory, GateName),
                     FileMode.OpenOrCreate,
                     FileAccess.ReadWrite,

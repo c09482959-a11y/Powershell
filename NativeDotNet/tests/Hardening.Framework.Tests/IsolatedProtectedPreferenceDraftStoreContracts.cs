@@ -146,7 +146,7 @@ public sealed class IsolatedProtectedPreferenceDraftStoreContracts
             var draft = ApplicationPreferencePreviewCodec.Defaults();
             store.Save(draft, first, Guid.Empty);
             using (
-                var held = new FileStream(
+                new FileStream(
                     Path.Combine(directory, GateName),
                     FileMode.Open,
                     FileAccess.ReadWrite,

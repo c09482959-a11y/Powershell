@@ -24,7 +24,7 @@ public sealed class ReadOnlyDefenderAsrProviderBoundsContracts
     {
         object actions = kind switch
         {
-            "int" => new int[] { 1 },
+            "int" => new[] { 1 },
             "byte" => new byte[] { 1 },
             "ushort" => new ushort[] { 1 },
             "uint" => new uint[] { 1 },
@@ -78,10 +78,10 @@ public sealed class ReadOnlyDefenderAsrProviderBoundsContracts
         {
             "null" => null,
             "string" => new[] { "1" },
-            "negative" => new int[] { -1 },
-            "overflow" => new uint[] { uint.MaxValue },
-            "mismatch" => new int[] { 1, 2 },
-            "duplicate" => new int[] { 1, 1 },
+            "negative" => new[] { -1 },
+            "overflow" => new[] { uint.MaxValue },
+            "mismatch" => new[] { 1, 2 },
+            "duplicate" => new[] { 1, 1 },
             _ => throw new InvalidOperationException("Unknown test action shape."),
         };
         string[] ids = string.Equals(kind, "duplicate", StringComparison.Ordinal) ? [First, First] : [First];

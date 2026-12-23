@@ -117,7 +117,7 @@ public sealed class ApplicationPreferenceDraftFileStoreContracts
             var store = new ApplicationPreferenceDraftFileStore(directory);
             var initial = ApplicationPreferencePreviewCodec.Defaults();
             store.Save(initial);
-            using (var competing = new FileStream(
+            using (new FileStream(
                 Path.Combine(directory, ".application-preferences.lock"),
                 FileMode.Open,
                 FileAccess.ReadWrite,
