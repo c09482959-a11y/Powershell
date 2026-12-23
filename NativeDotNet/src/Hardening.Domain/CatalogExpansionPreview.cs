@@ -4,7 +4,6 @@
 
 namespace Hardening.Domain;
 
-
 /// <summary>
 /// Read-only evidence from an additive catalog candidate. It never grants policy
 /// selection, Windows-default reset or privileged mutation authority.

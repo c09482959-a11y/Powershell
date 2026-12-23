@@ -4,7 +4,6 @@
 
 namespace Hardening.Domain;
 
-
 /// <summary>A non-authorizing bounded read-only source row, not a security-compliance conclusion.</summary>
 /// <param name="Id">Source-bound control identity.</param>
 /// <param name="Label">Original human-readable control label.</param>

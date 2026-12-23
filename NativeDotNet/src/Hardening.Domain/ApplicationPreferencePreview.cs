@@ -4,7 +4,6 @@
 
 namespace Hardening.Domain;
 
-
 /// <summary>Validated, non-authorizing in-memory application preference draft.</summary>
 /// <remarks>Not persisted, activated, or allowed to modify broker, policy, snapshots or host configuration.</remarks>
 /// <param name="SchemaVersion">Fixed version of the inert application-preference schema.</param>
