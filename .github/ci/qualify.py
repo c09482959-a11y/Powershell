@@ -477,6 +477,39 @@ def mutation():
     # This does not claim whole-product VQ03 MUTATION_QUALIFIED.
 
 
+def locked_windows_ilverify_references(native_root, nuget_root):
+    """Resolve exact versions of the two Windows-only IL references from the lock."""
+    path = native_root / "src/Hardening.Windows/packages.lock.json"
+    lock = json.loads(path.read_text(encoding="utf-8-sig"))
+    targets = lock.get("dependencies", {})
+    if set(targets) != {"net10.0-windows7.0"}:
+        raise RuntimeError("Unexpected locked Windows target population")
+    deps = targets["net10.0-windows7.0"]
+    expected = ("System.Management", "System.CodeDom")
+    refs = []
+    for name in expected:
+        item = deps.get(name)
+        if not isinstance(item, dict):
+            raise RuntimeError("Missing locked ILVerify reference: " + name)
+        version = item.get("resolved")
+        if not isinstance(version, str) or not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", version):
+            raise RuntimeError("Invalid locked ILVerify version: " + name)
+        package = nuget_root / name.casefold() / version
+        variants = (
+            package / "runtimes/win/lib/net10.0" / (name + ".dll"),
+            package / "lib/net10.0" / (name + ".dll"),
+        )
+        selected = next((p for p in variants if p.is_file()), None)
+        if selected is None:
+            raise RuntimeError("Locked ILVerify dependency not restored: " + name)
+        if name == "System.Management" and item.get("dependencies", {}).get("System.CodeDom") != deps["System.CodeDom"].get("resolved"):
+            raise RuntimeError("Transitive locked CodeDom version mismatch")
+        refs.append(selected)
+    if len(refs) != 2 or refs[0].resolve() == refs[1].resolve():
+        raise RuntimeError("Incomplete or duplicate locked ILVerify references")
+    return refs
+
+
 def verify_il():
     verify = tool("dotnet-ilverify", "10.0.16", "ilverify")
     # Inspect managed domain, Windows and WPF assemblies with real runtime references.
@@ -485,8 +518,12 @@ def verify_il():
     desktop = sorted((dotnet / "shared/Microsoft.WindowsDesktop.App").glob("10.0.*"), key=lambda p: tuple(map(int,p.name.split("."))))[-1]
     assemblies = [next((ROOT / "src" / n / "bin/Release").rglob(n+".dll")) for n in ("Hardening.Domain","Hardening.Windows")]
     assemblies.append(next((ROOT / "src/Hardening.Desktop/bin/Release").rglob("WindowsSecurityHardening.Preview.dll")))
+    package_root = Path(os.environ.get("NUGET_PACKAGES") or (Path.home() / ".nuget/packages"))
+    pinned_references = locked_windows_ilverify_references(ROOT, package_root)
     refs = {}
-    for p in [*runtime.glob("*.dll"), *desktop.glob("*.dll"), *assemblies]:
+    for p in [*runtime.glob("*.dll"), *desktop.glob("*.dll"), *assemblies, *pinned_references]:
+        if p.name.casefold() in refs and refs[p.name.casefold()].resolve() != p.resolve():
+            raise RuntimeError("Duplicate conflicting ILVerify assembly identity: " + p.name)
         refs[p.name.casefold()] = p
     for assembly in assemblies:
         args = []
@@ -600,30 +637,77 @@ def concurrency():
     print("Coyote four-scenario positive/negative evidence:", results, flush=True)
 
 
+def verified_source_catalog_digest(native_root):
+    """Reject stale or transformed embedded catalogs before measuring performance."""
+    catalog = native_root / "src/Hardening.Domain/Resources/Catalog.json"
+    code = native_root / "src/Hardening.Domain/Catalog.cs"
+    if not catalog.is_file() or not code.is_file():
+        raise RuntimeError("Missing source-bound embedded catalog input")
+    matches = re.findall(
+        r'ExpectedHash\s*=\s*"([0-9a-fA-F]{64})"', code.read_text(encoding="utf-8-sig")
+    )
+    if len(matches) != 1:
+        raise RuntimeError("Missing or ambiguous embedded catalog SHA-256 constant")
+    digest = hashlib.sha256(catalog.read_bytes()).hexdigest()
+    if digest != matches[0].lower():
+        raise RuntimeError("Embedded catalog source hash mismatch")
+    return digest
+
+
 def benchmarks():
     base = prepare_baseline()
-    # Reuse only the executable runner and read-only workload library
-    # actually present in this admitted source tree.
-    workloads = "tests/Hardening.BenchmarkWorkloads"
-    runner = "tests/Hardening.Benchmarks"
-    for directory in (workloads, runner):
-        shutil.copytree(ROOT / directory, base / directory, dirs_exist_ok=True,
-                        ignore=shutil.ignore_patterns("bin", "obj", "BenchmarkDotNet.Artifacts"))
-    for name, path in (("reference", base), ("candidate", ROOT)):
-        project = path / runner / "Hardening.Benchmarks.csproj"
-        workload = path / workloads / "Hardening.BenchmarkWorkloads.csproj"
-        if not project.is_file() or not workload.is_file() or not (path / runner / "Program.cs").is_file():
-            raise RuntimeError("Missing pinned native BenchmarkDotNet runner or workload source")
-        run("dotnet", "restore", project, "-p:RestoreLockedMode=false" if name == "reference" else "--locked-mode", cwd=path)
-        run("dotnet", "run", "--project", project, "-c", "Release", "--no-restore", "--", "--filter", "*",
-            "--job", "short", "--exporters", "json", "--artifacts", RESULTS / ("bench-" + name), cwd=path)
+    # An archived reference below ROOT used to make BenchmarkDotNet discover
+    # two identically named projects and mix in an incompatible catalog assembly.
+    # Run both source populations outside ROOT, each with exactly one project tree.
+    reference_catalog_sha = verified_source_catalog_digest(base)
+    candidate_catalog_sha = verified_source_catalog_digest(ROOT)
+    if reference_catalog_sha != "2072a5b4a00838d8cdafcaa5694edb03925450e13f284ceadcf4742e832cfe88":
+        raise RuntimeError("Original published benchmark reference catalog changed")
+    with tempfile.TemporaryDirectory(prefix="hardening-benchmark-isolated-") as temporary:
+        outer = Path(temporary).resolve(strict=True)
+        if outer.is_relative_to(ROOT.resolve(strict=True)):
+            raise RuntimeError("Benchmark isolation escaped the disposable workspace")
+        reference = outer / "reference/NativeDotNet"
+        candidate = outer / "candidate/NativeDotNet"
+        shutil.copytree(base, reference, ignore=shutil.ignore_patterns(
+            "bin", "obj", ".ci-tools", "qualification-results", "BenchmarkDotNet.Artifacts"
+        ))
+        shutil.copytree(ROOT, candidate, ignore=shutil.ignore_patterns(
+            "bin", "obj", ".ci-tools", "qualification-results", "BenchmarkDotNet.Artifacts"
+        ))
+        workloads = "tests/Hardening.BenchmarkWorkloads"
+        runner = "tests/Hardening.Benchmarks"
+        for directory in (workloads, runner):
+            shutil.copytree(ROOT / directory, reference / directory, dirs_exist_ok=True,
+                            ignore=shutil.ignore_patterns("bin", "obj", "BenchmarkDotNet.Artifacts"))
+        if verified_source_catalog_digest(reference) != reference_catalog_sha:
+            raise RuntimeError("Isolated historical benchmark catalog changed")
+        if verified_source_catalog_digest(candidate) != candidate_catalog_sha:
+            raise RuntimeError("Isolated current benchmark catalog changed")
+        for name, path in (("reference", reference), ("candidate", candidate)):
+            project = path / runner / "Hardening.Benchmarks.csproj"
+            workload = path / workloads / "Hardening.BenchmarkWorkloads.csproj"
+            if not project.is_file() or not workload.is_file() or not (path / runner / "Program.cs").is_file():
+                raise RuntimeError("Missing source-bound native BenchmarkDotNet runner or workload")
+            if (path / "qualification-results/reference-source").exists():
+                raise RuntimeError("Nested benchmark reference source was not isolated")
+            run("dotnet", "restore", project,
+                "-p:RestoreLockedMode=false" if name == "reference" else "--locked-mode",
+                cwd=path)
+            run("dotnet", "run", "--project", project, "-c", "Release", "--no-restore", "--",
+                "--filter", "*", "--job", "short", "--exporters", "json",
+                "--artifacts", RESULTS / ("bench-" + name), cwd=path)
+
     def means(name):
         output = {}
         for report in (RESULTS / ("bench-" + name)).rglob("*-report-full.json"):
             for bench in json.loads(report.read_text(encoding="utf-8-sig")).get("Benchmarks", []):
                 stats = bench.get("Statistics") or {}
                 if stats.get("Mean"):
-                    output[bench.get("Method") or bench["FullName"]] = stats["Mean"]
+                    key = bench.get("Method") or bench["FullName"]
+                    if key in output:
+                        raise RuntimeError("Duplicate BenchmarkDotNet measured method")
+                    output[key] = stats["Mean"]
         if len(output) != 2:
             raise RuntimeError("BenchmarkDotNet did not produce both measured methods: " + name)
         return output
@@ -631,10 +715,17 @@ def benchmarks():
     if baseline.keys() != candidate.keys():
         raise RuntimeError("Benchmark method population mismatch")
     ratios = {k: candidate[k] / baseline[k] for k in baseline}
-    (RESULTS / "benchmark-comparison.json").write_text(json.dumps({"reference": baseline, "candidate": candidate, "ratios": ratios, "provisional_threshold": 1.20}, indent=2), encoding="utf-8")
+    (RESULTS / "benchmark-comparison.json").write_text(json.dumps({
+        "reference": baseline, "candidate": candidate, "ratios": ratios,
+        "provisional_threshold": 1.20,
+        "historical_catalog_sha256": reference_catalog_sha,
+        "candidate_catalog_sha256": candidate_catalog_sha,
+        "source_populations_isolated_outside_repository": True
+    }, indent=2), encoding="utf-8")
     print("Benchmark candidate/reference ratios:", ratios)
     if any(r > 1.20 for r in ratios.values()):
         raise RuntimeError("Provisional performance regression exceeds 20%; investigate and reproduce on a controlled runner")
+
 
 def architecture():
     restore()
