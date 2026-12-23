@@ -387,7 +387,7 @@ internal sealed class ApplicationSettingsDraftWindow : Window
     /// <returns>Validated in-memory settings.</returns>
     internal ApplicationPreferencePreview PreviewDraft()
     {
-        if (!int.TryParse(this.timeout.Text, NumberStyles.None, CultureInfo.InvariantCulture, out int timeout) ||
+        if (!int.TryParse(this.timeout.Text, NumberStyles.None, CultureInfo.InvariantCulture, out int parsedTimeout) ||
             !int.TryParse(
                 this.concurrency.SelectedItem as string,
                 NumberStyles.None,
@@ -406,7 +406,7 @@ internal sealed class ApplicationSettingsDraftWindow : Window
             StartMaximized = this.startMaximized.IsChecked == true,
             RememberLastPage = this.rememberLastPage.IsChecked == true,
             MaxParallelAssessments = workers,
-            AssessmentTimeoutSeconds = timeout,
+            AssessmentTimeoutSeconds = parsedTimeout,
             ReportFormat = this.reportFormat.SelectedItem as string ?? string.Empty,
             NotificationsEnabled = false,
         };

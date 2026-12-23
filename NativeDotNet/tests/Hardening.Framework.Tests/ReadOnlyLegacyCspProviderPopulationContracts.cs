@@ -77,7 +77,7 @@ public sealed class ReadOnlyLegacyCspProviderPopulationContracts
     {
         Assert.Contains(
             "Unknown",
-            ReadOnlyExploitCertificateObservations.SummarizeLegacyCspNames( [new string('x', 257)]),
+            ReadOnlyExploitCertificateObservations.SummarizeLegacyCspNames([new string('x', 257)]),
             StringComparison.Ordinal
         );
         Assert.Contains(
@@ -129,7 +129,7 @@ public sealed class ReadOnlyLegacyCspProviderPopulationContracts
     {
         Assert.Contains(
             "Unknown",
-            ReadOnlyExploitCertificateObservations.SummarizeLegacyCspNames( ["CSP-A","csp-a" ]),
+            ReadOnlyExploitCertificateObservations.SummarizeLegacyCspNames(["CSP-A", "csp-a"]),
             StringComparison.Ordinal
         );
     }

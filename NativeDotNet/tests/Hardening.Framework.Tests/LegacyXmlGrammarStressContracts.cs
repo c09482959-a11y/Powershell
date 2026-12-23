@@ -130,7 +130,7 @@ public sealed class LegacyXmlGrammarStressContracts
                     entry.Elements().First().SetAttributeValue("N", "Wrong");
                     break;
                 case 7:
-                    document.Root!.Name = Ns + "Unexpected";
+                    document.Root.Name = Ns + "Unexpected";
                     break;
                 default:
                     throw new InvalidOperationException("Unknown generated grammar variant.");

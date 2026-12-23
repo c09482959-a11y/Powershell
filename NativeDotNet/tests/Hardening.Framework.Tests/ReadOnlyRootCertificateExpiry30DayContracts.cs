@@ -29,7 +29,7 @@ public sealed class ReadOnlyRootCertificateExpiry30DayContracts
             [Moment.AddDays(daysFromNow)], Moment);
         Assert.Contains("total=1", summary, StringComparison.Ordinal);
         Assert.Contains(
-            "expiring-within-30-days=" + (withinWindow ?"1" :"0" ),
+            "expiring-within-30-days=" + (withinWindow ? "1" : "0"),
             summary,
             StringComparison.Ordinal
         );
@@ -84,17 +84,17 @@ public sealed class ReadOnlyRootCertificateExpiry30DayContracts
 
         Assert.Contains(
             "Unknown",
-            ReadOnlyExploitCertificateObservations.SummarizeCertificateExpiries( OneMoment, DateTimeOffset.MaxValue.AddDays(-29)),
+            ReadOnlyExploitCertificateObservations.SummarizeCertificateExpiries(OneMoment, DateTimeOffset.MaxValue.AddDays(-29)),
             StringComparison.Ordinal
         );
         Assert.Contains(
             "Unknown",
-            ReadOnlyExploitCertificateObservations.SummarizeCertificateExpiries( OneMoment, new DateTimeOffset(1899, 12, 31, 0, 0, 0, TimeSpan.Zero)),
+            ReadOnlyExploitCertificateObservations.SummarizeCertificateExpiries(OneMoment, new DateTimeOffset(1899, 12, 31, 0, 0, 0, TimeSpan.Zero)),
             StringComparison.Ordinal
         );
         Assert.Contains(
             "Unknown",
-            ReadOnlyExploitCertificateObservations.SummarizeCertificateExpiries( [new DateTimeOffset(1899, 12, 31, 0, 0, 0, TimeSpan.Zero)], Moment),
+            ReadOnlyExploitCertificateObservations.SummarizeCertificateExpiries([new DateTimeOffset(1899, 12, 31, 0, 0, 0, TimeSpan.Zero)], Moment),
             StringComparison.Ordinal
         );
     }
@@ -133,7 +133,7 @@ public sealed class ReadOnlyRootCertificateExpiry30DayContracts
         );
         Assert.Contains(
             "Unknown",
-            ReadOnlyExploitCertificateObservations.SummarizeCertificateExpiries( Enumerable.Repeat<DateTimeOffset?>(Moment, 4097), Moment),
+            ReadOnlyExploitCertificateObservations.SummarizeCertificateExpiries(Enumerable.Repeat<DateTimeOffset?>(Moment, 4097), Moment),
             StringComparison.Ordinal
         );
     }

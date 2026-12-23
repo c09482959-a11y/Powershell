@@ -13,11 +13,12 @@ public sealed class ReadOnlyCopiedCodeIntegritySnapshotContinuityContracts
     [Fact]
     public void ExactMatchingHandleAndBytesAreAdmitted()
     {
-        ReadOnlyCopiedCodeIntegritySnapshotContinuity.RequireMatchingSourceObservations(
+        Assert.Null(Record.Exception(() =>
+            ReadOnlyCopiedCodeIntegritySnapshotContinuity.RequireMatchingSourceObservations(
             Evidence(17, 22, 3),
             new byte[] { 1, 2, 3 },
             Evidence(17, 22, 3),
-            new byte[] { 1, 2, 3 });
+            new byte[] { 1, 2, 3 })));
     }
 
     /// <summary>Changed content of the same recorded length is detected.</summary>

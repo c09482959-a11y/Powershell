@@ -23,18 +23,20 @@ public sealed class ReadOnlyCopiedCodeIntegrityPairAdmissionContracts
     [Fact]
     public void DifferentOpenedFileIndicesOnSameVolumeAreAdmitted()
     {
-        ReadOnlyCopiedCodeIntegrityPairAdmission.RequireDistinctOpenedFileObjects(
+        Assert.Null(Record.Exception(() =>
+            ReadOnlyCopiedCodeIntegrityPairAdmission.RequireDistinctOpenedFileObjects(
             Evidence(71, 4021, 35, false),
-            Evidence(71, 4022, 35, false));
+            Evidence(71, 4022, 35, false))));
     }
 
     /// <summary>The same index on different volumes does not identify the same filesystem object.</summary>
     [Fact]
     public void SameFileIndexOnDistinctVolumesIsAdmitted()
     {
-        ReadOnlyCopiedCodeIntegrityPairAdmission.RequireDistinctOpenedFileObjects(
+        Assert.Null(Record.Exception(() =>
+            ReadOnlyCopiedCodeIntegrityPairAdmission.RequireDistinctOpenedFileObjects(
             Evidence(71, 4021, 35, false),
-            Evidence(72, 4021, 35, false));
+            Evidence(72, 4021, 35, false))));
     }
 
     /// <summary>Unknown or multiply linked file identities cannot establish two distinct sources.</summary>
