@@ -288,68 +288,8 @@ internal sealed class ApplicationSettingsDraftWindow : Window
             foreach (string category in categoryNames)
             {
                 this.SelectCategory(category);
-                bool general = string.Equals(category, "General", StringComparison.Ordinal);
-                bool appearance = string.Equals(category, "Appearance", StringComparison.Ordinal);
-                bool behavior = string.Equals(category, "Behavior", StringComparison.Ordinal);
-                bool execution = string.Equals(category, "Assessment/Execution", StringComparison.Ordinal);
-                bool reporting = string.Equals(category, "Reporting", StringComparison.Ordinal);
-                bool storage = string.Equals(category, "Storage", StringComparison.Ordinal);
-                bool advanced = string.Equals(category, "Advanced", StringComparison.Ordinal);
-                bool about = string.Equals(category, "About", StringComparison.Ordinal);
-                bool help = string.Equals(category, "Help", StringComparison.Ordinal);
-                bool security = string.Equals(category, "Security", StringComparison.Ordinal);
-                bool baseline = string.Equals(category, "Baseline Sources", StringComparison.Ordinal);
-                bool notifications = string.Equals(category, "Notifications", StringComparison.Ordinal);
-                bool integrations = string.Equals(category, "Integrations", StringComparison.Ordinal);
-                bool unsupported = !general && !appearance && !behavior && !execution &&
-                    !reporting && !storage && !advanced && !about && !help && !security && !baseline &&
-                    !notifications && !integrations;
-                if ((this.appearanceDraft.Visibility == Visibility.Visible) != (general || appearance) ||
-                    (this.behaviorDraft.Visibility == Visibility.Visible) != (general || behavior) ||
-                    (this.assessmentDraft.Visibility == Visibility.Visible) != (general || execution || advanced) ||
-                    (this.reportingDraft.Visibility == Visibility.Visible) != reporting ||
-                    (this.exchangeDraft.Visibility == Visibility.Visible) != (general || advanced) ||
-                    (this.categoryExplanation.Visibility == Visibility.Visible) != unsupported ||
-                    (this.storagePanel.Visibility == Visibility.Visible) != storage ||
-                    (this.aboutPanel.Visibility == Visibility.Visible) != about ||
-                    this.aboutRefresh.IsEnabled != about ||
-                    (this.helpPanel.Visibility == Visibility.Visible) != help ||
-                    this.helpRefresh.IsEnabled != help ||
-                    (this.securityPanel.Visibility == Visibility.Visible) != security ||
-                    this.securityObserve.IsEnabled != security ||
-                    (this.baselinePanel.Visibility == Visibility.Visible) != baseline ||
-                    this.baselineRefresh.IsEnabled != baseline ||
-                    (this.notificationsPanel.Visibility == Visibility.Visible) != notifications ||
-                    this.notificationsInspect.IsEnabled != notifications ||
-                    (this.integrationsPanel.Visibility == Visibility.Visible) != integrations ||
-                    this.integrationsRefresh.IsEnabled != integrations ||
-                    (integrations && (!this.integrationsResult.Text.Contains("Original security controls=342", StringComparison.Ordinal) ||
-                        !this.integrationsResult.Text.Contains("External integrations: Not configured", StringComparison.Ordinal) ||
-                        !this.integrationsResult.Text.Contains("Credentials, tokens, browser sessions", StringComparison.Ordinal) ||
-                        !this.integrationsResult.Text.Contains("credential activation: Disabled", StringComparison.Ordinal) ||
-                        !this.integrationsResult.Text.Contains("effective compliance Unknown", StringComparison.Ordinal))) ||
-                    (notifications && (!this.notificationsResult.Text.Contains("Original security controls=342", StringComparison.Ordinal) ||
-                        !this.notificationsResult.Text.Contains("Notification transport enabled: No", StringComparison.Ordinal) ||
-                        !this.notificationsResult.Text.Contains("Event Logs: Unknown (not requested)", StringComparison.Ordinal) ||
-                        !this.notificationsResult.Text.Contains("host compliance: Unknown", StringComparison.Ordinal) ||
-                        !this.notificationsResult.Text.Contains("Persistent Save, notification emission", StringComparison.Ordinal))) ||
-                    (baseline && (!this.baselineResult.Text.Contains("Original security controls=342", StringComparison.Ordinal) ||
-                        !this.baselineResult.Text.Contains("ASD hardening guidance", StringComparison.Ordinal) ||
-                        !this.baselineResult.Text.Contains("Microsoft Security Baselines", StringComparison.Ordinal) ||
-                        !this.baselineResult.Text.Contains("CIS Windows 11 Benchmark", StringComparison.Ordinal) ||
-                        !this.baselineResult.Text.Contains("DISA STIG Windows 11", StringComparison.Ordinal) ||
-                        !this.baselineResult.Text.Contains("Effective compliance: Unknown", StringComparison.Ordinal))) ||
-                    (security && (!this.securityResult.Text.Contains("Original security controls=342", StringComparison.Ordinal) ||
-                        !this.securityResult.Text.Contains("Unknown (not requested)", StringComparison.Ordinal) ||
-                        !this.securityResult.Text.Contains("Apply, Reset to Windows Defaults", StringComparison.Ordinal))) ||
-                    (help && (!this.helpGuide.Text.Contains("Digest-verified original help articles=342", StringComparison.Ordinal) ||
-                        !this.helpGuide.Text.Contains("Effective compliance: Unknown", StringComparison.Ordinal))) ||
-                    (about && (!this.aboutResult.Text.Contains("Original security controls=342", StringComparison.Ordinal) ||
-                        !this.aboutResult.Text.Contains("not a signed or qualified production installer", StringComparison.Ordinal))) ||
-                    (this.inventoryPanel.Visibility == Visibility.Visible) != reporting ||
-                    this.exportCatalogReport.IsEnabled != reporting ||
-                    (this.storageReview.IsEnabled && this.cryptoReview.IsEnabled) != storage ||
-                    this.PersistentSaveEnabled || this.SessionSelection is not null)
+                if (this.HasInvalidCategoryVisibility(category) ||
+                    this.HasInvalidCategoryEvidence(category))
                 {
                     throw new InvalidOperationException("Settings page leaked unavailable controls or authority.");
                 }
@@ -359,6 +299,93 @@ internal sealed class ApplicationSettingsDraftWindow : Window
         {
             this.SelectCategory(prior);
         }
+    }
+
+    /// <summary>Preserves the original per-category fail-closed visibility verification.</summary>
+    /// <param name="category">The selected category to validate without changing authority.</param>
+    /// <returns>True if any expected visibility or bounded action state is violated.</returns>
+    private bool HasInvalidCategoryVisibility(string category)
+    {
+        bool general = string.Equals(category, "General", StringComparison.Ordinal);
+        bool appearance = string.Equals(category, "Appearance", StringComparison.Ordinal);
+        bool behavior = string.Equals(category, "Behavior", StringComparison.Ordinal);
+        bool execution = string.Equals(category, "Assessment/Execution", StringComparison.Ordinal);
+        bool reporting = string.Equals(category, "Reporting", StringComparison.Ordinal);
+        bool storage = string.Equals(category, "Storage", StringComparison.Ordinal);
+        bool advanced = string.Equals(category, "Advanced", StringComparison.Ordinal);
+        bool about = string.Equals(category, "About", StringComparison.Ordinal);
+        bool help = string.Equals(category, "Help", StringComparison.Ordinal);
+        bool security = string.Equals(category, "Security", StringComparison.Ordinal);
+        bool baseline = string.Equals(category, "Baseline Sources", StringComparison.Ordinal);
+        bool notifications = string.Equals(category, "Notifications", StringComparison.Ordinal);
+        bool integrations = string.Equals(category, "Integrations", StringComparison.Ordinal);
+        bool unsupported = !general && !appearance && !behavior && !execution &&
+            !reporting && !storage && !advanced && !about && !help && !security && !baseline &&
+            !notifications && !integrations;
+        return
+            (this.appearanceDraft.Visibility == Visibility.Visible) != (general || appearance) ||
+            (this.behaviorDraft.Visibility == Visibility.Visible) != (general || behavior) ||
+            (this.assessmentDraft.Visibility == Visibility.Visible) != (general || execution || advanced) ||
+            (this.reportingDraft.Visibility == Visibility.Visible) != reporting ||
+            (this.exchangeDraft.Visibility == Visibility.Visible) != (general || advanced) ||
+            (this.categoryExplanation.Visibility == Visibility.Visible) != unsupported ||
+            (this.storagePanel.Visibility == Visibility.Visible) != storage ||
+            (this.aboutPanel.Visibility == Visibility.Visible) != about ||
+            this.aboutRefresh.IsEnabled != about ||
+            (this.helpPanel.Visibility == Visibility.Visible) != help ||
+            this.helpRefresh.IsEnabled != help ||
+            (this.securityPanel.Visibility == Visibility.Visible) != security ||
+            this.securityObserve.IsEnabled != security ||
+            (this.baselinePanel.Visibility == Visibility.Visible) != baseline ||
+            this.baselineRefresh.IsEnabled != baseline ||
+            (this.notificationsPanel.Visibility == Visibility.Visible) != notifications ||
+            this.notificationsInspect.IsEnabled != notifications ||
+            (this.integrationsPanel.Visibility == Visibility.Visible) != integrations ||
+            this.integrationsRefresh.IsEnabled != integrations;
+    }
+
+    /// <summary>Preserves the original read-only evidence and persistence-denial checks.</summary>
+    /// <param name="category">The selected category whose evidence must be checked.</param>
+    /// <returns>True if any read-only safety evidence or Save denial is violated.</returns>
+    private bool HasInvalidCategoryEvidence(string category)
+    {
+        bool integrations = string.Equals(category, "Integrations", StringComparison.Ordinal);
+        bool notifications = string.Equals(category, "Notifications", StringComparison.Ordinal);
+        bool baseline = string.Equals(category, "Baseline Sources", StringComparison.Ordinal);
+        bool security = string.Equals(category, "Security", StringComparison.Ordinal);
+        bool help = string.Equals(category, "Help", StringComparison.Ordinal);
+        bool about = string.Equals(category, "About", StringComparison.Ordinal);
+        bool reporting = string.Equals(category, "Reporting", StringComparison.Ordinal);
+        bool storage = string.Equals(category, "Storage", StringComparison.Ordinal);
+
+        return
+            (integrations && (!this.integrationsResult.Text.Contains("Original security controls=342", StringComparison.Ordinal) ||
+            !this.integrationsResult.Text.Contains("External integrations: Not configured", StringComparison.Ordinal) ||
+            !this.integrationsResult.Text.Contains("Credentials, tokens, browser sessions", StringComparison.Ordinal) ||
+            !this.integrationsResult.Text.Contains("credential activation: Disabled", StringComparison.Ordinal) ||
+            !this.integrationsResult.Text.Contains("effective compliance Unknown", StringComparison.Ordinal))) ||
+            (notifications && (!this.notificationsResult.Text.Contains("Original security controls=342", StringComparison.Ordinal) ||
+            !this.notificationsResult.Text.Contains("Notification transport enabled: No", StringComparison.Ordinal) ||
+            !this.notificationsResult.Text.Contains("Event Logs: Unknown (not requested)", StringComparison.Ordinal) ||
+            !this.notificationsResult.Text.Contains("host compliance: Unknown", StringComparison.Ordinal) ||
+            !this.notificationsResult.Text.Contains("Persistent Save, notification emission", StringComparison.Ordinal))) ||
+            (baseline && (!this.baselineResult.Text.Contains("Original security controls=342", StringComparison.Ordinal) ||
+            !this.baselineResult.Text.Contains("ASD hardening guidance", StringComparison.Ordinal) ||
+            !this.baselineResult.Text.Contains("Microsoft Security Baselines", StringComparison.Ordinal) ||
+            !this.baselineResult.Text.Contains("CIS Windows 11 Benchmark", StringComparison.Ordinal) ||
+            !this.baselineResult.Text.Contains("DISA STIG Windows 11", StringComparison.Ordinal) ||
+            !this.baselineResult.Text.Contains("Effective compliance: Unknown", StringComparison.Ordinal))) ||
+            (security && (!this.securityResult.Text.Contains("Original security controls=342", StringComparison.Ordinal) ||
+            !this.securityResult.Text.Contains("Unknown (not requested)", StringComparison.Ordinal) ||
+            !this.securityResult.Text.Contains("Apply, Reset to Windows Defaults", StringComparison.Ordinal))) ||
+            (help && (!this.helpGuide.Text.Contains("Digest-verified original help articles=342", StringComparison.Ordinal) ||
+            !this.helpGuide.Text.Contains("Effective compliance: Unknown", StringComparison.Ordinal))) ||
+            (about && (!this.aboutResult.Text.Contains("Original security controls=342", StringComparison.Ordinal) ||
+            !this.aboutResult.Text.Contains("not a signed or qualified production installer", StringComparison.Ordinal))) ||
+            (this.inventoryPanel.Visibility == Visibility.Visible) != reporting ||
+            this.exportCatalogReport.IsEnabled != reporting ||
+            (this.storageReview.IsEnabled && this.cryptoReview.IsEnabled) != storage ||
+            this.PersistentSaveEnabled || this.SessionSelection is not null;
     }
 
     /// <summary>Displays only safe status text; forged persistent authorization is rejected.</summary>
@@ -1285,6 +1312,50 @@ internal sealed class ApplicationSettingsDraftWindow : Window
             integrations
                 ? Visibility.Collapsed
                 : Visibility.Visible;
+        this.UpdateReadOnlyPanels(category);
+
+        this.appearanceDraft.Visibility = general || appearance ? Visibility.Visible : Visibility.Collapsed;
+        this.behaviorDraft.Visibility = general || behavior ? Visibility.Visible : Visibility.Collapsed;
+        this.assessmentDraft.Visibility = general || execution || advanced ? Visibility.Visible : Visibility.Collapsed;
+        this.reportingDraft.Visibility = reporting ? Visibility.Visible : Visibility.Collapsed;
+        this.exportCatalogReport.IsEnabled = reporting;
+        this.exchangeDraft.Visibility = general || advanced ? Visibility.Visible : Visibility.Collapsed;
+        this.categoryExplanation.Visibility = unsupported ? Visibility.Visible : Visibility.Collapsed;
+        this.categoryExplanation.Text = unsupported
+            ? category + ": this page remains visible, but the required qualified native backend is not available. " +
+              "No setting or security-policy operation is activated."
+            : string.Empty;
+        this.storagePanel.Visibility = storage ? Visibility.Visible : Visibility.Collapsed;
+        this.storageReview.IsEnabled = storage;
+        this.cryptoReview.IsEnabled = storage;
+        this.inventoryPanel.Visibility = reporting ? Visibility.Visible : Visibility.Collapsed;
+        this.preview.Visibility = general || reporting || advanced ? Visibility.Visible : Visibility.Collapsed;
+        this.status.Text = category switch
+        {
+            "Security" => "Verified original 342-control inventory and optional read-only service indicators; effective compliance Unknown, policy operations remain denied.",
+            "Baseline Sources" => "Original 342-control references and four authoritative source gaps; independent approval pending, imports and policy operations remain denied.",
+            "Notifications" => "Original 342-control notification denial and optional read-only event log counts; transport and scheduling remain disabled.",
+            "Integrations" => "Actual native local runtime prerequisites only; external credentials, authentication and data transfers remain blocked.",
+            "Storage" => "Inspect the three existing preference custody artifacts without writing; persistent Save, protected recovery and migration remain disabled.",
+            "Reporting" => "Source-bound Unknown-only catalog inventory; no compliance verdict or export file.",
+            "Advanced" => "Native read-only assessment concurrency is separate from the 12-worker engineering controller.",
+            "About" => "Observed native process, runtime and original controls only; production approval and policy authority unavailable.",
+            "Help" => "Digest-verified embedded offline guide and 342 rule articles; informational only, compliance Unknown, Apply and Reset blocked.",
+            _ => category + ": in-memory settings preview only; no persistence or policy changes.",
+        };
+    }
+
+    /// <summary>Retains the original source-only panel refresh order, with no policy activation.</summary>
+    /// <param name="category">The currently selected settings category.</param>
+    private void UpdateReadOnlyPanels(string category)
+    {
+        bool integrations = string.Equals(category, "Integrations", StringComparison.Ordinal);
+        bool notifications = string.Equals(category, "Notifications", StringComparison.Ordinal);
+        bool baseline = string.Equals(category, "Baseline Sources", StringComparison.Ordinal);
+        bool security = string.Equals(category, "Security", StringComparison.Ordinal);
+        bool help = string.Equals(category, "Help", StringComparison.Ordinal);
+        bool about = string.Equals(category, "About", StringComparison.Ordinal);
+
         this.integrationsPanel.Visibility = integrations ? Visibility.Visible : Visibility.Collapsed;
         this.integrationsRefresh.IsEnabled = integrations;
         if (integrations)
@@ -1326,36 +1397,6 @@ internal sealed class ApplicationSettingsDraftWindow : Window
         {
             this.RefreshAboutReview();
         }
-
-        this.appearanceDraft.Visibility = general || appearance ? Visibility.Visible : Visibility.Collapsed;
-        this.behaviorDraft.Visibility = general || behavior ? Visibility.Visible : Visibility.Collapsed;
-        this.assessmentDraft.Visibility = general || execution || advanced ? Visibility.Visible : Visibility.Collapsed;
-        this.reportingDraft.Visibility = reporting ? Visibility.Visible : Visibility.Collapsed;
-        this.exportCatalogReport.IsEnabled = reporting;
-        this.exchangeDraft.Visibility = general || advanced ? Visibility.Visible : Visibility.Collapsed;
-        this.categoryExplanation.Visibility = unsupported ? Visibility.Visible : Visibility.Collapsed;
-        this.categoryExplanation.Text = unsupported
-            ? category + ": this page remains visible, but the required qualified native backend is not available. " +
-              "No setting or security-policy operation is activated."
-            : string.Empty;
-        this.storagePanel.Visibility = storage ? Visibility.Visible : Visibility.Collapsed;
-        this.storageReview.IsEnabled = storage;
-        this.cryptoReview.IsEnabled = storage;
-        this.inventoryPanel.Visibility = reporting ? Visibility.Visible : Visibility.Collapsed;
-        this.preview.Visibility = general || reporting || advanced ? Visibility.Visible : Visibility.Collapsed;
-        this.status.Text = category switch
-        {
-            "Security" => "Verified original 342-control inventory and optional read-only service indicators; effective compliance Unknown, policy operations remain denied.",
-            "Baseline Sources" => "Original 342-control references and four authoritative source gaps; independent approval pending, imports and policy operations remain denied.",
-            "Notifications" => "Original 342-control notification denial and optional read-only event log counts; transport and scheduling remain disabled.",
-            "Integrations" => "Actual native local runtime prerequisites only; external credentials, authentication and data transfers remain blocked.",
-            "Storage" => "Inspect the three existing preference custody artifacts without writing; persistent Save, protected recovery and migration remain disabled.",
-            "Reporting" => "Source-bound Unknown-only catalog inventory; no compliance verdict or export file.",
-            "Advanced" => "Native read-only assessment concurrency is separate from the 12-worker engineering controller.",
-            "About" => "Observed native process, runtime and original controls only; production approval and policy authority unavailable.",
-            "Help" => "Digest-verified embedded offline guide and 342 rule articles; informational only, compliance Unknown, Apply and Reset blocked.",
-            _ => category + ": in-memory settings preview only; no persistence or policy changes.",
-        };
     }
 
     private bool ValidatePreview()

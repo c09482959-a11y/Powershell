@@ -87,7 +87,7 @@ public sealed class ReadOnlyCertificateStoreCountGuardContracts
     [Fact]
     public void InvalidArgumentFailsClosed()
     {
-        static int? InvalidProviderRead(string provider)
+        static int InvalidProviderRead(string provider)
         {
             throw new ArgumentException("Provider argument malformed", nameof(provider));
         }

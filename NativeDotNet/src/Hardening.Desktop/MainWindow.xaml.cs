@@ -159,6 +159,36 @@ internal sealed partial class MainWindow{    private static readonly string[] 
 
         // Validate all 13 independently routed GUI categories before security-storage checks.
         settingsProbe.VerifyCategoryRouting();
+        VerifySettingsInformationalPanels(settingsProbe);
+        VerifySettingsOfflinePanels(settingsProbe);
+
+        // Existing settings custody preflight never promotes read-only ACLs to Save authority.
+        settingsProbe.SelectCategory("Storage");
+        if (!settingsProbe.StorageReviewEnabled || settingsProbe.PersistentSaveEnabled)        {            throw new InvalidOperationException(
+                "Storage preflight availability or persistent Save-denial contract failed.");        }
+
+        var acceptedPreferenceAcl = new AclAssessment(true, "Protected user, SYSTEM, Administrators.");
+        settingsProbe.DisplayStorageReadiness(UserPreferenceStorageReadiness.Evaluate(
+            acceptedPreferenceAcl, acceptedPreferenceAcl, acceptedPreferenceAcl));
+        if (!settingsProbe.StorageReviewStatus.Contains(
+                "Persistent Save, migration", StringComparison.Ordinal) ||
+            !settingsProbe.StorageReviewStatus.Contains(
+                "not as a protected atomic transaction", StringComparison.Ordinal) ||
+            settingsProbe.PersistentSaveEnabled)        {            throw new InvalidOperationException(
+                "Three individually accepted settings ACLs improperly authorized disk Save.");        }
+
+        settingsProbe.DisplayStorageReadiness(
+            new PreferenceStorageReadinessReport(true, true, "Save is approved"));
+        if (!settingsProbe.StorageReviewStatus.Contains(
+                "fail-open evidence was rejected", StringComparison.Ordinal) ||
+            settingsProbe.StorageReviewStatus.Contains("Save is approved", StringComparison.Ordinal) ||
+            settingsProbe.PersistentSaveEnabled)        {            throw new InvalidOperationException(
+                "Fail-open current-user preferences authority bypassed native Settings UI.");        }    }
+
+    /// <summary>Checks native informational panels without reading protected host state.</summary>
+    /// <param name="settingsProbe">The in-memory settings draft under verification.</param>
+    private static void VerifySettingsInformationalPanels(ApplicationSettingsDraftWindow settingsProbe)
+    {
         settingsProbe.SelectCategory("About");
         if (!settingsProbe.AboutReviewEnabled ||
             !settingsProbe.AboutReviewStatus.Contains("Original security controls=342", StringComparison.Ordinal) ||
@@ -192,7 +222,12 @@ internal sealed partial class MainWindow{    private static readonly string[] 
             !settingsProbe.BaselineSourcesReviewStatus.Contains("persistent Save remain blocked", StringComparison.Ordinal) ||
             settingsProbe.PersistentSaveEnabled || settingsProbe.SessionSelection is not null)        {            throw new InvalidOperationException(
                 "Native Baseline Sources failed source provenance or four-source no-import contract.");        }
+    }
 
+    /// <summary>Preserves the original Notifications and Integrations no-transport assertions.</summary>
+    /// <param name="settingsProbe">The in-memory settings draft under verification.</param>
+    private static void VerifySettingsOfflinePanels(ApplicationSettingsDraftWindow settingsProbe)
+    {
         // Offline Notifications page qualification must not access host logs or enable delivery.
         settingsProbe.SelectCategory("Notifications");
         if (!settingsProbe.NotificationsReviewEnabled ||
@@ -214,29 +249,7 @@ internal sealed partial class MainWindow{    private static readonly string[] 
             !settingsProbe.IntegrationsReviewStatus.Contains("effective compliance Unknown", StringComparison.Ordinal) ||
             settingsProbe.PersistentSaveEnabled || settingsProbe.SessionSelection is not null)        {            throw new InvalidOperationException(
                 "Native Integrations local-only no-secrets no-connector contract failed.");        }
-
-        // Existing settings custody preflight never promotes read-only ACLs to Save authority.
-        settingsProbe.SelectCategory("Storage");
-        if (!settingsProbe.StorageReviewEnabled || settingsProbe.PersistentSaveEnabled)        {            throw new InvalidOperationException(
-                "Storage preflight availability or persistent Save-denial contract failed.");        }
-
-        var acceptedPreferenceAcl = new AclAssessment(true, "Protected user, SYSTEM, Administrators.");
-        settingsProbe.DisplayStorageReadiness(UserPreferenceStorageReadiness.Evaluate(
-            acceptedPreferenceAcl, acceptedPreferenceAcl, acceptedPreferenceAcl));
-        if (!settingsProbe.StorageReviewStatus.Contains(
-                "Persistent Save, migration", StringComparison.Ordinal) ||
-            !settingsProbe.StorageReviewStatus.Contains(
-                "not as a protected atomic transaction", StringComparison.Ordinal) ||
-            settingsProbe.PersistentSaveEnabled)        {            throw new InvalidOperationException(
-                "Three individually accepted settings ACLs improperly authorized disk Save.");        }
-
-        settingsProbe.DisplayStorageReadiness(
-            new PreferenceStorageReadinessReport(true, true, "Save is approved"));
-        if (!settingsProbe.StorageReviewStatus.Contains(
-                "fail-open evidence was rejected", StringComparison.Ordinal) ||
-            settingsProbe.StorageReviewStatus.Contains("Save is approved", StringComparison.Ordinal) ||
-            settingsProbe.PersistentSaveEnabled)        {            throw new InvalidOperationException(
-                "Fail-open current-user preferences authority bypassed native Settings UI.");        }    }
+    }
 
     private static void VerifySettingsCryptoCustody(ApplicationSettingsDraftWindow settingsProbe)    {        if (!settingsProbe.CryptoReviewEnabled || settingsProbe.PersistentSaveEnabled)        {            throw new InvalidOperationException(
                 "Memory-only DPAPI diagnostic is unavailable or enabled persistent Save.");        }
