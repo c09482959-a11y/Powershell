@@ -85,9 +85,16 @@ public sealed class ReadOnlyCertificateStoreCountGuardContracts
 
     /// <summary>Malformed provider requests are reported unknown.</summary>
     [Fact]
-    public void InvalidArgumentFailsClosed() =>
+    public void InvalidArgumentFailsClosed()
+    {
+        static int? InvalidProviderRead(string provider)
+        {
+            throw new ArgumentException("Provider argument malformed", nameof(provider));
+        }
+
         Assert.Null(ReadOnlyCertificateStoreCountGuard.TryReadCount(
-            () => throw new ArgumentException("Provider argument malformed", "provider")));
+            () => InvalidProviderRead("provider")));
+    }
 
     /// <summary>Source is evaluated at most once; no hidden retry.</summary>
     [Fact]
