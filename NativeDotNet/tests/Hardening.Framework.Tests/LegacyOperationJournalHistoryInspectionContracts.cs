@@ -4,7 +4,6 @@
 
 namespace Hardening.Framework.Tests;
 
-using System.Text;
 using System.Text.Json;
 using Xunit;
 

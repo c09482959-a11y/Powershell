@@ -5,7 +5,6 @@
 namespace Hardening.Framework.Tests;
 
 using System.Security.Cryptography;
-using System.Text;
 using Xunit;
 
 /// <summary>Same-user DPAPI fixture and authenticated nonprivileged preferences; never tests policy writes.</summary>
