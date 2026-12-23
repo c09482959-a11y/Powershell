@@ -65,11 +65,20 @@ public sealed class ReadOnlyScanContracts
         var independentlyCanceledRead = new CancellationToken(canceled: true);
         var scanned = await ReadOnlyScanCoordinator.ScanAsync(
             catalog,
-            (entry, _) => string.Equals(entry.Id, failed, StringComparison.Ordinal)
-                ? Task.FromException<(PolicyObservation, RegistryObservation)>(new UnauthorizedAccessException("secret detail"))
-                : string.Equals(entry.Id, readerTimedOut, StringComparison.Ordinal)
-                    ? Task.FromCanceled<(PolicyObservation, RegistryObservation)>(independentlyCanceledRead)
-                    : Task.FromResult((new PolicyObservation("Applied", Known: true), new RegistryObservation("Effective", Known: true))),
+            (entry, _) =>
+            {
+                if (string.Equals(entry.Id, failed, StringComparison.Ordinal))
+                {
+                    return Task.FromException<(PolicyObservation, RegistryObservation)>(new UnauthorizedAccessException("secret detail"));
+                }
+
+                if (string.Equals(entry.Id, readerTimedOut, StringComparison.Ordinal))
+                {
+                    return Task.FromCanceled<(PolicyObservation, RegistryObservation)>(independentlyCanceledRead);
+                }
+
+                return Task.FromResult((new PolicyObservation("Applied", Known: true), new RegistryObservation("Effective", Known: true)));
+            },
             concurrency: 2,
             cancellationToken: CancellationToken.None);
         Assert.Equal(340, scanned.PolicyKnownCount);

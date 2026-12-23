@@ -157,7 +157,7 @@ public sealed class JournalZeroizationIlContracts
                     CryptographicOperations.ZeroMemory(reopened);
                 }
 
-                VerifySemanticMismatchAndErase(store, directory, initial, initialAnchor, receipt, journalKey, policyKey, catalog);
+                VerifySemanticMismatchAndErase(store, directory, initial, receipt, journalKey, policyKey, catalog);
 
                 var step = initial.Steps[0];
                 var next = initial.RecordIntent(step.Id, step.BeforeDigest);
@@ -182,7 +182,6 @@ public sealed class JournalZeroizationIlContracts
         JournalFileStore store,
         string directory,
         RecoveryJournal initial,
-        JournalAnchor initialAnchor,
         OriginalPolicySnapshotAnchor receipt,
         byte[] journalKey,
         byte[] policyKey,

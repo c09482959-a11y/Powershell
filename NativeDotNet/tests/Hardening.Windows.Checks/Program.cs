@@ -14,7 +14,7 @@ if (args.Length > 0 && string.Equals(
 
 if (args.Length == 3 && string.Equals(args[0], "--verify-ms-baseline-zip", StringComparison.Ordinal))
 {
-    byte[] archive = File.ReadAllBytes(args[1]);
+    byte[] archive = await File.ReadAllBytesAsync(args[1]);
     MicrosoftBaselineZipPreview inventory =
         ReadOnlyMicrosoftBaselineZipPreview.Inspect(archive, args[2]);
     if (inventory.Sources.Count < 12 || inventory.MayApply ||
@@ -34,9 +34,9 @@ if (args.Length == 5 && string.Equals(
     args[0], "--compare-ms-baseline-rules", StringComparison.Ordinal))
 {
     MicrosoftBaselineRuleLedger prior = ReadOnlyMicrosoftBaselineRuleLedger.Inspect(
-        File.ReadAllBytes(args[1]), args[2]);
+        await File.ReadAllBytesAsync(args[1]), args[2]);
     MicrosoftBaselineRuleLedger current = ReadOnlyMicrosoftBaselineRuleLedger.Inspect(
-        File.ReadAllBytes(args[3]), args[4]);
+        await File.ReadAllBytesAsync(args[3]), args[4]);
     MicrosoftBaselineRuleDelta comparison = ReadOnlyMicrosoftBaselineRuleDelta.Compare(prior, current);
     if (prior.Rules.Count < 300 || current.Rules.Count < 300 ||
         prior.MayApply || current.MayApply || comparison.MayApply ||
@@ -58,7 +58,7 @@ if (args.Length == 3 && string.Equals(
     // Explicit Computer-only read-only evidence. Values are represented by hashes;
     // no source-to-catalog comparison is a policy application or compliance approval.
     MicrosoftBaselineRuleLedger source = ReadOnlyMicrosoftBaselineRuleLedger.Inspect(
-        File.ReadAllBytes(args[1]), args[2]);
+        await File.ReadAllBytesAsync(args[1]), args[2]);
     MicrosoftBaselineRegistryObservation result =
         ReadOnlyMicrosoftBaselineRegistryObserver.ObserveComputer(source);
     if (source.Rules.Count < 300 || result.Rows.Count != source.Rules.Count ||
