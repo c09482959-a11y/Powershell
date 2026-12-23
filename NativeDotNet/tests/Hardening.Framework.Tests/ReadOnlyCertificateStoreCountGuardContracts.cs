@@ -89,6 +89,7 @@ public sealed class ReadOnlyCertificateStoreCountGuardContracts
     {
         static int InvalidProviderRead(string provider)
         {
+            ArgumentException.ThrowIfNullOrEmpty(provider);
             throw new ArgumentException("Provider argument malformed", nameof(provider));
         }
 
