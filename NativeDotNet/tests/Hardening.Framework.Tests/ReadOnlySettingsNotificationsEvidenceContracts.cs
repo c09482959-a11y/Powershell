@@ -74,6 +74,7 @@ public sealed class ReadOnlySettingsNotificationsEvidenceContracts
     }
 
     /// <summary>Source mutation must trigger original catalog validation.</summary>
+    /// <param name="retained">Number of controls retained in an incomplete catalog.</param>
     [Theory]
     [InlineData(0)]
     [InlineData(12)]

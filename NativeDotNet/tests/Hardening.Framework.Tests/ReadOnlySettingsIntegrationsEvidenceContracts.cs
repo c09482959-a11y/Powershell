@@ -74,6 +74,7 @@ public sealed class ReadOnlySettingsIntegrationsEvidenceContracts
     }
 
     /// <summary>Incomplete security catalog cannot be accepted even with a native runtime.</summary>
+    /// <param name="retained">Number of retained original controls in the truncated catalog.</param>
     [Theory]
     [InlineData(0)]
     [InlineData(37)]
@@ -86,6 +87,9 @@ public sealed class ReadOnlySettingsIntegrationsEvidenceContracts
     }
 
     /// <summary>Missing or invalid runtime capability must deny installation authority.</summary>
+    /// <param name="isWindows">Whether the runtime reports Windows.</param>
+    /// <param name="is64Bit">Whether the process is 64-bit.</param>
+    /// <param name="major">Reported Windows runtime major version.</param>
     [Theory]
     [InlineData(false, true, 10)]
     [InlineData(true, false, 10)]

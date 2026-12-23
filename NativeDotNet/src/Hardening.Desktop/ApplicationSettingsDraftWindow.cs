@@ -147,46 +147,46 @@ internal sealed class ApplicationSettingsDraftWindow : Window
     internal bool CryptoReviewEnabled => this.cryptoReview.IsEnabled &&
         this.storagePanel.Visibility == Visibility.Visible;
 
-    /// <summary>Whether actual source-backed About review is available.</summary>
+    /// <summary>Gets a value indicating whether actual source-backed About review is available.</summary>
     internal bool AboutReviewEnabled => this.aboutRefresh.IsEnabled &&
         this.aboutPanel.Visibility == Visibility.Visible;
 
-    /// <summary>Current independently source-backed process and catalog identity.</summary>
+    /// <summary>Gets the independently source-backed process and catalog identity.</summary>
     internal string AboutReviewStatus => this.aboutResult.Text;
 
-    /// <summary>Whether source-verified native offline Help is visible and refreshable.</summary>
+    /// <summary>Gets a value indicating whether source-verified native offline help is visible and refreshable.</summary>
     internal bool HelpReviewEnabled => this.helpRefresh.IsEnabled &&
         this.helpPanel.Visibility == Visibility.Visible;
 
-    /// <summary>Actual digest-verified offline user guide and immutable original help population.</summary>
+    /// <summary>Gets the digest-verified offline user guide and immutable original help population.</summary>
     internal string HelpReviewStatus => this.helpGuide.Text;
 
-    /// <summary>Whether source-bound Security review is visible and can request aggregate observations.</summary>
+    /// <summary>Gets a value indicating whether source-bound Security review is visible and can request aggregate observations.</summary>
     internal bool SecurityReviewEnabled => this.securityObserve.IsEnabled &&
         this.securityPanel.Visibility == Visibility.Visible;
 
-    /// <summary>Actual source-based controls and explicit unknown security observations.</summary>
+    /// <summary>Gets the source-based controls and explicitly unknown security observations.</summary>
     internal string SecurityReviewStatus => this.securityResult.Text;
 
-    /// <summary>Whether original source-provenance evidence is visible and refreshable.</summary>
+    /// <summary>Gets a value indicating whether original source-provenance evidence is visible and refreshable.</summary>
     internal bool BaselineSourcesReviewEnabled => this.baselineRefresh.IsEnabled &&
         this.baselinePanel.Visibility == Visibility.Visible;
 
-    /// <summary>Actual immutable original control references and explicit four-source admission gaps.</summary>
+    /// <summary>Gets immutable original control references and the four-source admission gaps.</summary>
     internal string BaselineSourcesReviewStatus => this.baselineResult.Text;
 
-    /// <summary>Whether source-bound event-count review is visible and explicitly user initiated.</summary>
+    /// <summary>Gets a value indicating whether source-bound event-count review is visible and user-initiated.</summary>
     internal bool NotificationsReviewEnabled => this.notificationsInspect.IsEnabled &&
         this.notificationsPanel.Visibility == Visibility.Visible;
 
-    /// <summary>Native source-bound notification denial and unrequested event-count state.</summary>
+    /// <summary>Gets the native source-bound notification denial and unrequested event-count state.</summary>
     internal string NotificationsReviewStatus => this.notificationsResult.Text;
 
-    /// <summary>Whether local native integration prerequisites can be refreshed without credentials.</summary>
+    /// <summary>Gets a value indicating whether local native integration prerequisites can be refreshed without credentials.</summary>
     internal bool IntegrationsReviewEnabled => this.integrationsRefresh.IsEnabled &&
         this.integrationsPanel.Visibility == Visibility.Visible;
 
-    /// <summary>Source-verified original controls and explicit no-connector native runtime report.</summary>
+    /// <summary>Gets source-verified original controls and the explicit no-connector native runtime report.</summary>
     internal string IntegrationsReviewStatus => this.integrationsResult.Text;
 
     /// <summary>Gets Non-authorizing crypto result, never settings persistence.</summary>

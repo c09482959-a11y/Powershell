@@ -34,6 +34,8 @@ public sealed class ReadOnlySettingsBaselineSourcesEvidenceContracts
     }
 
     /// <summary>Each required baseline has its own unresolved independent admission status.</summary>
+    /// <param name="index">Expected position in the baseline-source report.</param>
+    /// <param name="name">Baseline source-family name expected at the position.</param>
     [Theory]
     [InlineData(3, "ASD hardening guidance")]
     [InlineData(4, "Microsoft Security Baselines")]

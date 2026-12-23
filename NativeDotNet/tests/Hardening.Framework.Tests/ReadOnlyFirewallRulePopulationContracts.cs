@@ -50,6 +50,9 @@ public sealed class ReadOnlyFirewallRulePopulationContracts
     }
 
     /// <summary>No unknown action, direction or enable status may be silently coerced.</summary>
+    /// <param name="enabled">Native firewall enabled-state provider code.</param>
+    /// <param name="direction">Native firewall direction provider code.</param>
+    /// <param name="action">Native firewall action provider code.</param>
     [Theory]
     [InlineData(0, 1, 2)]
     [InlineData(3, 1, 2)]
