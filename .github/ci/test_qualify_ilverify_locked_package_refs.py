@@ -46,6 +46,37 @@ class LockedIlverifyReferences(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, "conflicting"):
                 qualify.compose_ilverify_references([framework], [], [], [pinned])
 
+    def test_exact_locked_codedom_package_supersedes_desktop_duplicate(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            framework = root/"WindowsDesktop/System.CodeDom.dll"
+            pinned = root/"nuget/system.codedom/10.0.14/lib/net10.0/System.CodeDom.dll"
+            for path in (framework,pinned):
+                path.parent.mkdir(parents=True,exist_ok=True)
+                path.write_bytes(b"inert")
+            result=qualify.compose_ilverify_references([], [framework], [], [pinned])
+            self.assertEqual(pinned,result["system.codedom.dll"])
+
+    def test_wrong_version_codedom_override_is_denied(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            framework=root/"WindowsDesktop/System.CodeDom.dll"
+            wrong=root/"nuget/system.codedom/10.0.15/lib/net10.0/System.CodeDom.dll"
+            for f in (framework,wrong):
+                f.parent.mkdir(parents=True,exist_ok=True)
+                f.write_bytes(b"inert")
+            with self.assertRaisesRegex(RuntimeError,"conflicting"):
+                qualify.compose_ilverify_references([], [framework], [], [wrong])
+
+    def test_duplicate_locked_codedom_is_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            ref=root/"nuget/system.codedom/10.0.14/lib/net10.0/System.CodeDom.dll"
+            ref.parent.mkdir(parents=True)
+            ref.write_bytes(b"inert")
+            with self.assertRaisesRegex(RuntimeError,"Duplicate locked"):
+                qualify.compose_ilverify_references([],[],[],[ref,ref])
+
     def test_exact_lockfile_population_includes_two_references(self):
         with tempfile.TemporaryDirectory() as tmp:
             native,packages=self.fixture(Path(tmp))

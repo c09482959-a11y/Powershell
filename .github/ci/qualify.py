@@ -1,6 +1,7 @@
 """CI-only orchestration. No policy writes or PowerShell runtime dependency."""
 from pathlib import Path
 import hashlib
+import math
 import json
 import os
 import subprocess
@@ -519,10 +520,25 @@ def compose_ilverify_references(runtime, desktop, assemblies, pinned):
     # assembly names; retain original deterministic desktop-over-core precedence.
     for ref in desktop:
         refs[ref.name.casefold()] = ref
-    for ref in [*assemblies, *pinned]:
+    for ref in assemblies:
         key = ref.name.casefold()
         if key in refs and refs[key].resolve() != ref.resolve():
-            raise RuntimeError("Duplicate conflicting ILVerify locked/product identity: " + ref.name)
+            raise RuntimeError("Duplicate conflicting ILVerify product identity: " + ref.name)
+        refs[key] = ref
+    seen_locked = set()
+    for ref in pinned:
+        key = ref.name.casefold()
+        if key in seen_locked:
+            raise RuntimeError("Duplicate locked ILVerify assembly reference: " + ref.name)
+        seen_locked.add(key)
+        if key in refs and refs[key].resolve() != ref.resolve():
+            # A locked CodeDom package is a legitimate explicit Windows
+            # project reference even if WindowsDesktop.App includes CodeDom.
+            # Only the exact restored locked package identity can override it.
+            expected_parts = ("system.codedom", "10.0.14", "lib", "net10.0", "system.codedom.dll")
+            path_parts = tuple(part.casefold() for part in ref.parts[-5:])
+            if key != "system.codedom.dll" or path_parts != expected_parts:
+                raise RuntimeError("Duplicate conflicting ILVerify locked/product identity: " + ref.name)
         refs[key] = ref
     return refs
 
@@ -678,6 +694,32 @@ def verified_source_catalog_digest(native_root):
     return digest
 
 
+def measured_benchmark_means(folder, name):
+    """Require exactly one complete actual BenchmarkDotNet measured report."""
+    reports = sorted(folder.rglob("*-report-full.json")) + sorted(
+        folder.rglob("*-report-full-compressed.json")
+    )
+    if len(reports) != 1:
+        raise RuntimeError("BenchmarkDotNet exact full report population invalid: " + name)
+    doc = json.loads(reports[0].read_text(encoding="utf-8-sig"))
+    benchmarks = doc.get("Benchmarks")
+    if not isinstance(benchmarks, list) or len(benchmarks) != 2:
+        raise RuntimeError("BenchmarkDotNet did not produce both measured methods: " + name)
+    means = {}
+    for entry in benchmarks:
+        if not isinstance(entry, dict):
+            raise RuntimeError("Invalid BenchmarkDotNet measurement record")
+        key = entry.get("Method") or entry.get("FullName")
+        stats = entry.get("Statistics")
+        mean = stats.get("Mean") if isinstance(stats, dict) else None
+        if not isinstance(key, str) or not key or key in means:
+            raise RuntimeError("Duplicate or invalid BenchmarkDotNet measured method")
+        if isinstance(mean, bool) or not isinstance(mean, (int, float)) or not math.isfinite(mean) or mean <= 0:
+            raise RuntimeError("Missing, nonfinite, or nonpositive BenchmarkDotNet mean")
+        means[key] = mean
+    return means
+
+
 def benchmarks():
     base = prepare_baseline()
     # An archived reference below ROOT used to make BenchmarkDotNet discover
@@ -722,20 +764,8 @@ def benchmarks():
                 "--filter", "*", "--job", "short", "--exporters", "json",
                 "--artifacts", RESULTS / ("bench-" + name), cwd=path)
 
-    def means(name):
-        output = {}
-        for report in (RESULTS / ("bench-" + name)).rglob("*-report-full.json"):
-            for bench in json.loads(report.read_text(encoding="utf-8-sig")).get("Benchmarks", []):
-                stats = bench.get("Statistics") or {}
-                if stats.get("Mean"):
-                    key = bench.get("Method") or bench["FullName"]
-                    if key in output:
-                        raise RuntimeError("Duplicate BenchmarkDotNet measured method")
-                    output[key] = stats["Mean"]
-        if len(output) != 2:
-            raise RuntimeError("BenchmarkDotNet did not produce both measured methods: " + name)
-        return output
-    baseline, candidate = means("reference"), means("candidate")
+    baseline = measured_benchmark_means(RESULTS / "bench-reference", "reference")
+    candidate = measured_benchmark_means(RESULTS / "bench-candidate", "candidate")
     if baseline.keys() != candidate.keys():
         raise RuntimeError("Benchmark method population mismatch")
     ratios = {k: candidate[k] / baseline[k] for k in baseline}
