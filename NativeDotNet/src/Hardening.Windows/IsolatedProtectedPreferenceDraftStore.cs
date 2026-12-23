@@ -225,7 +225,7 @@ public sealed class IsolatedProtectedPreferenceDraftStore
 
     private void EnsureIsolatedDirectory()
     {
-        DirectoryInfo? dir = new(this.directory);
+        DirectoryInfo dir = new(this.directory);
         if (!dir.Exists)
         {
             throw new InvalidDataException("Isolated preference test directory must already exist.");

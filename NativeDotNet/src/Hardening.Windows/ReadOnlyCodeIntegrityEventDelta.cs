@@ -27,8 +27,8 @@ public static class ReadOnlyCodeIntegrityEventDelta
         var rows = new List<CodeIntegrityCopiedEventDeltaRow>();
         foreach (int id in before.Keys.Union(after.Keys).OrderBy(static value => value))
         {
-            int first = before.TryGetValue(id, out int prior) ? prior : 0;
-            int second = after.TryGetValue(id, out int later) ? later : 0;
+            int first = before.GetValueOrDefault(id);
+            int second = after.GetValueOrDefault(id);
             string status;
             if (first == 0)
             {

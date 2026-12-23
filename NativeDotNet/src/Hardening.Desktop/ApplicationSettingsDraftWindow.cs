@@ -1166,8 +1166,8 @@ internal sealed class ApplicationSettingsDraftWindow : Window
         this.inventoryRows.SetResourceReference(Control.BackgroundProperty, "Indigo.PanelBackground");
         this.inventoryRows.SetResourceReference(Control.ForegroundProperty, "Indigo.TextPrimary");
         this.inventoryRows.SetResourceReference(Control.BorderBrushProperty, "Indigo.PanelOutline");
-        VirtualizingStackPanel.SetIsVirtualizing(this.inventoryRows, true);
-        VirtualizingStackPanel.SetVirtualizationMode(this.inventoryRows, VirtualizationMode.Recycling);
+        VirtualizingPanel.SetIsVirtualizing(this.inventoryRows, true);
+        VirtualizingPanel.SetVirtualizationMode(this.inventoryRows, VirtualizationMode.Recycling);
         AutomationProperties.SetName(this.inventoryRows, "Read-only original catalog rules — Unknown");
         this.inventoryPanel.Children.Add(this.inventoryRows);
         editor.Children.Add(this.inventoryPanel);

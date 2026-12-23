@@ -112,7 +112,7 @@ public static class ExplicitReadOnlyCatalogReportExport
             throw new InvalidDataException("Unsafe Windows report filename or alternate stream.");
         }
 
-        string stem = fileName.Split('.', 2, StringSplitOptions.None)[0];
+        string stem = fileName.Split('.', 2)[0];
         if (stem.Equals("CON", StringComparison.OrdinalIgnoreCase) ||
             stem.Equals("PRN", StringComparison.OrdinalIgnoreCase) ||
             stem.Equals("AUX", StringComparison.OrdinalIgnoreCase) ||
