@@ -58,7 +58,7 @@ public sealed class ReadOnlyUninspectedCatalogBoundedContracts
         Assert.Equal(canonical.Count, rows.Count);
         Assert.Equal(canonical.Count, source.ItemsVisited);
         Assert.All(rows, row => Assert.Equal("Unknown", row.ObservationState));
-        Assert.Equal(canonical.Select(row => row.Id), rows.Select(row => row.Id));
+        Assert.Equal(canonical.Select(row => row.Id), rows.Select(row => row.Id), StringComparer.Ordinal);
     }
 
     /// <summary>A fault from an adversarial MoveNext becomes an explicit fail-closed data exception.</summary>

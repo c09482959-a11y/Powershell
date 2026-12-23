@@ -709,7 +709,8 @@ internal sealed class ApplicationSettingsDraftWindow : Window
         this.aboutPanel.Children.Add(Line("About — native executable and original catalog", 16));
         this.aboutPanel.Children.Add(Line(
             "Source-backed, read-only observations. No signed-release, compliance, " +
-            "persistent Save or privileged Windows policy authority.", 13));
+            "persistent Save or privileged Windows policy authority.",
+            13));
         this.aboutRefresh.Content = "Refresh observed native About evidence";
         this.aboutRefresh.MinWidth = 320;
         this.aboutRefresh.FontSize = 13;
@@ -752,7 +753,8 @@ internal sealed class ApplicationSettingsDraftWindow : Window
         this.helpPanel.Children.Add(Line("Help — digest-verified original offline user guide", 16));
         this.helpPanel.Children.Add(Line(
             "342 original help articles are source-verified. Help is informational, never a baseline " +
-            "approval, Windows policy action, privileged reset or persistent Save.", 13));
+            "approval, Windows policy action, privileged reset or persistent Save.",
+            13));
         this.helpRefresh.Content = "Refresh verified offline guide";
         this.helpRefresh.MinWidth = 320;
         this.helpRefresh.FontSize = 13;
@@ -800,7 +802,8 @@ internal sealed class ApplicationSettingsDraftWindow : Window
         this.securityPanel.Children.Add(Line("Security — original controls and aggregate service indicators", 16));
         this.securityPanel.Children.Add(Line(
             "Read-only verified catalog; optional non-identifying Windows service observations. " +
-            "No privileged policy Apply, Reset or persistence.", 13));
+            "No privileged policy Apply, Reset or persistence.",
+            13));
         this.securityObserve.Content = "Inspect aggregate Windows service indicators (read-only)";
         this.securityObserve.MinWidth = 330;
         this.securityObserve.FontSize = 13;
@@ -872,7 +875,8 @@ internal sealed class ApplicationSettingsDraftWindow : Window
         this.baselinePanel.Children.Add(Line("Baseline Sources — original references and admission gaps", 16));
         this.baselinePanel.Children.Add(Line(
             "Source-bound local catalog provenance only. The four authoritative official source packages " +
-            "and their 342-rule crosswalk still require independent publisher and version approval.", 13));
+            "and their 342-rule crosswalk still require independent publisher and version approval.",
+            13));
         this.baselineRefresh.Content = "Refresh immutable baseline provenance (read-only)";
         this.baselineRefresh.MinWidth = 330;
         this.baselineRefresh.FontSize = 13;
@@ -918,7 +922,8 @@ internal sealed class ApplicationSettingsDraftWindow : Window
         this.notificationsPanel.Children.Add(Line("Notifications — local event-count review only", 16));
         this.notificationsPanel.Children.Add(Line(
             "Notification sending, scheduled triggers and background monitoring are not authorized. " +
-            "Only an explicit click inspects aggregate classic Windows event-log counts.", 13));
+            "Only an explicit click inspects aggregate classic Windows event-log counts.",
+            13));
         this.notificationsInspect.Content = "Inspect classic Windows log counts (read-only)";
         this.notificationsInspect.MinWidth = 340;
         this.notificationsInspect.FontSize = 13;
@@ -990,7 +995,8 @@ internal sealed class ApplicationSettingsDraftWindow : Window
         this.integrationsPanel.Children.Add(Line("Integrations — native runtime inspection only", 16));
         this.integrationsPanel.Children.Add(Line(
             "No GitHub/cloud connector authentication, network synchronization, token storage, " +
-            "plugin installation or external service activity is permitted by this page.", 13));
+            "plugin installation or external service activity is permitted by this page.",
+            13));
         this.integrationsRefresh.Content = "Refresh local .NET runtime prerequisites (read-only)";
         this.integrationsRefresh.MinWidth = 350;
         this.integrationsRefresh.FontSize = 13;
@@ -1022,7 +1028,9 @@ internal sealed class ApplicationSettingsDraftWindow : Window
         try
         {
             IReadOnlyList<string> report = ReadOnlySettingsIntegrationsEvidence.Read(
-                Catalog.LoadEmbedded(), OperatingSystem.IsWindows(), Environment.Is64BitProcess,
+                Catalog.LoadEmbedded(),
+                OperatingSystem.IsWindows(),
+                Environment.Is64BitProcess,
                 Environment.Version.Major);
             this.integrationsResult.Text = string.Join(Environment.NewLine + Environment.NewLine, report);
         }
@@ -1274,7 +1282,9 @@ internal sealed class ApplicationSettingsDraftWindow : Window
             !advanced && !reporting && !storage && !about && !help && !security && !baseline &&
             !notifications && !integrations;
         this.draftControls.Visibility = storage || about || help || security || baseline || notifications ||
-            integrations ? Visibility.Collapsed : Visibility.Visible;
+            integrations
+                ? Visibility.Collapsed
+                : Visibility.Visible;
         this.integrationsPanel.Visibility = integrations ? Visibility.Visible : Visibility.Collapsed;
         this.integrationsRefresh.IsEnabled = integrations;
         if (integrations)

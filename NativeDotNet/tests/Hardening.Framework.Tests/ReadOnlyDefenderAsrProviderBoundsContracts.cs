@@ -84,7 +84,7 @@ public sealed class ReadOnlyDefenderAsrProviderBoundsContracts
             "duplicate" => new int[] { 1, 1 },
             _ => throw new InvalidOperationException("Unknown test action shape."),
         };
-        string[] ids = kind == "duplicate" ? [First, First] : [First];
+        string[] ids = string.Equals(kind, "duplicate", StringComparison.Ordinal) ? [First, First] : [First];
         string result = ReadOnlyDefenderAsrObservations.DecodeRawRules(ids, values);
         Assert.Contains("Unknown", result, StringComparison.Ordinal);
         Assert.DoesNotContain(First, result, StringComparison.Ordinal);

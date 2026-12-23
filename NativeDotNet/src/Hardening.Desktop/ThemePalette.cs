@@ -35,7 +35,10 @@ internal static class ThemePalette
         }
 
         string packResourceUri = string.Concat(
-            "pack", Uri.SchemeDelimiter, "application:,,,/", ResourceAssembly, ";component/Themes/", target);
+            string.Concat("pack", Uri.SchemeDelimiter, "application:,,,/"),
+            ResourceAssembly,
+            ";component/Themes/",
+            target);
         var replacement = new ResourceDictionary
         {
             Source = new Uri(packResourceUri, UriKind.Absolute),

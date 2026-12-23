@@ -87,7 +87,7 @@ public sealed class ReadOnlyCertificateStoreCountGuardContracts
     [Fact]
     public void InvalidArgumentFailsClosed() =>
         Assert.Null(ReadOnlyCertificateStoreCountGuard.TryReadCount(
-            () => throw new ArgumentException("Provider argument malformed")));
+            () => throw new ArgumentException("Provider argument malformed", "provider")));
 
     /// <summary>Source is evaluated at most once; no hidden retry.</summary>
     [Fact]
