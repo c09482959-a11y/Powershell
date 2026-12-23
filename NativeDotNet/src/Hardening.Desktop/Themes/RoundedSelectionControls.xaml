@@ -1,0 +1,90 @@
+<ResourceDictionary
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+ <!-- Shared non-privileged ComboBox template for Indigo and Enterprise Light. -->
+ <!-- Retains the WPF PART_Popup and PART_EditableTextBox contracts. -->
+ <Style TargetType="{x:Type ComboBox}">
+  <Setter Property="Foreground" Value="{DynamicResource Indigo.TextPrimary}"/>
+  <Setter Property="Background" Value="{DynamicResource Indigo.PanelBackground}"/>
+  <Setter Property="BorderBrush" Value="{DynamicResource Indigo.PanelOutline}"/>
+  <Setter Property="BorderThickness" Value="1"/>
+  <Setter Property="Padding" Value="10,5"/>
+  <Setter Property="MinHeight" Value="34"/>
+  <Setter Property="SnapsToDevicePixels" Value="True"/>
+  <Setter Property="Template">
+   <Setter.Value>
+    <ControlTemplate TargetType="{x:Type ComboBox}">
+     <Grid SnapsToDevicePixels="True">
+      <Border x:Name="SelectionChrome" CornerRadius="8"
+       Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+       BorderThickness="{TemplateBinding BorderThickness}"/>
+      <ContentPresenter x:Name="ContentSite" Margin="10,3,36,3"
+       HorizontalAlignment="Left" VerticalAlignment="Center" IsHitTestVisible="False"
+       Content="{TemplateBinding SelectionBoxItem}"
+       ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
+       ContentTemplateSelector="{TemplateBinding ItemTemplateSelector}"/>
+      <TextBox x:Name="PART_EditableTextBox" Style="{x:Null}" Visibility="Hidden"
+       Margin="10,2,36,2" Background="Transparent" Foreground="{TemplateBinding Foreground}"
+       BorderThickness="0" VerticalContentAlignment="Center" Padding="0"
+       IsReadOnly="{TemplateBinding IsReadOnly}"/>
+      <Path x:Name="DropArrow" HorizontalAlignment="Right" VerticalAlignment="Center"
+       Margin="0,0,15,0" Width="10" Height="6" Stretch="Fill"
+       Stroke="{DynamicResource Indigo.TextSecondary}" StrokeThickness="1.8"
+       StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+       Data="M 0,0 L 5,5 L 10,0" IsHitTestVisible="False"/>
+      <ToggleButton x:Name="DropDownToggle" Background="Transparent" BorderThickness="0"
+       Focusable="False" ClickMode="Press"
+       IsChecked="{Binding IsDropDownOpen, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}">
+       <ToggleButton.Template>
+        <ControlTemplate TargetType="{x:Type ToggleButton}">
+         <Border Background="Transparent"/>
+        </ControlTemplate>
+       </ToggleButton.Template>
+      </ToggleButton>
+      <Border x:Name="FocusChrome" CornerRadius="8" IsHitTestVisible="False"
+       BorderBrush="{DynamicResource Indigo.AccentPrimary}" BorderThickness="2"
+       Visibility="Collapsed"/>
+      <Popup x:Name="PART_Popup" AllowsTransparency="True" Focusable="False"
+       Placement="Bottom" PlacementTarget="{Binding ElementName=SelectionChrome}"
+       IsOpen="{TemplateBinding IsDropDownOpen}" StaysOpen="False">
+       <Border x:Name="DropDownChrome" CornerRadius="8" Margin="0,2,0,0"
+        MinWidth="{Binding ActualWidth, ElementName=SelectionChrome}"
+        Background="{DynamicResource Indigo.PanelRaisedBackground}"
+        BorderBrush="{DynamicResource Indigo.PanelOutline}" BorderThickness="1"
+        MaxHeight="{TemplateBinding MaxDropDownHeight}">
+        <ScrollViewer CanContentScroll="True" KeyboardNavigation.DirectionalNavigation="Contained"
+         VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+         <ItemsPresenter/>
+        </ScrollViewer>
+       </Border>
+      </Popup>
+     </Grid>
+     <ControlTemplate.Triggers>
+      <!-- For editable selectors the hit-test overlay is only the right-hand arrow.
+           The left portion remains an actual editable PART_EditableTextBox. -->
+      <Trigger Property="IsEditable" Value="True">
+       <Setter TargetName="ContentSite" Property="Visibility" Value="Hidden"/>
+       <Setter TargetName="PART_EditableTextBox" Property="Visibility" Value="Visible"/>
+       <Setter TargetName="DropDownToggle" Property="HorizontalAlignment" Value="Right"/>
+       <Setter TargetName="DropDownToggle" Property="Width" Value="36"/>
+      </Trigger>
+      <Trigger Property="IsMouseOver" Value="True">
+       <Setter TargetName="SelectionChrome" Property="BorderBrush"
+        Value="{DynamicResource Indigo.AccentSecondary}"/>
+      </Trigger>
+      <Trigger Property="IsKeyboardFocusWithin" Value="True">
+       <Setter TargetName="FocusChrome" Property="Visibility" Value="Visible"/>
+      </Trigger>
+      <Trigger Property="IsEnabled" Value="False">
+       <Setter Property="Foreground" Value="{DynamicResource Indigo.TextSecondary}"/>
+       <Setter TargetName="SelectionChrome" Property="Background"
+        Value="{DynamicResource Indigo.PanelRaisedBackground}"/>
+       <Setter TargetName="DropArrow" Property="Opacity" Value="0.55"/>
+       <Setter TargetName="FocusChrome" Property="Visibility" Value="Collapsed"/>
+      </Trigger>
+     </ControlTemplate.Triggers>
+    </ControlTemplate>
+   </Setter.Value>
+  </Setter>
+ </Style>
+</ResourceDictionary>

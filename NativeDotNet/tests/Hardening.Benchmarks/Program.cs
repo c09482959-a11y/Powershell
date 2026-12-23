@@ -1,20 +1,16 @@
-using BenchmarkDotNet.Attributes;
+// <copyright file="Program.cs" company="Windows Security Hardening">
+// Copyright (c) Windows Security Hardening. All rights reserved.
+// </copyright>
+
+namespace Hardening.Benchmarks;
+
 using BenchmarkDotNet.Running;
-using Hardening.Domain;
 
-BenchmarkSwitcher.FromAssembly(typeof(NativeBenchmarks).Assembly).Run(args);
-
-/// <summary>Measures catalog integrity verification and preset calculation without policy writes.</summary>
-[MemoryDiagnoser]
-public class NativeBenchmarks
+/// <summary>Starts the framework runner for read-only benchmark workloads.</summary>
+internal static class Program
 {
-    private readonly IReadOnlyList<CatalogEntry> records = Catalog.LoadEmbedded();
-
-    /// <summary>Measures embedded catalog hash validation and parsing.</summary>
-    [Benchmark]
-    public IReadOnlyList<CatalogEntry> LoadCatalog() => Catalog.LoadEmbedded();
-
-    /// <summary>Measures maximal preset calculation over the admitted catalog.</summary>
-    [Benchmark]
-    public IReadOnlySet<string> SelectMaximal() => Selection.ForPreset(records, Preset.Maximal, 26300);
+    private static void Main(string[] args)
+    {
+        BenchmarkSwitcher.FromAssembly(typeof(BenchmarkWorkloads.NativeBenchmarks).Assembly).Run(args);
+    }
 }

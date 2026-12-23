@@ -73,6 +73,12 @@
       },
       "hardening.domain": {
         "type": "Project"
+      },
+      "hardening.persistence": {
+        "type": "Project",
+        "dependencies": {
+          "Hardening.Domain": "[1.0.0, )"
+        }
       }
     }
   }

@@ -1,0 +1,40 @@
+WINDOWS SECURITY HARDENING — ENGINEERING PREVIEW GUIDE
+
+1. Purpose and limitations
+This application helps inspect and prepare Windows security settings. Hardening reduces some risks but does not guarantee safety or certify compliance with ASD or CIS. The current engineering preview reads configuration and prepares a selection. It cannot apply policies or reset them to Windows defaults. The independent Recovery Inspector reads copied state; it does not restore the computer.
+
+2. Before opening
+Use the full self-contained preview distribution, not a loose executable separated from its required companion files. Do not replace an existing working installation. Windows 11 Pro remains preview-only; supported production environments are not yet independently qualified. No administrator elevation is needed simply to open a preview; restricted reads may return Unknown. Do not disable Windows security controls to run it.
+
+3. Quick start (text walkthrough, not a qualified screenshot)
+Open the desktop preview. No settings are automatically selected. Use the tree to narrow the list, search by ID, name or topic, and choose a row to inspect its details. Use Host readiness to inspect available prerequisites. Refresh current reads the host's configuration. Select a preset or tick individual rows, then choose Preview changes. No policy is written. Close when finished.
+
+4. Presets and selecting
+On the admitted catalog and a sufficiently recent supported build, Minimum includes 73 settings, Medium 193 and Maximal 337. Custom preserves your individual selection. The five custom-only rules R105, R112, R131, R219 and C001 are excluded from automatic presets and Select visible. They require separate compatibility and recovery review. Select visible affects applicable visible non-custom controls. Remove visible and Remove selected clear selections, not existing Windows policies. The tree and search do not themselves change selections.
+
+5. Reading the settings
+The grid shows the catalog target value and tier. Select a row to see the current policy, live configuration and desired selection value in the details panel. Unknown means the application could not establish the value. Unsupported build means a rule cannot be selected on that build. A matching policy value does not prove enforcement; live state may differ. An unchecked row does not establish that a prior managed value should be restored.
+
+6. Descriptions and More info
+All 342 catalog rules have draft articles. The Description and More info link use the same offline article source. More info opens a separate owned window for the selected rule. Scroll and Close or Escape to return. Draft coverage is complete, but semantic accuracy and release qualification are not independently approved. Help opens this separate guide and searchable rule index.
+
+7. Preview, compatibility and applying
+Preview changes shows selected rules and prerequisite warnings. In particular, FIPS and BitLocker passphrase options can conflict, and IPv6 component disablement can break Windows networking. Read compatibility notes and preserve recovery credentials before any independently approved future deployment. Apply configuration is disabled in this preview. A future qualified Apply must preflight its exact scope, durably record intended changes, validate prerequisites and protected installation, obtain explicit confirmation and verify outcomes. It must not claim to restore historical custom settings. Do not assume those steps already exist.
+
+8. Managed state and recovery
+The original PowerShell state and backups are preserved separately. Managed counts, restoration population and original values are unknown until trusted state is admitted. Reload saved accepts a copied legacy state for selection import only, checks for pending recovery, and requires confirmation. Recovery status inspects a copied legacy state without changing it. Reset to Windows Defaults is disabled in this preview. When separately qualified, Reset will address only explicitly confirmed application-managed policies with independently verified Windows-default mappings; it will not restore earlier custom settings. Legacy recovery artifacts must remain untouched, and anyone needing exact legacy restoration should use the existing authorized legacy recovery procedure before transitioning. Never delete a legacy recovery journal or guess an original value. The independent inspector can report unresolved prior records.
+
+9. Exploit Protection XML
+Open Exploit XML (Custom), Browse XML, then Audit for a bounded structural inspection and SHA-256 digest. The preview does not stage, apply or remove policy. Protected staging must restrict access to SYSTEM and Administrators and independently qualify exact XML, policy ownership and supported Windows-default reset behavior. Removing a GPO pointer does not prove existing mitigations have been reset. Recovery may require a separately qualified reset workflow. Do not assume an XML digest proves safe settings.
+
+10. Reports and troubleshooting
+Open reports currently displays the selection preview, not a full saved report history. Refresh may report Unknown or fail due to Windows permissions, unavailable providers or unsupported values. Do not weaken security settings to obtain an observation. Record the version, rule ID and error without exposing private state. Restart and sign-out requirements vary by setting; this preview never restarts Windows automatically. If a managed-state warning appears, preserve the original data and stop any proposed changes.
+
+11. Privacy and offline operation
+The help text and available rule articles are embedded offline. Source URLs are displayed as text; no network or AI request is required to read them. Read-only Windows queries and copied-file inspection are separate from help. Do not share private backup or recovery data.
+
+12. Glossary
+Policy: a configured administrative setting. Effective or live state: a value observed from Windows. Desired: the target for a selected rule. Preset: a predefined selection. GPO: Group Policy Object. DWORD: a 32-bit registry number. SID: security identifier. ACL: access control list. SACL: system access control list for auditing. SMB: network file sharing protocol. WPAD: Web Proxy Auto-Discovery. SHA-256: a file or content digest; not proof of authorization. Journal: a durable record of intended and completed operations.
+
+13. Sources and review status
+Rule-specific references and ASD/CIS traceability are recorded in each available article. The admitted source catalog defines the exact configuration values. The reference dashboard defines visual presentation, not security authority. This guide describes the engineering preview only; independent semantic review of all 342 drafts, interactive visual checks, protected state, native Apply and Reset to Windows Defaults, and release qualification remain outstanding.

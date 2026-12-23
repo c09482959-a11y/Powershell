@@ -2,6 +2,7 @@
   <PropertyGroup><TargetFramework>net10.0</TargetFramework><OutputType>Exe</OutputType><IsPackable>false</IsPackable></PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../../src/Hardening.Domain/Hardening.Domain.csproj" />
+    <ProjectReference Include="../../src/Hardening.Persistence/Hardening.Persistence.csproj" />
     <PackageReference Include="Microsoft.Coyote.Test" Version="1.8.0" />
   </ItemGroup>
 </Project>
