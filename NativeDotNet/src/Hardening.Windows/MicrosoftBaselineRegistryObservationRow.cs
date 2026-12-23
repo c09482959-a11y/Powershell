@@ -4,7 +4,6 @@
 
 namespace Hardening.Windows;
 
-
 /// <summary>
 /// One non-authorizing read of the 64-bit Computer registry for an exact canonical catalog
 /// entry found in an unapproved archived Microsoft baseline, or an explicit refusal.

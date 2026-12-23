@@ -4,7 +4,6 @@
 
 namespace Hardening.Windows;
 
-
 /// <summary>Source provenance and actual native format parser results; never a policy admission.</summary>
 /// <param name="ArchiveSha256">The copied, non-authorizing ArchiveSha256 source value; does not establish effective Windows policy.</param>
 /// <param name="ClaimedRelease">The copied, non-authorizing ClaimedRelease source value; does not establish effective Windows policy.</param>

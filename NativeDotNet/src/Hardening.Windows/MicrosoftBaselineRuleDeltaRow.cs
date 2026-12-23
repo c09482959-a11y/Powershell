@@ -4,7 +4,6 @@
 
 namespace Hardening.Windows;
 
-
 /// <summary>One original-policy identity across two copied Microsoft release archives.</summary>
 /// <param name="StableIdentity">The copied, non-authorizing StableIdentity source value; does not establish effective Windows policy.</param>
 /// <param name="Disposition">The copied, non-authorizing Disposition source value; does not establish effective Windows policy.</param>

@@ -4,8 +4,6 @@
 
 namespace Hardening.Windows;
 
-
-
 /// <summary>The identity of one Windows filesystem object observed through an open handle.</summary>
 /// <param name="VolumeSerial">The copied, non-authorizing VolumeSerial source value; does not establish effective Windows policy.</param>
 /// <param name="FileIndex">The copied, non-authorizing FileIndex source value; does not establish effective Windows policy.</param>

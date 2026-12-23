@@ -4,7 +4,6 @@
 
 namespace Hardening.Windows;
 
-
 /// <summary>Bounded copied-source inventory. No authorization or compliance assertions.</summary>
 /// <param name="SourceVersion">Original source format version.</param>
 /// <param name="Collections">Immutable copied-source rule collection counts.</param>

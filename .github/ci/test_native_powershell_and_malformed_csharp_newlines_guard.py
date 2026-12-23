@@ -1,5 +1,6 @@
 """Fail-closed source-only regression gates for native .NET and malformed C# newlines."""
 from pathlib import Path
+import re
 import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -9,6 +10,9 @@ WPF_CODE = POLICY_SOURCE / "Hardening.Desktop" / "MainWindow.xaml.cs"
 
 def has_malformed_csharp_newline(raw: bytes) -> bool:
     return b"\r\r\n" in raw
+
+def has_excess_file_scoped_namespace_blank(raw: bytes) -> bool:
+    return bool(re.search(rb"(?m)^namespace [A-Za-z][A-Za-z0-9_.]*;\r?\n(?:\r?\n){2,}", raw))
 
 class NativeSourceInvariants(unittest.TestCase):
     def test_native_app_has_no_direct_powershell_runtime_or_build_invocation(self):
@@ -48,6 +52,21 @@ class NativeSourceInvariants(unittest.TestCase):
 
     def test_malformed_line_ending_fixture_is_detected(self):
         self.assertTrue(has_malformed_csharp_newline(b"namespace Check;\r\r\nclass C {}\r\n"))
+
+    def test_native_csharp_file_scoped_namespaces_reject_excess_blank_lines(self):
+        files = list(NATIVE.rglob("*.cs"))
+        self.assertGreaterEqual(len(files), 200)
+        malformed = [
+            str(path.relative_to(NATIVE))
+            for path in files if has_excess_file_scoped_namespace_blank(path.read_bytes())
+        ]
+        self.assertEqual([], malformed)
+
+    def test_namespace_excess_blank_negative_and_normal_fixtures(self):
+        self.assertTrue(has_excess_file_scoped_namespace_blank(b"namespace Check;\n\n\npublic class C {}\n"))
+        self.assertTrue(has_excess_file_scoped_namespace_blank(b"namespace Check;\r\n\r\n\r\nclass C {}\r\n"))
+        self.assertFalse(has_excess_file_scoped_namespace_blank(b"namespace Check;\n\npublic class C {}\n"))
+        self.assertFalse(has_excess_file_scoped_namespace_blank(b"namespace Check;\r\n\r\nclass C {}\r\n"))
 
     def test_ordinary_crlf_and_lf_source_are_accepted(self):
         self.assertFalse(has_malformed_csharp_newline(b"namespace Check;\r\nclass C {}\r\n"))

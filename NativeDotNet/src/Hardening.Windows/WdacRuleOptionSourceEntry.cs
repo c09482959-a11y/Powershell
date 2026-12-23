@@ -4,7 +4,6 @@
 
 namespace Hardening.Windows;
 
-
 /// <summary>One copied Rules/Rule/Option string, not an authenticated or effective policy setting.</summary>
 /// <param name="CopiedText">Copied source-only CopiedText value; not effective Windows policy or deployment authority.</param>
 /// <param name="SourceOrdinal">Copied source-only SourceOrdinal value; not effective Windows policy or deployment authority.</param>

@@ -4,7 +4,6 @@
 
 namespace Hardening.Windows;
 
-
 /// <summary>A source-format Microsoft baseline audit rule and its unapproved catalog candidate.</summary>
 /// <param name="SubcategoryId">The original audit subcategory identity.</param>
 /// <param name="SubcategoryName">The source's human-readable subcategory name.</param>

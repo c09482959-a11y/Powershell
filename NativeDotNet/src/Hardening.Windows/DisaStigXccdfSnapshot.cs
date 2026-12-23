@@ -4,7 +4,6 @@
 
 namespace Hardening.Windows;
 
-
 /// <summary>Read-only bounded source data, separate from applicability and trust evaluation.</summary>
 /// <param name="BenchmarkId">Copied source-only BenchmarkId value; not effective Windows policy or deployment authority.</param>
 /// <param name="Version">Copied source-only Version value; not effective Windows policy or deployment authority.</param>

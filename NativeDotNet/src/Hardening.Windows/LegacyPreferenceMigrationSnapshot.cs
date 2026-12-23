@@ -4,7 +4,6 @@
 
 namespace Hardening.Windows;
 
-
 /// <summary>
 /// Bounded read-only consistency evidence only; not authenticated source provenance or permission to migrate.
 /// </summary>

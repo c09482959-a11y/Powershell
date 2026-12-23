@@ -4,7 +4,6 @@
 
 namespace Hardening.Persistence;
 
-
 /// <summary>Non-authorizing historical journal metadata. No stored original policy values.</summary>
 /// <param name="OperationId">Historical operation identity, not a replay credential.</param>
 /// <param name="Operation">Historical named Apply or ResetToWindowsDefaults action.</param>

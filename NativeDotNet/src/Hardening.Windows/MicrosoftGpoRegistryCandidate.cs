@@ -4,7 +4,6 @@
 
 namespace Hardening.Windows;
 
-
 /// <summary>One raw GPO registry value and its non-authorizing comparison with the 342-control catalog.</summary>
 /// <param name="RegistryKey">Original registry policy key, without normalization or rewriting.</param>
 /// <param name="ValueName">Original registry policy value name.</param>

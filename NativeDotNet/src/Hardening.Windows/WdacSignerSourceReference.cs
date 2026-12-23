@@ -4,7 +4,6 @@
 
 namespace Hardening.Windows;
 
-
 /// <summary>A copied SignerId reference occurrence; its target is only textually present, not trusted.</summary>
 /// <param name="SourceElementName">Copied source-only SourceElementName value; not effective Windows policy or deployment authority.</param>
 /// <param name="SignerSourceId">Copied source-only SignerSourceId value; not effective Windows policy or deployment authority.</param>

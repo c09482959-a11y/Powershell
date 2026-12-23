@@ -4,7 +4,6 @@
 
 namespace Hardening.Windows;
 
-
 /// <summary>One untrusted AppLocker XML rule collection, not an installed/effective policy.</summary>
 /// <param name="Type">Original source collection type.</param>
 /// <param name="RequestedMode">Mode requested in copied XML, not the applied policy.</param>

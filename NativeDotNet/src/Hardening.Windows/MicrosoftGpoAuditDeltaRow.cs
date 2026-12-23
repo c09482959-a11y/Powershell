@@ -4,7 +4,6 @@
 
 namespace Hardening.Windows;
 
-
 /// <summary>One unapproved difference between two source-format Microsoft baseline audit settings.</summary>
 /// <param name="SubcategoryId">Original source subcategory GUID.</param>
 /// <param name="PreviousSetting">Setting in previous copied source, null when absent.</param>

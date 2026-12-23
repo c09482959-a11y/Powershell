@@ -4,7 +4,6 @@
 
 namespace Hardening.Windows;
 
-
 /// <summary>A source-only WDAC file rule, without signer applicability or effective policy authority.</summary>
 /// <param name="Kind">Source Allow, Deny or FileAttrib XML element.</param>
 /// <param name="SourceId">Original copied XML ID, not independently authenticated.</param>

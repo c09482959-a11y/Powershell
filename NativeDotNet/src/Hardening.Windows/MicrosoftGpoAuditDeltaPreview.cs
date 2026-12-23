@@ -4,7 +4,6 @@
 
 namespace Hardening.Windows;
 
-
 /// <summary>Bounded, non-authorizing source-to-source comparison, never host compliance.</summary>
 /// <param name="Rows">Independent source GUID comparisons.</param>
 public sealed record MicrosoftGpoAuditDeltaPreview(IReadOnlyList<MicrosoftGpoAuditDeltaRow> Rows)

@@ -4,7 +4,6 @@
 
 namespace Hardening.Windows;
 
-
 /// <summary>Source-format parse evidence; no independent source admission or mutation authority.</summary>
 /// <param name="Records">Immutable source-order policy values, including unqualified records.</param>
 public sealed record MicrosoftGpoRegistryPreview(IReadOnlyList<MicrosoftGpoRegistryCandidate> Records)

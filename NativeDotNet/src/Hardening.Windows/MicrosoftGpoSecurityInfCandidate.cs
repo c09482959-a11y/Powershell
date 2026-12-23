@@ -4,7 +4,6 @@
 
 namespace Hardening.Windows;
 
-
 /// <summary>One official Microsoft GPO security INF source setting; never permission to write Windows policy.</summary>
 /// <param name="Section">Original source section.</param>
 /// <param name="Name">Source policy name or service identity.</param>

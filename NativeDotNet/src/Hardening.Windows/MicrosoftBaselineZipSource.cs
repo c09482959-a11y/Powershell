@@ -4,7 +4,6 @@
 
 namespace Hardening.Windows;
 
-
 /// <summary>One original Microsoft ZIP GPO source file and its non-authorizing parser evidence.</summary>
 /// <param name="ArchiveMember">The copied, non-authorizing ArchiveMember source value; does not establish effective Windows policy.</param>
 /// <param name="GpoId">The copied, non-authorizing GpoId source value; does not establish effective Windows policy.</param>

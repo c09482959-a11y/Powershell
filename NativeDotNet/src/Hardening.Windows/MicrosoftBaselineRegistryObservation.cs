@@ -4,7 +4,6 @@
 
 namespace Hardening.Windows;
 
-
 /// <summary>
 /// Source-bound partial registry observations, not effective Group Policy, compliance,
 /// authorized baseline mapping or permission to edit the Windows registry.

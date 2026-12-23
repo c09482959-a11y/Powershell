@@ -4,7 +4,6 @@
 
 namespace Hardening.Windows;
 
-
 /// <summary>One identified copied AppLocker rule, not an effective or deployable host rule.</summary>
 /// <param name="CollectionType">Original copied policy rule collection category.</param>
 /// <param name="RuleKind">Original copied source rule XML element kind.</param>

@@ -4,7 +4,6 @@
 
 namespace Hardening.Windows;
 
-
 /// <summary>
 /// Snapshot-like evidence of incomplete encrypted settings writes in disposable
 /// test-output directories. Not durable generation custody or an authorization.

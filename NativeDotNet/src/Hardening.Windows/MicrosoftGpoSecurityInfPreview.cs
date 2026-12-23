@@ -4,7 +4,6 @@
 
 namespace Hardening.Windows;
 
-
 /// <summary>Read-only source inventory including records that cannot be mapped safely.</summary>
 /// <param name="Records">Source-order, immutable native parsed security INF records.</param>
 public sealed record MicrosoftGpoSecurityInfPreview(IReadOnlyList<MicrosoftGpoSecurityInfCandidate> Records)

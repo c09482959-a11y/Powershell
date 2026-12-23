@@ -4,7 +4,6 @@
 
 namespace Hardening.Windows;
 
-
 /// <summary>Untrusted copied DISA XCCDF source rule; no live policy inference.</summary>
 /// <param name="VulnerabilityId">Copied source-only VulnerabilityId value; not effective Windows policy or deployment authority.</param>
 /// <param name="RuleId">Copied source-only RuleId value; not effective Windows policy or deployment authority.</param>
