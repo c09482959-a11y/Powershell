@@ -8,8 +8,8 @@ namespace Hardening.Windows;
 /// <param name="Rows">Independent source GUID comparisons.</param>
 public sealed record MicrosoftGpoAuditDeltaPreview(IReadOnlyList<MicrosoftGpoAuditDeltaRow> Rows)
 {
-    private readonly Domain.UnqualifiedSourceAdmission unqualifiedSourceAdmission =
-        Domain.UnqualifiedSourceAdmission.Denied;
+    private readonly UnqualifiedSourceAdmission unqualifiedSourceAdmission =
+        UnqualifiedSourceAdmission.Denied;
 
     /// <summary>Gets a value indicating whether MayApply is true; Source comparisons never authorize installation or policy writes.</summary>
     public bool MayApply => this.unqualifiedSourceAdmission.IsQualified;

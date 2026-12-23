@@ -8,8 +8,8 @@ namespace Hardening.Windows;
 /// <param name="Rows">Bounded lexical option count differences.</param>
 public sealed record WdacRuleOptionDeltaPreview(IReadOnlyList<WdacRuleOptionDeltaRow> Rows)
 {
-    private readonly Domain.UnqualifiedSourceAdmission unqualifiedSourceAdmission =
-        Domain.UnqualifiedSourceAdmission.Denied;
+    private readonly UnqualifiedSourceAdmission unqualifiedSourceAdmission =
+        UnqualifiedSourceAdmission.Denied;
 
     /// <summary>Gets a value indicating whether this comparison may deploy policy; always false.</summary>
     public bool MayApply => this.unqualifiedSourceAdmission.IsQualified;

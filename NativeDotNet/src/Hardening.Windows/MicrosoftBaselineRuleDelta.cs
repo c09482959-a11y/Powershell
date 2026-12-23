@@ -13,8 +13,8 @@ public sealed record MicrosoftBaselineRuleDelta(
     string CurrentArchiveSha256,
     IReadOnlyList<MicrosoftBaselineRuleDeltaRow> Rows)
 {
-    private readonly Domain.UnqualifiedSourceAdmission unqualifiedSourceAdmission =
-        Domain.UnqualifiedSourceAdmission.Denied;
+    private readonly UnqualifiedSourceAdmission unqualifiedSourceAdmission =
+        UnqualifiedSourceAdmission.Denied;
 
     /// <summary>Gets a value indicating whether MayApply is true; Never a permission to change Windows security controls.</summary>
     public bool MayApply => this.unqualifiedSourceAdmission.IsQualified;

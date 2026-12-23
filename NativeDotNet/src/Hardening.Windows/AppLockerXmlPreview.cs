@@ -10,8 +10,8 @@ namespace Hardening.Windows;
 /// <param name="UnreviewedPolicyExtensions">Opaque top-level source extension containers.</param>
 public sealed record AppLockerXmlPreview(string SourceVersion, IReadOnlyList<AppLockerXmlCollectionPreview> Collections, int UnreviewedPolicyExtensions)
 {
-    private readonly Domain.UnqualifiedSourceAdmission unqualifiedSourceAdmission =
-        Domain.UnqualifiedSourceAdmission.Denied;
+    private readonly UnqualifiedSourceAdmission unqualifiedSourceAdmission =
+        UnqualifiedSourceAdmission.Denied;
 
     /// <summary>Gets a value indicating whether copied AppLocker source authorizes policy deployment; always false.</summary>
     public bool MayApply => this.unqualifiedSourceAdmission.IsQualified;

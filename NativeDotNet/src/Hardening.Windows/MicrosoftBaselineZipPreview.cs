@@ -17,8 +17,8 @@ public sealed record MicrosoftBaselineZipPreview(
     int UnclassifiedEntries,
     IReadOnlyList<MicrosoftBaselineZipSource> Sources)
 {
-    private readonly Domain.UnqualifiedSourceAdmission unqualifiedSourceAdmission =
-        Domain.UnqualifiedSourceAdmission.Denied;
+    private readonly UnqualifiedSourceAdmission unqualifiedSourceAdmission =
+        UnqualifiedSourceAdmission.Denied;
 
     /// <summary>Gets a value indicating whether ClaimedHashMatched is true; Equal hash verifies caller's declared expected bytes, not publisher authenticity.</summary>
     public bool ClaimedHashMatched { get; } = true;

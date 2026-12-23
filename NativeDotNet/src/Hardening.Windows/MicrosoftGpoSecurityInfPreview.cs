@@ -8,8 +8,8 @@ namespace Hardening.Windows;
 /// <param name="Records">Source-order, immutable native parsed security INF records.</param>
 public sealed record MicrosoftGpoSecurityInfPreview(IReadOnlyList<MicrosoftGpoSecurityInfCandidate> Records)
 {
-    private readonly Domain.UnqualifiedSourceAdmission unqualifiedSourceAdmission =
-        Domain.UnqualifiedSourceAdmission.Denied;
+    private readonly UnqualifiedSourceAdmission unqualifiedSourceAdmission =
+        UnqualifiedSourceAdmission.Denied;
 
     /// <summary>Gets a value indicating whether MayApply is true; Source-format parsing never grants Windows security policy mutation authority.</summary>
     public bool MayApply => this.unqualifiedSourceAdmission.IsQualified;

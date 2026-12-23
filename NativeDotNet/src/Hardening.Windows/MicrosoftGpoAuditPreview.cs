@@ -8,8 +8,8 @@ namespace Hardening.Windows;
 /// <param name="Records">Bounded source-order audit rules.</param>
 public sealed record MicrosoftGpoAuditPreview(IReadOnlyList<MicrosoftGpoAuditCandidate> Records)
 {
-    private readonly Domain.UnqualifiedSourceAdmission unqualifiedSourceAdmission =
-        Domain.UnqualifiedSourceAdmission.Denied;
+    private readonly UnqualifiedSourceAdmission unqualifiedSourceAdmission =
+        UnqualifiedSourceAdmission.Denied;
 
     /// <summary>Gets a value indicating whether SourceIndependentlyVerified is true; Gets immutable source admission state; never verified by parsing alone.</summary>
     public bool SourceIndependentlyVerified => this.unqualifiedSourceAdmission.IsQualified;

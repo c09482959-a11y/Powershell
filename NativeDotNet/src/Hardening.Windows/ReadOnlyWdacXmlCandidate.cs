@@ -15,8 +15,8 @@ namespace Hardening.Windows;
 /// <param name="RuleOptions">Number of source Rule Option nodes.</param>
 public sealed record ReadOnlyWdacXmlCandidate(string? PolicyId, string? BasePolicyId, string? Version, int AllowRules, int DenyRules, int FileAttributes, int Signers, int RuleOptions)
 {
-    private readonly Domain.UnqualifiedSourceAdmission unqualifiedSourceAdmission =
-        Domain.UnqualifiedSourceAdmission.Denied;
+    private readonly UnqualifiedSourceAdmission unqualifiedSourceAdmission =
+        UnqualifiedSourceAdmission.Denied;
 
     /// <summary>Gets a value indicating whether copied WDAC source inspection authorizes policy deployment; always false.</summary>
     public bool MayApply => this.unqualifiedSourceAdmission.IsQualified;

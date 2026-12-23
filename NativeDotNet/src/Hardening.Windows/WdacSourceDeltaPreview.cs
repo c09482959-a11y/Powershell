@@ -11,8 +11,8 @@ namespace Hardening.Windows;
 /// <param name="VersionChanged">Whether copied optional VersionEx text differs.</param>
 public sealed record WdacSourceDeltaPreview(IReadOnlyList<WdacSourceDeltaRow> Rows, bool PolicyIdChanged, bool BasePolicyIdChanged, bool VersionChanged)
 {
-    private readonly Domain.UnqualifiedSourceAdmission unqualifiedSourceAdmission =
-        Domain.UnqualifiedSourceAdmission.Denied;
+    private readonly UnqualifiedSourceAdmission unqualifiedSourceAdmission =
+        UnqualifiedSourceAdmission.Denied;
 
     /// <summary>Gets a value indicating whether copied WDAC source comparison authorizes Apply or Reset; always false.</summary>
     public bool MayApply => this.unqualifiedSourceAdmission.IsQualified;

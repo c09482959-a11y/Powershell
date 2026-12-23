@@ -14,8 +14,8 @@ namespace Hardening.Windows;
 public sealed record WdacSchemaAssessment(
     string XmlSha256, string XsdSha256, bool SourceConforms, int Errors, int Warnings)
 {
-    private readonly Domain.UnqualifiedSourceAdmission unqualifiedSourceAdmission =
-        Domain.UnqualifiedSourceAdmission.Denied;
+    private readonly UnqualifiedSourceAdmission unqualifiedSourceAdmission =
+        UnqualifiedSourceAdmission.Denied;
 
     /// <summary>Gets a value indicating whether the inspected source authorizes policy changes; always false.</summary>
     public bool MayApply => this.unqualifiedSourceAdmission.IsQualified;

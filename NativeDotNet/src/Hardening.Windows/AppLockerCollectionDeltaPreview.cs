@@ -8,8 +8,8 @@ namespace Hardening.Windows;
 /// <param name="Rows">Copied source metadata only; rule conditions are not interpreted.</param>
 public sealed record AppLockerCollectionDeltaPreview(IReadOnlyList<AppLockerCollectionDeltaRow> Rows)
 {
-    private readonly Domain.UnqualifiedSourceAdmission unqualifiedSourceAdmission =
-        Domain.UnqualifiedSourceAdmission.Denied;
+    private readonly UnqualifiedSourceAdmission unqualifiedSourceAdmission =
+        UnqualifiedSourceAdmission.Denied;
 
     /// <summary>Gets a value indicating whether source permits policy deployment; always false.</summary>
     public bool MayApply => this.unqualifiedSourceAdmission.IsQualified;
