@@ -21,7 +21,7 @@ public sealed class ReadOnlyMicrosoftBaselineZipContracts
             (basepath + "registry.pol", Pol()),
             (basepath + "microsoft/windows nt/SecEdit/GptTmpl.inf",
                 Encoding.Unicode.GetPreamble().Concat(Encoding.Unicode.GetBytes("[System Access]\r\nMinimumPasswordLength=14\r\n")).ToArray()),
-            ("Microsoft Win11 v26H2/Documentation/readme.txt", Encoding.UTF8.GetBytes("Metadata only")),
+            ("Microsoft Win11 v26H2/Documentation/readme.txt", "Metadata only"u8.ToArray()),
         ]);
         MicrosoftBaselineZipPreview result = Parse(file);
         Assert.Equal(2, result.Sources.Count);
@@ -91,7 +91,7 @@ public sealed class ReadOnlyMicrosoftBaselineZipContracts
     [Fact]
     public void NoRecognizedGpoPolicyCannotBeMistakenForCompleteBaseline()
     {
-        byte[] bytes = Build([("A/Docs/readme.txt", Encoding.UTF8.GetBytes("Not GPO"))]);
+        byte[] bytes = Build([("A/Docs/readme.txt", "Not GPO"u8.ToArray())]);
         Assert.Throws<InvalidDataException>(() => Parse(bytes));
     }
 

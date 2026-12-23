@@ -174,7 +174,7 @@ public sealed class LegacyOperationJournalHistoryInspectionContracts
     public void CorruptHistoryRecordIsRejected()
     {
         Assert.Throws<InvalidDataException>(() =>
-            Inspect(Record(), Encoding.UTF8.GetBytes("{")));
+            Inspect(Record(), "{"u8.ToArray()));
     }
 
     /// <summary>Missing or excessive populations fail closed at the original bound.</summary>

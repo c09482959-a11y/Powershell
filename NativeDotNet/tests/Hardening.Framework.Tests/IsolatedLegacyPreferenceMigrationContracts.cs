@@ -42,7 +42,7 @@ public sealed class IsolatedLegacyPreferenceMigrationContracts
             Assert.Equal(preview, result);
             Assert.Equal(plaintext, File.ReadAllBytes(source));
             byte[] cipher = File.ReadAllBytes(Path.Combine(directory, DestinationName));
-            Assert.True(cipher.AsSpan().IndexOf(Encoding.UTF8.GetBytes("Enterprise Light")) < 0);
+            Assert.True(cipher.AsSpan().IndexOf("Enterprise Light"u8.ToArray()) < 0);
             var store = new IsolatedProtectedPreferenceDraftStore(directory);
             Assert.Equal(original, store.Load(destination));
             Assert.Throws<InvalidDataException>(() => store.Load(Guid.NewGuid()));

@@ -26,7 +26,7 @@ public sealed class UserBoundPreferenceEnvelopeContracts
         };
         byte[] protectedBytes = UserBoundPreferenceEnvelope.Protect(source, id);
         Assert.True(protectedBytes.Length > 80);
-        Assert.True(protectedBytes.AsSpan().IndexOf(Encoding.UTF8.GetBytes("Enterprise Light")) < 0);
+        Assert.True(protectedBytes.AsSpan().IndexOf("Enterprise Light"u8.ToArray()) < 0);
         Assert.Equal(source, UserBoundPreferenceEnvelope.Unprotect(protectedBytes, id));
         Assert.False(source.NotificationsEnabled);
     }
@@ -106,7 +106,7 @@ public sealed class UserBoundPreferenceEnvelopeContracts
         Assert.Throws<InvalidDataException>(() => UserBoundPreferenceEnvelope.Unprotect([], id));
         Assert.Throws<InvalidDataException>(() => UserBoundPreferenceEnvelope.Unprotect(source.AsSpan(0, 54), id));
         Assert.Throws<InvalidDataException>(() => UserBoundPreferenceEnvelope.Unprotect(source.AsSpan(0, source.Length - 1), id));
-        Assert.Throws<InvalidDataException>(() => UserBoundPreferenceEnvelope.Unprotect([.. source, (byte)1], id));
+        Assert.Throws<InvalidDataException>(() => UserBoundPreferenceEnvelope.Unprotect([.. source, 1], id));
         Assert.Throws<InvalidDataException>(() => UserBoundPreferenceEnvelope.Unprotect(new byte[20736], id));
     }
 

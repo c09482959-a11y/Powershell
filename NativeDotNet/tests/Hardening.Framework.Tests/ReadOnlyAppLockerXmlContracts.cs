@@ -61,7 +61,7 @@ public sealed class ReadOnlyAppLockerXmlContracts
     public void UpstreamEmptyPolicyIsAcceptedWithoutEnforcementClaim()
     {
         AppLockerXmlPreview empty = ReadOnlyAppLockerXmlPreview.Parse(
-            Encoding.UTF8.GetBytes("<AppLockerPolicy Version=\"1\" />"));
+            "<AppLockerPolicy Version=\"1\" />"u8.ToArray());
         Assert.Empty(empty.Collections);
         Assert.False(empty.MayApply);
         Assert.False(empty.EffectiveEnforcementKnown);
@@ -235,7 +235,6 @@ public sealed class ReadOnlyAppLockerXmlContracts
             "<RuleCollection Type=\"Exe\"><RuleCollectionExtensions/>" +
             Rule + "</RuleCollection>" + End));
         Assert.Single(source.SourceRules);
-        Assert.Empty(ReadOnlyAppLockerXmlPreview.Parse(Encoding.UTF8.GetBytes(
-            "<AppLockerPolicy Version=\"1\" />")).SourceRules);
+        Assert.Empty(ReadOnlyAppLockerXmlPreview.Parse("<AppLockerPolicy Version=\"1\" />"u8.ToArray()).SourceRules);
     }
 }

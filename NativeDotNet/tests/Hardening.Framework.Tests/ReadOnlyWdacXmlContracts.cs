@@ -261,7 +261,7 @@ public sealed class ReadOnlyWdacXmlContracts
     public void WrongNamespaceIsRejected()
     {
         Assert.Throws<InvalidDataException>(() => ReadOnlyWdacXmlPreview.Parse(
-            Encoding.UTF8.GetBytes("<SiPolicy><PolicyID>anything</PolicyID></SiPolicy>")));
+            "<SiPolicy><PolicyID>anything</PolicyID></SiPolicy>"u8.ToArray()));
     }
 
     /// <summary>Duplicate policy identity is rejected rather than choosing one.</summary>

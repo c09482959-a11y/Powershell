@@ -85,7 +85,7 @@ public sealed class ReadOnlyMicrosoftGpoSecurityInfContracts
     public void MissingUnicodeBomCannotBeImported()
     {
         Assert.Throws<InvalidDataException>(() => ReadOnlyMicrosoftGpoSecurityInfPreview.Parse(
-            Encoding.UTF8.GetBytes("[System Access]\r\nMinimumPasswordLength=14\r\n")));
+            "[System Access]\r\nMinimumPasswordLength=14\r\n"u8.ToArray()));
     }
 
     /// <summary>Malformed UTF-16 surrogate pairs cause a fatal source format rejection.</summary>
