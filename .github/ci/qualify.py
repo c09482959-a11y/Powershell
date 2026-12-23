@@ -510,6 +510,23 @@ def locked_windows_ilverify_references(native_root, nuget_root):
     return refs
 
 
+def compose_ilverify_references(runtime, desktop, assemblies, pinned):
+    """Allow framework overlap; prohibit conflicting product or locked identities."""
+    refs = {}
+    for ref in runtime:
+        refs[ref.name.casefold()] = ref
+    # Microsoft.WindowsDesktop.App can legitimately include duplicate framework
+    # assembly names; retain original deterministic desktop-over-core precedence.
+    for ref in desktop:
+        refs[ref.name.casefold()] = ref
+    for ref in [*assemblies, *pinned]:
+        key = ref.name.casefold()
+        if key in refs and refs[key].resolve() != ref.resolve():
+            raise RuntimeError("Duplicate conflicting ILVerify locked/product identity: " + ref.name)
+        refs[key] = ref
+    return refs
+
+
 def verify_il():
     verify = tool("dotnet-ilverify", "10.0.16", "ilverify")
     # Inspect managed domain, Windows and WPF assemblies with real runtime references.
@@ -520,11 +537,9 @@ def verify_il():
     assemblies.append(next((ROOT / "src/Hardening.Desktop/bin/Release").rglob("WindowsSecurityHardening.Preview.dll")))
     package_root = Path(os.environ.get("NUGET_PACKAGES") or (Path.home() / ".nuget/packages"))
     pinned_references = locked_windows_ilverify_references(ROOT, package_root)
-    refs = {}
-    for p in [*runtime.glob("*.dll"), *desktop.glob("*.dll"), *assemblies, *pinned_references]:
-        if p.name.casefold() in refs and refs[p.name.casefold()].resolve() != p.resolve():
-            raise RuntimeError("Duplicate conflicting ILVerify assembly identity: " + p.name)
-        refs[p.name.casefold()] = p
+    refs = compose_ilverify_references(
+        runtime.glob("*.dll"), desktop.glob("*.dll"), assemblies, pinned_references
+    )
     for assembly in assemblies:
         args = []
         for ref in refs.values():
@@ -539,9 +554,18 @@ def prepare_baseline():
     archive = RESULTS / "reference-source.zip"
     if not base.exists():
         run("git", "fetch", "--depth=1", "origin", commit, cwd=ROOT.parent)
-        run("git", "archive", "--format=zip", f"--output={archive}", commit, "NativeDotNet", cwd=ROOT.parent)
+        # Windows Git with core.autocrlf=true changes the historical LF JSON
+        # resource in git archive. Disable transformation for this invocation.
+        run("git", "-c", "core.autocrlf=false", "-c", "core.eol=lf",
+            "archive", "--format=zip", f"--output={archive}", commit, "NativeDotNet",
+            cwd=ROOT.parent)
         with zipfile.ZipFile(archive) as source:
             source.extractall(base)
+    catalog = base / "NativeDotNet/src/Hardening.Domain/Resources/Catalog.json"
+    if not catalog.is_file() or hashlib.sha256(catalog.read_bytes()).hexdigest() != (
+        "2072a5b4a00838d8cdafcaa5694edb03925450e13f284ceadcf4742e832cfe88"
+    ):
+        raise RuntimeError("Historical Git baseline catalog bytes mismatch pinned source SHA-256")
     return base / "NativeDotNet"
 
 def api_compat():
