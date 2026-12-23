@@ -1,0 +1,5 @@
+# REV018 preserve exact source-admitted security reference bytes in Windows checkout.
+# Never normalize approved SHA-256-pinned embedded resource files.
+NativeDotNet/src/Hardening.Domain/Resources/Catalog.json -text
+NativeDotNet/src/Hardening.Domain/Resources/RuleHelp.json -text
+NativeDotNet/src/Hardening.Domain/Resources/Guide.txt -text
