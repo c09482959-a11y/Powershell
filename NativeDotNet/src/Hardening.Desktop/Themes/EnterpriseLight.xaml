@@ -100,7 +100,6 @@
   <Setter Property="Background" Value="{StaticResource Indigo.SidebarBackground}"/>
   <Setter Property="Foreground" Value="{StaticResource Indigo.TextPrimary}"/>
   <Setter Property="BorderBrush" Value="{StaticResource Indigo.PanelOutline}"/>
-  <Setter Property="BorderThickness" Value="1"/>
   <Setter Property="Padding" Value="16,10"/>
   <Setter Property="MinHeight" Value="42"/>
   <Setter Property="HorizontalContentAlignment" Value="Left"/>

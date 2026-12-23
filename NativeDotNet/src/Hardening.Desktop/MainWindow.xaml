@@ -5,7 +5,7 @@
  Title="Windows Security Hardening — Engineering Preview (7.0.0-preview.24)" Width="1536" Height="1024" MinWidth="580" MinHeight="320" WindowState="Maximized" ResizeMode="CanResize"
  UseLayoutRounding="True" SnapsToDevicePixels="True" TextOptions.TextFormattingMode="Display" WindowStartupLocation="CenterScreen" Background="{DynamicResource Indigo.WindowBackground}" FontFamily="Segoe UI" FontSize="14">
  <Window.Resources>
-  <Style TargetType="Button" BasedOn="{StaticResource Indigo.RoundedButtonBaseStyle}"><Setter Property="Padding" Value="12,6"/><Setter Property="Margin" Value="4,0"/><Setter Property="MinHeight" Value="34"/></Style>
+  <Style TargetType="Button" BasedOn="{StaticResource Indigo.RoundedButtonBaseStyle}"><Setter Property="Padding" Value="12,6"/><Setter Property="Margin" Value="4,0"/></Style>
   <Style TargetType="DataGridColumnHeader"><Setter Property="Background" Value="{DynamicResource Indigo.PanelRaisedBackground}"/><Setter Property="Foreground" Value="{DynamicResource Indigo.TextPrimary}"/><Setter Property="BorderBrush" Value="{DynamicResource Indigo.PanelOutline}"/><Setter Property="BorderThickness" Value="0,0,1,1"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Padding" Value="10,6"/></Style>
   <Style TargetType="DataGridRow"><Setter Property="MinHeight" Value="36"/><Setter Property="Foreground" Value="{DynamicResource Indigo.TextPrimary}"/><Setter Property="Background" Value="{DynamicResource Indigo.PanelBackground}"/><Style.Triggers><Trigger Property="IsSelected" Value="True"><Setter Property="Background" Value="{DynamicResource Indigo.NavigationSelectedBackground}"/><Setter Property="Foreground" Value="{DynamicResource Indigo.TextPrimary}"/></Trigger></Style.Triggers></Style>
   <Style x:Key="CellText" TargetType="TextBlock"><Setter Property="TextWrapping" Value="Wrap"/><Setter Property="Foreground" Value="{DynamicResource Indigo.TextPrimary}"/><Setter Property="Margin" Value="8,3"/></Style>
@@ -187,7 +187,7 @@
        <TextBlock Text="Selected policy · read-only details" FontWeight="SemiBold" FontSize="17"
         Foreground="{DynamicResource Indigo.TextPrimary}"/>
        <TextBlock Text="Source identity and preview only. Effective Windows state may be unknown."
-        Style="{DynamicResource Indigo.SubtitleTextStyle}" TextWrapping="Wrap" Margin="0,5,0,0"/>
+        Style="{DynamicResource Indigo.SubtitleTextStyle}" Margin="0,5,0,0"/>
       </StackPanel>
       <TabControl x:Name="PolicyDetailsTabs"
        DataContext="{Binding SelectedItem,ElementName=RowsGrid}"
@@ -460,7 +460,7 @@
          <TextBlock x:Name="AppControlSourceStatusText" Text="Unknown — not inspected"
           Foreground="{DynamicResource Indigo.StatusUnknown}" FontSize="16" FontWeight="Bold" Margin="0,8,0,4"
           AutomationProperties.Name="WDAC status unknown; effective host policy not verified"/>
-         <TextBlock Text="Copied XML is not active-policy proof" TextWrapping="Wrap" Style="{DynamicResource Indigo.SubtitleTextStyle}"/>
+         <TextBlock Text="Copied XML is not active-policy proof" Style="{DynamicResource Indigo.SubtitleTextStyle}"/>
         </StackPanel>
        </Border>
        <Border Grid.Column="1" CornerRadius="11" Background="{DynamicResource Indigo.WindowBackground}" Margin="6,0" Padding="13"
@@ -469,7 +469,7 @@
          <TextBlock Text="AppLocker" FontWeight="SemiBold" Foreground="{DynamicResource Indigo.TextPrimary}"/>
          <TextBlock Text="Unknown — not inspected" Foreground="{DynamicResource Indigo.StatusUnknown}"
           FontSize="16" FontWeight="Bold" Margin="0,8,0,4"/>
-         <TextBlock Text="Effective enforcement not verified" TextWrapping="Wrap" Style="{DynamicResource Indigo.SubtitleTextStyle}"/>
+         <TextBlock Text="Effective enforcement not verified" Style="{DynamicResource Indigo.SubtitleTextStyle}"/>
         </StackPanel>
        </Border>
        <Border Grid.Column="2" CornerRadius="11" Background="{DynamicResource Indigo.WindowBackground}" Margin="6,0,0,0" Padding="13"
@@ -478,7 +478,7 @@
          <TextBlock Text="Audit evidence" FontWeight="SemiBold" Foreground="{DynamicResource Indigo.TextPrimary}"/>
          <TextBlock Text="Unknown — not measured" Foreground="{DynamicResource Indigo.StatusUnknown}"
           FontSize="16" FontWeight="Bold" Margin="0,8,0,4" TextWrapping="Wrap"/>
-         <TextBlock Text="No admitted event count or time window" TextWrapping="Wrap" Style="{DynamicResource Indigo.SubtitleTextStyle}"/>
+         <TextBlock Text="No admitted event count or time window" Style="{DynamicResource Indigo.SubtitleTextStyle}"/>
         </StackPanel>
        </Border>
       </Grid>
@@ -594,7 +594,7 @@
        </TabItem>
       </TabControl>
       <TextBlock Text="READ ONLY · Unknown means unmeasured, not compliant. Inspect copied sources using the controls below."
-       Style="{DynamicResource Indigo.SubtitleTextStyle}" TextWrapping="Wrap" Margin="0,12,0,0"/>
+       Style="{DynamicResource Indigo.SubtitleTextStyle}" Margin="0,12,0,0"/>
      </StackPanel>
     </Border>
     <TextBlock Margin="0,14,0,0" TextWrapping="Wrap" Foreground="{DynamicResource Indigo.TextPrimary}"
