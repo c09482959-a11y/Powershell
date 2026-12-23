@@ -68,6 +68,7 @@ public sealed class ReadOnlyRootCertificateExpiry30DayContracts
         Assert.Contains("Unknown",
             ReadOnlyExploitCertificateObservations.SummarizeCertificateExpiries(OneMoment, DateTimeOffset.MaxValue),
             StringComparison.Ordinal);
+
         // UTC is still inside the prior horizon but local date + offset cannot add 30 days.
         DateTimeOffset offsetLimit = new(9999, 12, 2, 0, 0, 0, TimeSpan.FromHours(14));
         Assert.Contains("Unknown",

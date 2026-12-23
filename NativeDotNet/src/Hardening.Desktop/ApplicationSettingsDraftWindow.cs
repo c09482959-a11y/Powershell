@@ -1278,36 +1278,42 @@ internal sealed class ApplicationSettingsDraftWindow : Window
         {
             this.RefreshIntegrationsSource();
         }
+
         this.notificationsPanel.Visibility = notifications ? Visibility.Visible : Visibility.Collapsed;
         this.notificationsInspect.IsEnabled = notifications;
         if (notifications)
         {
             this.RefreshNotificationsSource();
         }
+
         this.baselinePanel.Visibility = baseline ? Visibility.Visible : Visibility.Collapsed;
         this.baselineRefresh.IsEnabled = baseline;
         if (baseline)
         {
             this.RefreshBaselineSources();
         }
+
         this.securityPanel.Visibility = security ? Visibility.Visible : Visibility.Collapsed;
         this.securityObserve.IsEnabled = security;
         if (security)
         {
             this.RefreshSecuritySource();
         }
+
         this.helpPanel.Visibility = help ? Visibility.Visible : Visibility.Collapsed;
         this.helpRefresh.IsEnabled = help;
         if (help)
         {
             this.RefreshHelpReview();
         }
+
         this.aboutPanel.Visibility = about ? Visibility.Visible : Visibility.Collapsed;
         this.aboutRefresh.IsEnabled = about;
         if (about)
         {
             this.RefreshAboutReview();
         }
+
         this.appearanceDraft.Visibility = general || appearance ? Visibility.Visible : Visibility.Collapsed;
         this.behaviorDraft.Visibility = general || behavior ? Visibility.Visible : Visibility.Collapsed;
         this.assessmentDraft.Visibility = general || execution || advanced ? Visibility.Visible : Visibility.Collapsed;
