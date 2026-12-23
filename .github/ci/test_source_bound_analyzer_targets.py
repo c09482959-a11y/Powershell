@@ -5,7 +5,7 @@ import unittest
 import xml.etree.ElementTree as ET
 
 from source_bound_analyzer_targets import (
-    EXACT_ANALYZERS, PINNED_TARGET_SHA256, overlay_exact_pinned_targets,
+    EXACT_ANALYZERS, EXACT_SONAR_ANALYZERS, PINNED_TARGET_SHA256, overlay_exact_pinned_targets,
 )
 
 
@@ -25,6 +25,27 @@ class PinnedAnalyzerTargetsContracts(unittest.TestCase):
         values = [(x.get("Include"), x.get("Version"), x.get("PrivateAssets"))
                   for x in root.findall("./ItemGroup/PackageReference")]
         self.assertEqual([(n, v, "all") for n, v in EXACT_ANALYZERS], values)
+
+    def test_exact_sonar_single_analyzer_population_is_isolated_and_pinned(self):
+        updated = overlay_exact_pinned_targets(self.original, list(EXACT_SONAR_ANALYZERS))
+        root = ET.fromstring(updated)
+        packages = root.findall("./ItemGroup/PackageReference")
+        self.assertEqual(
+            [("SonarAnalyzer.CSharp", "10.38.0.16364", "all")],
+            [(p.get("Include"), p.get("Version"), p.get("PrivateAssets")) for p in packages],
+        )
+        self.assertEqual("true", root.findtext("./PropertyGroup/GenerateDocumentationFile"))
+
+    def test_sonar_version_change_and_mixed_analyzer_groups_denied(self):
+        invalid = [
+            [("SonarAnalyzer.CSharp", "10.38.0.16365")],
+            [*EXACT_ANALYZERS, *EXACT_SONAR_ANALYZERS],
+            list(EXACT_SONAR_ANALYZERS) + list(EXACT_SONAR_ANALYZERS),
+        ]
+        for packages in invalid:
+            with self.subTest(packages=packages):
+                with self.assertRaisesRegex(ValueError, "identity/version"):
+                    overlay_exact_pinned_targets(self.original, packages)
 
     def test_isolated_analyzer_build_enables_compiler_documentation_mode(self):
         entrypoint = Path(__file__).with_name("qualify.py").read_text(encoding="utf-8")

@@ -159,8 +159,8 @@ public static class ReadOnlyEventServiceObservations
             "; Manual=" + entries.Count(x => string.Equals(x.Mode, "Manual", StringComparison.Ordinal)).ToString(CultureInfo.InvariantCulture) +
             "; Disabled=" + entries.Count(x => string.Equals(x.Mode, "Disabled", StringComparison.Ordinal)).ToString(CultureInfo.InvariantCulture) +
             "; Running=" + entries.Count(x => string.Equals(x.State, "Running", StringComparison.Ordinal)).ToString(CultureInfo.InvariantCulture) +
-            "; AutoStopped=" + entries.Count(x => x.Mode == "Auto" && x.State == "Stopped").ToString(CultureInfo.InvariantCulture) +
-            "; DisabledRunning=" + entries.Count(x => x.Mode == "Disabled" && x.State == "Running").ToString(CultureInfo.InvariantCulture) +
+            "; AutoStopped=" + entries.Count(x => string.Equals(x.Mode, "Auto", StringComparison.Ordinal) && string.Equals(x.State, "Stopped", StringComparison.Ordinal)).ToString(CultureInfo.InvariantCulture) +
+            "; DisabledRunning=" + entries.Count(x => string.Equals(x.Mode, "Disabled", StringComparison.Ordinal) && string.Equals(x.State, "Running", StringComparison.Ordinal)).ToString(CultureInfo.InvariantCulture) +
             "; PendingTransitions=" + entries.Count(x => x.State is "Start Pending" or "Stop Pending" or
                 "Continue Pending" or "Pause Pending").ToString(CultureInfo.InvariantCulture) +
             " (configuration counts, not security certification)";

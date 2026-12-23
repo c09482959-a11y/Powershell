@@ -12,7 +12,7 @@ class CoveragePathMapContracts(unittest.TestCase):
     """Both actual test populations must be admitted separately."""
 
     @staticmethod
-    def exercise(*, framework_total=2550, qualification_total=10, valid_coverage=True):
+    def exercise(*, framework_total=2925, qualification_total=10, valid_coverage=True):
         with tempfile.TemporaryDirectory(prefix="hardening-coverlet-gates-") as temporary:
             calls = []
 
@@ -41,7 +41,7 @@ class CoveragePathMapContracts(unittest.TestCase):
                     )
 
             with mock.patch.object(qualify, "RESULTS", Path(temporary)),                  mock.patch.object(qualify, "restore"),                  mock.patch.object(qualify, "build"),                  mock.patch.object(qualify, "broker_cli_contract"),                  mock.patch.object(qualify, "run", side_effect=fake_run):
-                if framework_total == 2550 and qualification_total == 10 and valid_coverage:
+                if framework_total == 2925 and qualification_total == 10 and valid_coverage:
                     qualify.tests()
                 else:
                     with unittest.TestCase().assertRaises(RuntimeError):
@@ -63,8 +63,14 @@ class CoveragePathMapContracts(unittest.TestCase):
         self.exercise(valid_coverage=False)
 
     def test_prior_2122_framework_population_is_no_longer_accepted(self):
-        # Earlier hosted CI expected only 2122; current exact source has 2550.
+        # Earlier hosted CI expected only 2122; current exact source has 2925.
         self.exercise(framework_total=2122)
+
+    def test_prior_2550_framework_population_is_no_longer_accepted(self):
+        self.exercise(framework_total=2550)
+
+    def test_one_extra_framework_test_is_not_admitted(self):
+        self.exercise(framework_total=2926)
 
     def test_missing_framework_tests_are_rejected(self):
         self.exercise(framework_total=2093)

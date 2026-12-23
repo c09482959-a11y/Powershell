@@ -346,13 +346,13 @@ def tests():
     for name in ("Hardening.Domain.Checks", "Hardening.Windows.Checks"):
         run("dotnet", "run", "--project", f"tests/{name}", "-c", "Release", "--no-build")
 
-    # The frozen 2550-test framework is the native production coverage instrument.
+    # The frozen 2925-test framework is the native production coverage instrument.
     # The 10-test independent property/architecture project has its own
     # admission denominator; neither can substitute for the other.
     result_dir = RESULTS / ("test-" + uuid.uuid4().hex)
     result_dir.mkdir()
     suites = (
-        ("framework", "tests/Hardening.Framework.Tests/Hardening.Framework.Tests.csproj", 2550),
+        ("framework", "tests/Hardening.Framework.Tests/Hardening.Framework.Tests.csproj", 2925),
         ("qualification", TEST, 10),
     )
     for label, project, required_count in suites:
