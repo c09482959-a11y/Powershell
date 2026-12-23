@@ -46,7 +46,7 @@ public sealed class ApplicationControlIteratorFaultContracts
     {
         "acquire" => new ThrowOnAcquire<T>(),
         "advance" => ThrowOnAdvance(initial),
-        "dispose" => new FaultingDisposalSequence<T>(new[] { initial }),
+        "dispose" => new FaultingDisposalSequence<T>([initial]),
         _ => throw new InvalidOperationException("Unsupported iterator fault."),
     };
 

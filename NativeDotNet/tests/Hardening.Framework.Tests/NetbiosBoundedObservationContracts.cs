@@ -64,7 +64,7 @@ public sealed class NetbiosBoundedObservationContracts
     [Fact]
     public void NullAdapterRecordCannotBecomeKnown()
     {
-        IEnumerable<AdapterOption> source = new AdapterOption[] { null! };
+        IEnumerable<AdapterOption> source = [null!];
         Assert.False(LocalFeatureReader.SummarizeAdapters(source).Known);
     }
 

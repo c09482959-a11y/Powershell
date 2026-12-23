@@ -108,7 +108,7 @@ public sealed class ReadOnlyObservationIteratorFaultContracts
     {
         "acquire" => new ThrowOnAcquire<T>(),
         "advance" => ThrowOnAdvance(value),
-        "dispose" => new FaultingDisposalSequence<T>(new[] { value }),
+        "dispose" => new FaultingDisposalSequence<T>([value]),
         _ => throw new InvalidOperationException("Unsupported iterator failure mode."),
     };
 
