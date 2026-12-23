@@ -12,8 +12,8 @@ namespace Hardening.Windows;
 /// <param name="Profiles">Copied source-only Profiles value; not effective Windows policy or deployment authority.</param>
 public sealed record DisaStigXccdfSnapshot(string BenchmarkId, string Version, string? SourceStatusDate, IReadOnlyList<DisaStigSourceRule> Rules, IReadOnlyList<DisaStigSourceProfile> Profiles)
 {
-    private readonly Hardening.Domain.UnqualifiedSourceAdmission unqualifiedSourceAdmission =
-        Hardening.Domain.UnqualifiedSourceAdmission.Denied;
+    private readonly Domain.UnqualifiedSourceAdmission unqualifiedSourceAdmission =
+        Domain.UnqualifiedSourceAdmission.Denied;
 
     /// <summary>Gets a value indicating whether copied DISA source authorizes policy deployment or modification; always false.</summary>
     public bool MayApply => this.unqualifiedSourceAdmission.IsQualified;

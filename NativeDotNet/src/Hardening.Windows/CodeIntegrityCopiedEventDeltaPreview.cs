@@ -8,8 +8,8 @@ namespace Hardening.Windows;
 /// <param name="Rows">Bounded numeric event-ID rows, sorted ascending and with no copied event payloads.</param>
 public sealed record CodeIntegrityCopiedEventDeltaPreview(IReadOnlyList<CodeIntegrityCopiedEventDeltaRow> Rows)
 {
-    private readonly Hardening.Domain.UnqualifiedSourceAdmission unqualifiedSourceAdmission =
-        Hardening.Domain.UnqualifiedSourceAdmission.Denied;
+    private readonly Domain.UnqualifiedSourceAdmission unqualifiedSourceAdmission =
+        Domain.UnqualifiedSourceAdmission.Denied;
 
     /// <summary>Gets a value indicating whether policy changes are permitted; always false.</summary>
     public bool MayApply => this.unqualifiedSourceAdmission.IsQualified;

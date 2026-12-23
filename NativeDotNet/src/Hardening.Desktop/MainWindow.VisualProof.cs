@@ -177,7 +177,7 @@ internal sealed partial class MainWindow
             this.PolicyDetailsTabs.SelectedIndex != 0 ||
             this.PolicyDetailsTabs.Template.FindName(
                 "PolicyDetailsTabContentBorder", this.PolicyDetailsTabs) is not
-                System.Windows.Controls.Border policyTabPanel ||
+                Border policyTabPanel ||
             policyTabPanel.Background is not SolidColorBrush policyPanelBrush ||
             this.TryFindResource("Indigo.PanelBackground") is not SolidColorBrush expectedPolicyPanelBrush ||
             policyPanelBrush.Color != expectedPolicyPanelBrush.Color ||
@@ -250,7 +250,7 @@ internal sealed partial class MainWindow
         this.AppControlEvidenceTabs.ApplyTemplate();
         if (this.AppControlEvidenceTabs.Template.FindName(
                 "AppControlTabContentBorder", this.AppControlEvidenceTabs) is not
-                System.Windows.Controls.Border tabsPanel ||
+                Border tabsPanel ||
             tabsPanel.Background is not SolidColorBrush actualBackground ||
             this.TryFindResource("Indigo.PanelBackground") is not SolidColorBrush expectedBackground ||
             actualBackground.Color != expectedBackground.Color ||

@@ -264,7 +264,7 @@ public static class ReadOnlyWdacXmlPreview
         }
 
         string version = element.Value.Trim();
-        if (version.Length > 64 || !System.Version.TryParse(version, out _))
+        if (version.Length > 64 || !Version.TryParse(version, out _))
         {
             throw new InvalidDataException("Invalid WDAC source version.");
         }

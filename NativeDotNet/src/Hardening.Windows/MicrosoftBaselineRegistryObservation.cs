@@ -20,8 +20,8 @@ public sealed record MicrosoftBaselineRegistryObservation(
     int WindowsBuild,
     IReadOnlyList<MicrosoftBaselineRegistryObservationRow> Rows)
 {
-    private readonly Hardening.Domain.UnqualifiedSourceAdmission unqualifiedSourceAdmission =
-        Hardening.Domain.UnqualifiedSourceAdmission.Denied;
+    private readonly Domain.UnqualifiedSourceAdmission unqualifiedSourceAdmission =
+        Domain.UnqualifiedSourceAdmission.Denied;
 
     /// <summary>Gets immutable, original source candidate matches; not compliance.</summary>
     public int MatchingUnapprovedSourceValues =>

@@ -15,8 +15,8 @@ public sealed record MicrosoftBaselineRuleLedger(
     IReadOnlyList<MicrosoftBaselineZipSource> Files,
     IReadOnlyList<MicrosoftBaselineSourceRule> Rules)
 {
-    private readonly Hardening.Domain.UnqualifiedSourceAdmission unqualifiedSourceAdmission =
-        Hardening.Domain.UnqualifiedSourceAdmission.Denied;
+    private readonly Domain.UnqualifiedSourceAdmission unqualifiedSourceAdmission =
+        Domain.UnqualifiedSourceAdmission.Denied;
 
     /// <summary>Gets a value indicating whether SourceIndependentlyVerified is true; Parsing and a matching expected hash cannot authenticate Microsoft's publisher.</summary>
     public bool SourceIndependentlyVerified => this.unqualifiedSourceAdmission.IsQualified;

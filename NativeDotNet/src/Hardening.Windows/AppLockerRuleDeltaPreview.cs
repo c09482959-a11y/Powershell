@@ -9,8 +9,8 @@ namespace Hardening.Windows;
 /// <param name="CollectionModesChanged">Whether copied collection presence or requested mode differs.</param>
 public sealed record AppLockerRuleDeltaPreview(IReadOnlyList<AppLockerRuleDeltaRow> Rows, bool CollectionModesChanged)
 {
-    private readonly Hardening.Domain.UnqualifiedSourceAdmission unqualifiedSourceAdmission =
-        Hardening.Domain.UnqualifiedSourceAdmission.Denied;
+    private readonly Domain.UnqualifiedSourceAdmission unqualifiedSourceAdmission =
+        Domain.UnqualifiedSourceAdmission.Denied;
 
     /// <summary>Gets a value indicating whether this comparison authorizes policy modification; always false.</summary>
     public bool MayApply => this.unqualifiedSourceAdmission.IsQualified;

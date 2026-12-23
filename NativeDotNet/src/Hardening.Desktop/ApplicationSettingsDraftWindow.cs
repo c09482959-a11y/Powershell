@@ -23,8 +23,8 @@ internal sealed class ApplicationSettingsDraftWindow : Window
         "Storage", "Integrations", "Advanced", "About", "Help",
     ];
 
-    private readonly Hardening.Domain.UnqualifiedSourceAdmission unqualifiedSourceAdmission =
-        Hardening.Domain.UnqualifiedSourceAdmission.Denied;
+    private readonly Domain.UnqualifiedSourceAdmission unqualifiedSourceAdmission =
+        Domain.UnqualifiedSourceAdmission.Denied;
 
     private readonly ApplicationPreferencePreview initial;
     private readonly IReadOnlyList<CatalogEntry> reportCatalog;
