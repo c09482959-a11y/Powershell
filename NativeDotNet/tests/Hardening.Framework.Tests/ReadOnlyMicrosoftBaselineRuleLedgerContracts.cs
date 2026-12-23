@@ -83,7 +83,7 @@ public sealed class ReadOnlyMicrosoftBaselineRuleLedgerContracts
     public void UnsupportedFileFormatCannotBeMisrepresentedAsCompleteTypedCensus()
     {
         string name = Gpo("A") + "/DomainSysvol/GPO/Machine/registry.pol";
-        var source = Build([(name, new byte[] { 1, 2, 3, 4, 5, 6, 7, 8 })]);
+        var source = Build([(name, [1, 2, 3, 4, 5, 6, 7, 8])]);
         Assert.Throws<InvalidDataException>(() => Parse(source));
     }
 
@@ -93,8 +93,8 @@ public sealed class ReadOnlyMicrosoftBaselineRuleLedgerContracts
     {
         string inf = "[Unicode]\r\nUnicode=yes\r\n" +
             "[Version]\r\nsignature=\"$CHICAGO$\"\r\nRevision=1\r\n";
-        byte[] bytes = Encoding.Unicode.GetPreamble()
-            .Concat(Encoding.Unicode.GetBytes(inf)).ToArray();
+        byte[] bytes = [.. Encoding.Unicode.GetPreamble(),
+            .. Encoding.Unicode.GetBytes(inf)];
         string a = Gpo("A") +
             "/DomainSysvol/GPO/Machine/microsoft/windows nt/SecEdit/GptTmpl.inf";
         string b = Gpo("B") +

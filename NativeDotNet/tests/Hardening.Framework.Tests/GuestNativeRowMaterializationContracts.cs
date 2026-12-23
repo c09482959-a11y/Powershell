@@ -114,7 +114,7 @@ public sealed class GuestNativeRowMaterializationContracts
         using var collection = new MemoryStream();
         var guest = new NativeRecord(Guest.Sid, Guest.Domain, Guest.Local, Guest.Disabled);
         IEnumerable<AccountObservation?> source = GuestAccountReader.ReadNativeRowSet(
-            () => (query, collection, new object?[] { guest }),
+            () => (query, collection, [guest]),
             static (_, _) => throw new UnauthorizedAccessException("Synthetic WMI access denied."),
             static row => ((NativeRecord)row).ReleaseCount++);
         PolicyObservation result = GuestAccountReader.ReadFromProvider(() => source, "HOST");
@@ -133,7 +133,7 @@ public sealed class GuestNativeRowMaterializationContracts
         using var collection = new MemoryStream();
         var guest = new NativeRecord(Guest.Sid, Guest.Domain, Guest.Local, Guest.Disabled);
         IEnumerable<AccountObservation?> source = GuestAccountReader.ReadNativeRowSet(
-            () => (query, collection, new object?[] { guest }),
+            () => (query, collection, [guest]),
             ReadProperty,
             static _ => throw new IOException("Synthetic WMI row disposal failed."));
         PolicyObservation result = GuestAccountReader.ReadFromProvider(() => source, "HOST");
@@ -165,7 +165,7 @@ public sealed class GuestNativeRowMaterializationContracts
             () =>
             {
                 opened++;
-                return (new MemoryStream(), new MemoryStream(), new object?[] { Guest });
+                return (new MemoryStream(), new MemoryStream(), [Guest]);
             },
             ReadProperty,
             static _ => { });
@@ -237,7 +237,7 @@ public sealed class GuestNativeRowMaterializationContracts
             () => GuestAccountReader.AcquireNativeRowSet(
                 () => query,
                 _ => collection,
-                _ => new object?[] { guest }),
+                _ => [guest]),
             ReadProperty,
             static row => ((NativeRecord)row).ReleaseCount++);
         PolicyObservation result = GuestAccountReader.ReadFromProvider(() => source, "HOST");

@@ -20,7 +20,7 @@ public sealed class ReadOnlyMicrosoftBaselineZipContracts
         byte[] file = Build([
             (basepath + "registry.pol", Pol()),
             (basepath + "microsoft/windows nt/SecEdit/GptTmpl.inf",
-                Encoding.Unicode.GetPreamble().Concat(Encoding.Unicode.GetBytes("[System Access]\r\nMinimumPasswordLength=14\r\n")).ToArray()),
+                [.. Encoding.Unicode.GetPreamble(), .. Encoding.Unicode.GetBytes("[System Access]\r\nMinimumPasswordLength=14\r\n")]),
             ("Microsoft Win11 v26H2/Documentation/readme.txt", "Metadata only"u8.ToArray()),
         ]);
         MicrosoftBaselineZipPreview result = Parse(file);
@@ -80,7 +80,7 @@ public sealed class ReadOnlyMicrosoftBaselineZipContracts
     public void UnsupportedSourceFormatRemainsExplicitAndCannotAuthorizePolicy()
     {
         string name = "A/GPOs/{11111111-1111-1111-1111-111111111111}/DomainSysvol/GPO/Machine/registry.pol";
-        MicrosoftBaselineZipPreview preview = Parse(Build([(name, new byte[] { 1, 2, 3, 4, 5, 6, 7, 8 })]));
+        MicrosoftBaselineZipPreview preview = Parse(Build([(name, [1, 2, 3, 4, 5, 6, 7, 8])]));
         MicrosoftBaselineZipSource candidate = Assert.Single(preview.Sources);
         Assert.Equal("UnsupportedSourceFormat", candidate.Disposition);
         Assert.False(preview.MayApply);
