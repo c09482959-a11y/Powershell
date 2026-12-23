@@ -263,7 +263,7 @@
        </TabItem>
        <TabItem Header="Technical" AutomationProperties.Name="Selected policy source identity and qualification">
         <ScrollViewer VerticalScrollBarVisibility="Auto">
-         <StackPanel Margin="8" TextElement.Foreground="{DynamicResource Indigo.TextPrimary}">
+         <StackPanel Margin="8" TextElement.Foreground="{DynamicResource Indigo.TextPrimary}" DataContext="{Binding SelectedItem,ElementName=RowsGrid}" d:DataContext="{d:DesignInstance Type=local:PreviewRow, IsDesignTimeCreatable=False}">
           <TextBlock Text="Technical source record" FontWeight="SemiBold" FontSize="16" TextWrapping="Wrap"/>
           <TextBlock Text="Source catalog values only. Local GPO, registry and effective enforcement must be independently verified."
            Foreground="{DynamicResource Indigo.StatusUnknown}" TextWrapping="Wrap" Margin="0,7,0,12"/>
@@ -282,7 +282,7 @@
        </TabItem>
        <TabItem Header="Impact" AutomationProperties.Name="Selected policy compatibility and qualification impact">
         <ScrollViewer VerticalScrollBarVisibility="Auto">
-         <StackPanel Margin="8" TextElement.Foreground="{DynamicResource Indigo.TextPrimary}">
+         <StackPanel Margin="8" TextElement.Foreground="{DynamicResource Indigo.TextPrimary}" DataContext="{Binding SelectedItem,ElementName=RowsGrid}" d:DataContext="{d:DesignInstance Type=local:PreviewRow, IsDesignTimeCreatable=False}">
           <TextBlock Text="Prerequisites and impact" FontWeight="SemiBold" FontSize="16" TextWrapping="Wrap"/>
           <TextBlock Text="Unqualified: no host-specific risk score or Apply permission can be inferred from this catalog."
            Foreground="{DynamicResource Indigo.StatusUnknown}" TextWrapping="Wrap" Margin="0,7,0,12"/>
@@ -296,7 +296,7 @@
        </TabItem>
        <TabItem Header="References" AutomationProperties.Name="Selected policy source reference and traceability">
         <ScrollViewer VerticalScrollBarVisibility="Auto">
-         <StackPanel Margin="8" TextElement.Foreground="{DynamicResource Indigo.TextPrimary}">
+         <StackPanel Margin="8" TextElement.Foreground="{DynamicResource Indigo.TextPrimary}" DataContext="{Binding SelectedItem,ElementName=RowsGrid}" d:DataContext="{d:DesignInstance Type=local:PreviewRow, IsDesignTimeCreatable=False}">
           <TextBlock Text="Source references" FontWeight="SemiBold" FontSize="16" TextWrapping="Wrap"/>
           <TextBlock Text="Catalog metadata is not proof that ASD, Microsoft, CIS or STIG baselines are independently admitted."
            Foreground="{DynamicResource Indigo.StatusUnknown}" TextWrapping="Wrap" Margin="0,7,0,12"/>
@@ -312,7 +312,7 @@
       </TabControl>
      </DockPanel>
     </Border>
-    <StackPanel Grid.Row="2" Grid.ColumnSpan="3" Margin="10,6,4,6">
+    <StackPanel Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="3" Margin="10,6,4,6">
      <TextBlock x:Name="Status" Foreground="{DynamicResource Indigo.TextPrimary}" FontWeight="SemiBold" TextWrapping="Wrap"/>
      <DockPanel Margin="0,4,0,0"><Button x:Name="RefreshButton" DockPanel.Dock="Right" Content="Refresh current" Click="RefreshClick" Padding="8,2" MinHeight="26"/><TextBlock Foreground="{DynamicResource Indigo.TextPrimary}" Text="REV008 preview: every rule awaits individual approval. Apply Hardening and Reset to Windows Defaults are blocked. Reset cannot restore previous custom settings." VerticalAlignment="Center" TextWrapping="Wrap"/></DockPanel>
     </StackPanel>
