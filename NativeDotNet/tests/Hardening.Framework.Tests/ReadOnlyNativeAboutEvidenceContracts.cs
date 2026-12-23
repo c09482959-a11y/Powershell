@@ -30,8 +30,7 @@ public sealed class ReadOnlyNativeAboutEvidenceContracts
         Assert.Contains(
             "assembly version=" + expected,
             ReadOnlyNativeAboutEvidence.Read(Catalog.LoadEmbedded())[0],
-            StringComparison.Ordinal
-        );
+            StringComparison.Ordinal);
     }
 
     /// <summary>Process architecture comes from the actual running process.</summary>

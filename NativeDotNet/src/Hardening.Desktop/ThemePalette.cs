@@ -34,11 +34,11 @@ internal static class ThemePalette
             return;
         }
 
+        string packResourceUri = string.Concat(
+            "pack", Uri.SchemeDelimiter, "application:,,,/", ResourceAssembly, ";component/Themes/", target);
         var replacement = new ResourceDictionary
         {
-            Source = new Uri(
-                "pack://application:,,,/" + ResourceAssembly + ";component/Themes/" + target,
-                UriKind.Absolute),
+            Source = new Uri(packResourceUri, UriKind.Absolute),
         };
 
         if (replacement["Indigo.WindowBackground"] is not SolidColorBrush background ||

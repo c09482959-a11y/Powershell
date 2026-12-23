@@ -26,13 +26,11 @@ public sealed class ReadOnlyCertificateStoreCountGuardContracts
         Assert.Contains(
             "registered=" + count.ToString(System.Globalization.CultureInfo.InvariantCulture),
             ReadOnlyExploitCertificateObservations.SummarizeIntermediateCaPopulation(observed),
-            StringComparison.Ordinal
-        );
+            StringComparison.Ordinal);
         Assert.Contains(
             "registered=" + count.ToString(System.Globalization.CultureInfo.InvariantCulture),
             ReadOnlyExploitCertificateObservations.SummarizeDisallowedCertificatePopulation(observed),
-            StringComparison.Ordinal
-        );
+            StringComparison.Ordinal);
     }
 
     /// <summary>Negative and oversized values must never appear as success.</summary>

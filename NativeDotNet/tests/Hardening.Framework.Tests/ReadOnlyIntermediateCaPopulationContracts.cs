@@ -22,8 +22,7 @@ public sealed class ReadOnlyIntermediateCaPopulationContracts
         Assert.Contains(
             "registered=" + count.ToString(System.Globalization.CultureInfo.InvariantCulture),
             result,
-            StringComparison.Ordinal
-        );
+            StringComparison.Ordinal);
         Assert.Contains("not trust, chain, revocation or compliance", result, StringComparison.Ordinal);
         Assert.DoesNotContain("Unknown", result, StringComparison.Ordinal);
         Assert.DoesNotContain("thumbprint", result, StringComparison.OrdinalIgnoreCase);
@@ -40,8 +39,7 @@ public sealed class ReadOnlyIntermediateCaPopulationContracts
         Assert.Contains(
             "Unknown",
             ReadOnlyExploitCertificateObservations.SummarizeIntermediateCaPopulation(count),
-            StringComparison.Ordinal
-        );
+            StringComparison.Ordinal);
     }
 
     /// <summary>Unavailable certificate-store information cannot invent a passing observation.</summary>

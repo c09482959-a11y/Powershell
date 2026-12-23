@@ -22,8 +22,7 @@ public sealed class ReadOnlyDisallowedCertPopulationContracts
         Assert.Contains(
             "registered=" + count.ToString(System.Globalization.CultureInfo.InvariantCulture),
             summary,
-            StringComparison.Ordinal
-        );
+            StringComparison.Ordinal);
         Assert.Contains("not effective rejection, trust, chain or compliance", summary, StringComparison.Ordinal);
         Assert.DoesNotContain("thumbprint", summary, StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotContain("Unknown", summary, StringComparison.Ordinal);

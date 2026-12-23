@@ -29,13 +29,11 @@ public sealed class ReadOnlySettingsBaselineSourcesEvidenceContracts
         Assert.Contains(
             "Original recorded page references=" + original.Count(x => !string.IsNullOrWhiteSpace(x.Page)),
             result[2],
-            StringComparison.Ordinal
-        );
+            StringComparison.Ordinal);
         Assert.Contains(
             "optional source references=" + original.Count(x => !string.IsNullOrWhiteSpace(x.Reference)),
             result[2],
-            StringComparison.Ordinal
-        );
+            StringComparison.Ordinal);
         Assert.Contains("do not authenticate publisher", result[2], StringComparison.Ordinal);
     }
 

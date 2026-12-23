@@ -10,7 +10,7 @@ using Xunit;
 public sealed class ReadOnlyLegacyCspProviderPopulationContracts
 {
     private static readonly string?[] MissingName = [null];
-    private static readonly string?[] EmptyName = [""];
+    private static readonly string?[] EmptyName = [string.Empty];
     private static readonly string?[] WhitespaceName = ["  "];
     private static readonly string?[] DuplicateNames = ["Provider-A", "provider-a"];
     private static readonly string?[] PathName = [@"C:\sensitive"];
@@ -33,8 +33,7 @@ public sealed class ReadOnlyLegacyCspProviderPopulationContracts
         Assert.Contains(
             "Legacy CSP registered providers: " + population.ToString(System.Globalization.CultureInfo.InvariantCulture),
             summary,
-            StringComparison.Ordinal
-        );
+            StringComparison.Ordinal);
         Assert.Contains("not CNG availability, usable keys, trust or compliance", summary, StringComparison.Ordinal);
         Assert.DoesNotContain("Private-Provider-", summary, StringComparison.Ordinal);
     }
@@ -46,15 +45,13 @@ public sealed class ReadOnlyLegacyCspProviderPopulationContracts
         Assert.Contains(
             "Unknown",
             ReadOnlyExploitCertificateObservations.SummarizeLegacyCspNames(null),
-            StringComparison.Ordinal
-        );
+            StringComparison.Ordinal);
         foreach (string?[] invalid in new[] { MissingName, EmptyName, WhitespaceName, DuplicateNames })
         {
             Assert.Contains(
                 "Unknown",
                 ReadOnlyExploitCertificateObservations.SummarizeLegacyCspNames(invalid),
-                StringComparison.Ordinal
-            );
+                StringComparison.Ordinal);
         }
     }
 
@@ -67,8 +64,7 @@ public sealed class ReadOnlyLegacyCspProviderPopulationContracts
         Assert.Contains(
             "Unknown",
             ReadOnlyExploitCertificateObservations.SummarizeLegacyCspNames(many),
-            StringComparison.Ordinal
-        );
+            StringComparison.Ordinal);
     }
 
     /// <summary>Unreasonably long or path-like registry names cannot enter aggregate evidence.</summary>
@@ -78,23 +74,19 @@ public sealed class ReadOnlyLegacyCspProviderPopulationContracts
         Assert.Contains(
             "Unknown",
             ReadOnlyExploitCertificateObservations.SummarizeLegacyCspNames([new string('x', 257)]),
-            StringComparison.Ordinal
-        );
+            StringComparison.Ordinal);
         Assert.Contains(
             "Unknown",
             ReadOnlyExploitCertificateObservations.SummarizeLegacyCspNames(PathName),
-            StringComparison.Ordinal
-        );
+            StringComparison.Ordinal);
         Assert.Contains(
             "Unknown",
             ReadOnlyExploitCertificateObservations.SummarizeLegacyCspNames(SlashName),
-            StringComparison.Ordinal
-        );
+            StringComparison.Ordinal);
         Assert.Contains(
             "Unknown",
             ReadOnlyExploitCertificateObservations.SummarizeLegacyCspNames(ControlName),
-            StringComparison.Ordinal
-        );
+            StringComparison.Ordinal);
     }
 
     /// <summary>Exceptions midway through a provider listing cannot yield a partial success count.</summary>
@@ -104,8 +96,7 @@ public sealed class ReadOnlyLegacyCspProviderPopulationContracts
         Assert.Contains(
             "Unknown",
             ReadOnlyExploitCertificateObservations.SummarizeLegacyCspNames(FaultingProviders()),
-            StringComparison.Ordinal
-        );
+            StringComparison.Ordinal);
     }
 
     /// <summary>The actual UI route shows anonymous CSP status alongside the original certificate indicators.</summary>
@@ -130,8 +121,7 @@ public sealed class ReadOnlyLegacyCspProviderPopulationContracts
         Assert.Contains(
             "Unknown",
             ReadOnlyExploitCertificateObservations.SummarizeLegacyCspNames(["CSP-A", "csp-a"]),
-            StringComparison.Ordinal
-        );
+            StringComparison.Ordinal);
     }
 
     private static IEnumerable<string?> FaultingProviders()

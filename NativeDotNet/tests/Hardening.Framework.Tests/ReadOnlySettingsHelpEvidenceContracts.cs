@@ -30,8 +30,7 @@ public sealed class ReadOnlySettingsHelpEvidenceContracts
         Assert.Contains(
             "Digest-verified original help articles=342",
             ReadOnlySettingsHelpEvidence.Read(catalog)[1],
-            StringComparison.Ordinal
-        );
+            StringComparison.Ordinal);
     }
 
     /// <summary>Opening Help never turns informational text into a privileged compliance verdict.</summary>

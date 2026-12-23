@@ -27,8 +27,7 @@ public sealed class ReadOnlySettingsSecurityEvidenceContracts
         Assert.Contains(
             "Unknown (not requested)",
             ReadOnlySettingsSecurityEvidence.Read(Catalog.LoadEmbedded())[2],
-            StringComparison.Ordinal
-        );
+            StringComparison.Ordinal);
     }
 
     /// <summary>Additional local security observation requires explicit user action.</summary>
@@ -38,8 +37,7 @@ public sealed class ReadOnlySettingsSecurityEvidenceContracts
         Assert.Contains(
             "only by explicit read-only inspection",
             ReadOnlySettingsSecurityEvidence.Read(Catalog.LoadEmbedded())[2],
-            StringComparison.Ordinal
-        );
+            StringComparison.Ordinal);
     }
 
     /// <summary>Service ACL and signed executable evidence is not invented.</summary>
