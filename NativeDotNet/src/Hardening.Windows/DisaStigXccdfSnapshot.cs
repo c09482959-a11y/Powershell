@@ -4,9 +4,6 @@
 
 namespace Hardening.Windows;
 
-using System.Collections.ObjectModel;
-using System.Xml;
-using System.Xml.Linq;
 
 /// <summary>Read-only bounded source data, separate from applicability and trust evaluation.</summary>
 /// <param name="BenchmarkId">Copied source-only BenchmarkId value; not effective Windows policy or deployment authority.</param>

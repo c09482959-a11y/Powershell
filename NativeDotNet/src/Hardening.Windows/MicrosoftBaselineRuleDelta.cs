@@ -4,10 +4,6 @@
 
 namespace Hardening.Windows;
 
-using System.Collections.ObjectModel;
-using System.IO.Compression;
-using System.Security.Cryptography;
-using System.Text;
 
 /// <summary>Read-only typed source comparison, not an approved OS-policy transition.</summary>
 /// <param name="PreviousArchiveSha256">The copied, non-authorizing PreviousArchiveSha256 source value; does not establish effective Windows policy.</param>

@@ -4,10 +4,6 @@
 
 namespace Hardening.Domain;
 
-using System.Security.Cryptography;
-using System.Text;
-using System.Text.Json;
-using System.Text.Json.Serialization;
 
 /// <summary>
 /// Read-only evidence from an additive catalog candidate. It never grants policy

@@ -4,8 +4,6 @@
 
 namespace Hardening.Windows;
 
-using System.Security.Cryptography;
-using System.Text;
 
 /// <summary>
 /// Bounded read-only consistency evidence only; not authenticated source provenance or permission to migrate.

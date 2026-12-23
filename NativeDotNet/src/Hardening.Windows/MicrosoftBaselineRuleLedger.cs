@@ -4,10 +4,6 @@
 
 namespace Hardening.Windows;
 
-using System.Collections.ObjectModel;
-using System.IO.Compression;
-using System.Security.Cryptography;
-using System.Text;
 
 /// <summary>Explicit source record census, not authoritatively admitted baseline policy.</summary>
 /// <param name="ArchiveSha256">The copied, non-authorizing ArchiveSha256 source value; does not establish effective Windows policy.</param>

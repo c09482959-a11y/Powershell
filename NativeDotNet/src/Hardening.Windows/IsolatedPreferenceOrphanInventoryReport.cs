@@ -4,7 +4,6 @@
 
 namespace Hardening.Windows;
 
-using System.Security;
 
 /// <summary>
 /// Snapshot-like evidence of incomplete encrypted settings writes in disposable

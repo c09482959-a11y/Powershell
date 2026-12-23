@@ -4,7 +4,6 @@
 
 namespace Hardening.Windows;
 
-using System.Collections.ObjectModel;
 
 /// <summary>Bounded, non-authorizing source-to-source comparison, never host compliance.</summary>
 /// <param name="Rows">Independent source GUID comparisons.</param>

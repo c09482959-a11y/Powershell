@@ -4,9 +4,7 @@
 
 namespace Hardening.Windows;
 
-using System.Runtime.InteropServices;
 
-using Microsoft.Win32.SafeHandles;
 
 /// <summary>The identity of one Windows filesystem object observed through an open handle.</summary>
 /// <param name="VolumeSerial">The copied, non-authorizing VolumeSerial source value; does not establish effective Windows policy.</param>

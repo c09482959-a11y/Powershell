@@ -4,11 +4,6 @@
 
 namespace Hardening.Windows;
 
-using System.Collections.ObjectModel;
-using System.Security.Cryptography;
-using System.Text;
-using System.Xml;
-using System.Xml.Linq;
 
 /// <summary>A copied SignerId reference occurrence; its target is only textually present, not trusted.</summary>
 /// <param name="SourceElementName">Copied source-only SourceElementName value; not effective Windows policy or deployment authority.</param>

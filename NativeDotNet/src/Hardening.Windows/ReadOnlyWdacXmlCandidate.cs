@@ -4,11 +4,6 @@
 
 namespace Hardening.Windows;
 
-using System.Collections.ObjectModel;
-using System.Security.Cryptography;
-using System.Text;
-using System.Xml;
-using System.Xml.Linq;
 
 /// <summary>Untrusted Windows App Control source identity and bounded source counts, never enforcement.</summary>
 /// <param name="PolicyId">Optional source PolicyID normalized to a GUID.</param>

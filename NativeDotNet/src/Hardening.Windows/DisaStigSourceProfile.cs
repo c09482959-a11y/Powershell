@@ -4,9 +4,6 @@
 
 namespace Hardening.Windows;
 
-using System.Collections.ObjectModel;
-using System.Xml;
-using System.Xml.Linq;
 
 /// <summary>Copied DISA profile-selection inventory, not a workstation configuration.</summary>
 /// <param name="Id">Copied source-only Id value; not effective Windows policy or deployment authority.</param>

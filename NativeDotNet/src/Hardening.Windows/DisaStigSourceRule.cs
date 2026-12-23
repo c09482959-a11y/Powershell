@@ -4,9 +4,6 @@
 
 namespace Hardening.Windows;
 
-using System.Collections.ObjectModel;
-using System.Xml;
-using System.Xml.Linq;
 
 /// <summary>Untrusted copied DISA XCCDF source rule; no live policy inference.</summary>
 /// <param name="VulnerabilityId">Copied source-only VulnerabilityId value; not effective Windows policy or deployment authority.</param>

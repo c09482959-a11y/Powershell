@@ -4,7 +4,6 @@
 
 namespace Hardening.Windows;
 
-using System.Collections.ObjectModel;
 
 /// <summary>One ID-aligned difference between two copied WDAC XML sources, never host policy evidence.</summary>
 /// <param name="RuleId">Copied source ID, not an authenticated Windows policy identity.</param>

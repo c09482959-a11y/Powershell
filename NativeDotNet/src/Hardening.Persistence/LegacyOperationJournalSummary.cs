@@ -4,9 +4,6 @@
 
 namespace Hardening.Persistence;
 
-using System.Globalization;
-using System.Text;
-using System.Text.Json;
 
 /// <summary>Non-authorizing historical journal metadata. No stored original policy values.</summary>
 /// <param name="OperationId">Historical operation identity, not a replay credential.</param>

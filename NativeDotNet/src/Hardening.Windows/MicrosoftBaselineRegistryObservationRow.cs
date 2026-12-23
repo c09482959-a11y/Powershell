@@ -4,9 +4,6 @@
 
 namespace Hardening.Windows;
 
-using System.Collections.ObjectModel;
-using System.Security.Cryptography;
-using System.Text;
 
 /// <summary>
 /// One non-authorizing read of the 64-bit Computer registry for an exact canonical catalog

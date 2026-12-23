@@ -4,7 +4,6 @@
 
 namespace Hardening.Windows;
 
-using System.Security.Cryptography;
 
 /// <summary>In-memory DPAPI self-diagnostic evidence. No persistence, file or policy authority.</summary>
 /// <param name="SameUserRoundtripPassed">Whether transient same-user roundtrip succeeded.</param>

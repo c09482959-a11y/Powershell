@@ -4,7 +4,6 @@
 
 namespace Hardening.Windows;
 
-using System.Collections.ObjectModel;
 
 /// <summary>Comparison of two bounded copied sources; no verification, effective state or deployment authority.</summary>
 /// <param name="Rows">ID-aligned copied rule differences, with unchanged source identities retained.</param>

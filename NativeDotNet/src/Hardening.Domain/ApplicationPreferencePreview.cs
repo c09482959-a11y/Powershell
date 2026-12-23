@@ -4,8 +4,6 @@
 
 namespace Hardening.Domain;
 
-using System.Text.Json;
-using System.Text.Json.Serialization;
 
 /// <summary>Validated, non-authorizing in-memory application preference draft.</summary>
 /// <remarks>Not persisted, activated, or allowed to modify broker, policy, snapshots or host configuration.</remarks>

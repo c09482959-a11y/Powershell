@@ -4,10 +4,6 @@
 
 namespace Hardening.Windows;
 
-using System.Collections.ObjectModel;
-using System.IO.Compression;
-using System.Security.Cryptography;
-using System.Text;
 
 /// <summary>One typed, unapproved Microsoft GPO setting bound to its original copied source.</summary>
 /// <param name="StableIdentity">The copied, non-authorizing StableIdentity source value; does not establish effective Windows policy.</param>

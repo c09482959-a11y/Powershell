@@ -4,11 +4,6 @@
 
 namespace Hardening.Windows;
 
-using System.Collections.ObjectModel;
-using System.Security.Cryptography;
-using System.Text;
-using System.Xml;
-using System.Xml.Linq;
 
 /// <summary>A source-only WDAC file rule, without signer applicability or effective policy authority.</summary>
 /// <param name="Kind">Source Allow, Deny or FileAttrib XML element.</param>

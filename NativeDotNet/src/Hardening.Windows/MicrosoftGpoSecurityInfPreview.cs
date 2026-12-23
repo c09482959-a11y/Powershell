@@ -4,10 +4,6 @@
 
 namespace Hardening.Windows;
 
-using System.Collections.ObjectModel;
-using System.Globalization;
-using System.Text;
-using Microsoft.VisualBasic.FileIO;
 
 /// <summary>Read-only source inventory including records that cannot be mapped safely.</summary>
 /// <param name="Records">Source-order, immutable native parsed security INF records.</param>

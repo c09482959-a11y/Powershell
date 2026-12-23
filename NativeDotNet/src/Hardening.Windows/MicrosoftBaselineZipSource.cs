@@ -4,10 +4,6 @@
 
 namespace Hardening.Windows;
 
-using System.Collections.ObjectModel;
-using System.IO.Compression;
-using System.Security.Cryptography;
-using System.Text;
 
 /// <summary>One original Microsoft ZIP GPO source file and its non-authorizing parser evidence.</summary>
 /// <param name="ArchiveMember">The copied, non-authorizing ArchiveMember source value; does not establish effective Windows policy.</param>

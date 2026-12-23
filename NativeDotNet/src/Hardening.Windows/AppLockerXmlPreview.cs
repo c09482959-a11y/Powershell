@@ -4,9 +4,6 @@
 
 namespace Hardening.Windows;
 
-using System.Collections.ObjectModel;
-using System.Xml;
-using System.Xml.Linq;
 
 /// <summary>Bounded copied-source inventory. No authorization or compliance assertions.</summary>
 /// <param name="SourceVersion">Original source format version.</param>

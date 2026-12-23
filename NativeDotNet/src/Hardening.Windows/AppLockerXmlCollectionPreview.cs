@@ -4,9 +4,6 @@
 
 namespace Hardening.Windows;
 
-using System.Collections.ObjectModel;
-using System.Xml;
-using System.Xml.Linq;
 
 /// <summary>One untrusted AppLocker XML rule collection, not an installed/effective policy.</summary>
 /// <param name="Type">Original source collection type.</param>

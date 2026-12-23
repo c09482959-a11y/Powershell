@@ -4,9 +4,6 @@
 
 namespace Hardening.Windows;
 
-using System.Collections.ObjectModel;
-using System.Xml;
-using System.Xml.Linq;
 
 /// <summary>One identified copied AppLocker rule, not an effective or deployable host rule.</summary>
 /// <param name="CollectionType">Original copied policy rule collection category.</param>

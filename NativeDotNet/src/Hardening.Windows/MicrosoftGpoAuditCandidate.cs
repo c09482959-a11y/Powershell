@@ -4,8 +4,6 @@
 
 namespace Hardening.Windows;
 
-using System.Collections.ObjectModel;
-using Microsoft.VisualBasic.FileIO;
 
 /// <summary>A source-format Microsoft baseline audit rule and its unapproved catalog candidate.</summary>
 /// <param name="SubcategoryId">The original audit subcategory identity.</param>

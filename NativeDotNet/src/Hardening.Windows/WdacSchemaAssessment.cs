@@ -5,9 +5,6 @@
 // Non-authorizing bounded, in-memory copied WDAC XML and XSD evidence.
 namespace Hardening.Windows;
 
-using System.Security.Cryptography;
-using System.Xml;
-using System.Xml.Schema;
 
 /// <summary>Bounded read-only validation of copied WDAC XML against supplied XSD; never deployment authority.</summary>
 /// <param name="XmlSha256">The copied, non-authorizing XmlSha256 source value; does not establish effective Windows policy.</param>

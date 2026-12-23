@@ -5,9 +5,6 @@
 namespace Hardening.Windows;
 
 using System.Collections.ObjectModel;
-using System.IO.Compression;
-using System.Security.Cryptography;
-using System.Text;
 
 /// <summary>Fail-closed and ambiguity-preserving typed policy identity comparison.</summary>
 public static class ReadOnlyMicrosoftBaselineRuleDelta

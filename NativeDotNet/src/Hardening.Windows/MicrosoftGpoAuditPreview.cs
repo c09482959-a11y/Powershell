@@ -4,8 +4,6 @@
 
 namespace Hardening.Windows;
 
-using System.Collections.ObjectModel;
-using Microsoft.VisualBasic.FileIO;
 
 /// <summary>Only a read-only candidate inventory, never actual Windows audit compliance.</summary>
 /// <param name="Records">Bounded source-order audit rules.</param>

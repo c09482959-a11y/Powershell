@@ -4,7 +4,6 @@
 
 namespace Hardening.Windows;
 
-using System.Collections.ObjectModel;
 
 /// <summary>One unapproved difference between two source-format Microsoft baseline audit settings.</summary>
 /// <param name="SubcategoryId">Original source subcategory GUID.</param>

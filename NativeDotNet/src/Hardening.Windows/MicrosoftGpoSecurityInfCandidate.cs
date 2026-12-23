@@ -4,10 +4,6 @@
 
 namespace Hardening.Windows;
 
-using System.Collections.ObjectModel;
-using System.Globalization;
-using System.Text;
-using Microsoft.VisualBasic.FileIO;
 
 /// <summary>One official Microsoft GPO security INF source setting; never permission to write Windows policy.</summary>
 /// <param name="Section">Original source section.</param>
