@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><TargetFramework>net10.0-windows</TargetFramework><OutputType>Exe</OutputType></PropertyGroup><ItemGroup><ProjectReference Include="../../src/Hardening.Windows/Hardening.Windows.csproj"/></ItemGroup>
+  <ItemGroup>
+    <Using Include="Hardening.Domain" />
+    <Using Include="Hardening.Windows" />
+  </ItemGroup>
+</Project>

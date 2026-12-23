@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "dependencies": {
+    "net10.0-windows7.0": {
+      "hardening.domain": {
+        "type": "Project"
+      },
+      "hardening.privileged": {
+        "type": "Project",
+        "dependencies": {
+          "Hardening.Domain": "[1.0.0, )"
+        }
+      }
+    }
+  }
+}

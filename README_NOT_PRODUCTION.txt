@@ -1,0 +1,1 @@
+W1582 native Microsoft GptTmpl.inf read-only parser: UTF-16-LE source assignments + explicitly unsupported service tuples; ten new xUnit tests. No policy writes, no source authenticity inferred. Strict AB qualification and original 12 templates pending.

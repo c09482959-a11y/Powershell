@@ -1,0 +1,22 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Hardening.Application/Hardening.Application.csproj" />
+    <Project Path="src/Hardening.Broker/Hardening.Broker.csproj" />
+    <Project Path="src/Hardening.Desktop/Hardening.Desktop.csproj" />
+    <Project Path="src/Hardening.Domain/Hardening.Domain.csproj" />
+    <Project Path="src/Hardening.Persistence/Hardening.Persistence.csproj" />
+    <Project Path="src/Hardening.Privileged/Hardening.Privileged.csproj" />
+    <Project Path="src/Hardening.Recovery/Hardening.Recovery.csproj" />
+    <Project Path="src/Hardening.Windows/Hardening.Windows.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Hardening.Benchmarks/Hardening.Benchmarks.csproj" />
+    <Project Path="tests/Hardening.BenchmarkWorkloads/Hardening.BenchmarkWorkloads.csproj" />
+    <Project Path="tests/Hardening.Concurrency/Hardening.Concurrency.csproj" />
+    <Project Path="tests/Hardening.Domain.Checks/Hardening.Domain.Checks.csproj" />
+    <Project Path="tests/Hardening.Framework.Tests/Hardening.Framework.Tests.csproj" />
+    <Project Path="tests/Hardening.Persistence.Checks/Hardening.Persistence.Checks.csproj" />
+    <Project Path="tests/Hardening.Qualification/Hardening.Qualification.csproj" />
+    <Project Path="tests/Hardening.Windows.Checks/Hardening.Windows.Checks.csproj" />
+  </Folder>
+</Solution>

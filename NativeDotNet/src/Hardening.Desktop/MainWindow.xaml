@@ -1,0 +1,733 @@
+<Window x:Class="Hardening.Desktop.MainWindow" x:ClassModifier="internal"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+ xmlns:local="clr-namespace:Hardening.Desktop" mc:Ignorable="d"
+ Title="Windows Security Hardening — Engineering Preview (7.0.0-preview.24)" Width="1536" Height="1024" MinWidth="580" MinHeight="320" WindowState="Maximized" ResizeMode="CanResize"
+ UseLayoutRounding="True" SnapsToDevicePixels="True" TextOptions.TextFormattingMode="Display" WindowStartupLocation="CenterScreen" Background="{DynamicResource Indigo.WindowBackground}" FontFamily="Segoe UI" FontSize="14">
+ <Window.Resources>
+  <Style TargetType="Button" BasedOn="{StaticResource Indigo.RoundedButtonBaseStyle}"><Setter Property="Padding" Value="12,6"/><Setter Property="Margin" Value="4,0"/><Setter Property="MinHeight" Value="34"/></Style>
+  <Style TargetType="DataGridColumnHeader"><Setter Property="Background" Value="{DynamicResource Indigo.PanelRaisedBackground}"/><Setter Property="Foreground" Value="{DynamicResource Indigo.TextPrimary}"/><Setter Property="BorderBrush" Value="{DynamicResource Indigo.PanelOutline}"/><Setter Property="BorderThickness" Value="0,0,1,1"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Padding" Value="10,6"/></Style>
+  <Style TargetType="DataGridRow"><Setter Property="MinHeight" Value="36"/><Setter Property="Foreground" Value="{DynamicResource Indigo.TextPrimary}"/><Setter Property="Background" Value="{DynamicResource Indigo.PanelBackground}"/><Style.Triggers><Trigger Property="IsSelected" Value="True"><Setter Property="Background" Value="{DynamicResource Indigo.NavigationSelectedBackground}"/><Setter Property="Foreground" Value="{DynamicResource Indigo.TextPrimary}"/></Trigger></Style.Triggers></Style>
+  <Style x:Key="CellText" TargetType="TextBlock"><Setter Property="TextWrapping" Value="Wrap"/><Setter Property="Foreground" Value="{DynamicResource Indigo.TextPrimary}"/><Setter Property="Margin" Value="8,3"/></Style>
+  <Style x:Key="TreeHeaderSelectionChromeStyle" TargetType="{x:Type Border}">
+   <Setter Property="Background" Value="Transparent"/>
+   <Style.Triggers>
+    <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType={x:Type TreeViewItem}}}" Value="True">
+     <Setter Property="Background" Value="{DynamicResource Indigo.NavigationSelectedBackground}"/>
+    </DataTrigger>
+   </Style.Triggers>
+  </Style>
+  <DataTemplate x:Key="FolderNavigationHeader">
+   <Border Style="{StaticResource TreeHeaderSelectionChromeStyle}" CornerRadius="6" Padding="5,2">
+    <StackPanel Orientation="Horizontal">
+    <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE8B7;" Foreground="#CFA019" FontSize="15" Margin="0,0,6,0"/>
+    <TextBlock Text="{Binding}" Foreground="{DynamicResource Indigo.TextPrimary}" VerticalAlignment="Center"/>
+   </StackPanel>
+   </Border>
+  </DataTemplate>
+  <DataTemplate x:Key="DocumentNavigationHeader">
+   <Border Style="{StaticResource TreeHeaderSelectionChromeStyle}" CornerRadius="6" Padding="5,2">
+    <StackPanel Orientation="Horizontal">
+    <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE8A5;" Foreground="#5E6879" FontSize="14" Margin="0,0,6,0"/>
+    <TextBlock Text="{Binding}" Foreground="{DynamicResource Indigo.TextPrimary}" VerticalAlignment="Center"/>
+   </StackPanel>
+   </Border>
+  </DataTemplate>
+  <Style x:Key="NavigationTreeItemStyle" TargetType="{x:Type TreeViewItem}">
+   <Setter Property="Foreground" Value="{DynamicResource Indigo.TextPrimary}"/>
+   <Setter Property="HeaderTemplate" Value="{StaticResource FolderNavigationHeader}"/>
+   <Style.Triggers>
+    <Trigger Property="Uid" Value="Document">
+     <Setter Property="HeaderTemplate" Value="{StaticResource DocumentNavigationHeader}"/>
+    </Trigger>
+   </Style.Triggers>
+  </Style>
+ </Window.Resources>
+ <Grid Background="{DynamicResource Indigo.WindowBackground}">
+  <Grid.ColumnDefinitions><ColumnDefinition Width="1*" MinWidth="160" MaxWidth="246"/><ColumnDefinition Width="4*"/></Grid.ColumnDefinitions>
+  <Border Grid.Column="0" Background="{DynamicResource Indigo.SidebarBackground}" BorderBrush="{DynamicResource Indigo.PanelOutline}" BorderThickness="0,0,1,0">
+   <DockPanel Margin="12,18,8,12">
+    <TextBlock DockPanel.Dock="Top" Text="Windows Security Hardening" FontSize="17" FontWeight="Bold" Margin="8,4,6,16" TextWrapping="Wrap" Foreground="{DynamicResource Indigo.TextPrimary}"/>
+    <TextBlock DockPanel.Dock="Bottom" Margin="8,16,4,0" FontSize="11" TextWrapping="Wrap" Foreground="{DynamicResource Indigo.TextSecondary}"
+     Text="Unqualified rules and modules cannot apply Windows policy changes."/>
+    <StackPanel DockPanel.Dock="Bottom" Margin="8,8,6,4">
+     <TextBlock Text="Appearance" FontSize="12" FontWeight="SemiBold"
+      Foreground="{DynamicResource Indigo.TextSecondary}" Margin="0,0,0,5"/>
+     <ComboBox x:Name="ThemeChoiceBox" Height="34" AutomationProperties.Name="Appearance theme"
+      SelectionChanged="ThemeChoiceChanged">
+      <ComboBoxItem Content="Refined Indigo"/>
+      <ComboBoxItem Content="Enterprise Light"/>
+     </ComboBox>
+    </StackPanel>
+    <ListBox x:Name="IndigoNavigation" AutomationProperties.Name="Security application pages"
+     Background="{DynamicResource Indigo.SidebarBackground}" Foreground="{DynamicResource Indigo.TextPrimary}"
+     BorderThickness="0" ScrollViewer.VerticalScrollBarVisibility="Auto" SelectionChanged="IndigoNavigationChanged">
+     <ListBox.ItemContainerStyle>
+      <Style TargetType="ListBoxItem" BasedOn="{StaticResource Indigo.RoundedNavigationItemStyle}">
+       <Setter Property="Padding" Value="10,7"/>
+       <Setter Property="Margin" Value="0,1"/>
+       <Setter Property="Foreground" Value="{DynamicResource Indigo.TextPrimary}"/>
+       <Setter Property="FontFamily" Value="Segoe UI"/>
+       <Style.Triggers><Trigger Property="IsSelected" Value="True">
+        <Setter Property="Background" Value="{DynamicResource Indigo.NavigationSelectedBackground}"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+       </Trigger></Style.Triggers>
+      </Style>
+     </ListBox.ItemContainerStyle>
+     <ListBoxItem Content="Dashboard"/>
+     <ListBoxItem Content="Baselines"/>
+     <ListBoxItem Content="Hardening Profiles"/>
+     <ListBoxItem Content="Policy Management"/>
+     <ListBoxItem Content="Application Control"/>
+     <ListBoxItem Content="Compliance &amp; Reports"/>
+     <ListBoxItem Content="Firewall"/>
+     <ListBoxItem Content="BitLocker"/>
+     <ListBoxItem Content="ASR"/>
+     <ListBoxItem Content="Exploit Protection"/>
+     <ListBoxItem Content="Event Logs"/>
+     <ListBoxItem Content="Hardware Security"/>
+     <ListBoxItem Content="System Analysis"/>
+     <ListBoxItem Content="Certificate Management"/>
+     <ListBoxItem Content="Service Security"/>
+     <ListBoxItem Content="Recovery"/>
+     <ListBoxItem Content="Templates &amp; Favorites"/>
+     <ListBoxItem Content="Import/Export"/>
+     <ListBoxItem Content="Help/Documentation"/>
+     <ListBoxItem Content="Settings"/>
+    </ListBox>
+   </DockPanel>
+  </Border>
+  <Grid x:Name="LegacyPolicySurface" Grid.Column="1" Margin="9" TextElement.Foreground="{DynamicResource Indigo.TextPrimary}">
+  <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+  <TextBlock Margin="8,8,0,16" FontSize="32" FontWeight="Bold" Foreground="{DynamicResource Indigo.TextPrimary}" Text="Windows Security Hardening | Policy Management"/>
+  <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" Margin="4,0,4,16">
+   <StackPanel Orientation="Horizontal">
+    <TextBlock Text="Configuration" Foreground="{DynamicResource Indigo.TextPrimary}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="4,0,10,0"/>
+    <ComboBox x:Name="PresetBox" Width="175" Height="34" AutomationProperties.Name="Configuration preset" SelectedIndex="7">
+     <ComboBoxItem Content="ASD" IsEnabled="False" ToolTip="Awaiting independently sourced ASD baseline qualification."/>
+     <ComboBoxItem Content="Microsoft" IsEnabled="False" ToolTip="Awaiting admitted Microsoft baseline import and mapping."/>
+     <ComboBoxItem Content="CIS" IsEnabled="False" ToolTip="Awaiting admitted CIS benchmark import and mapping."/>
+     <ComboBoxItem Content="STIG" IsEnabled="False" ToolTip="Awaiting admitted STIG import and mapping."/>
+     <ComboBoxItem Content="Maximum"/>
+     <ComboBoxItem Content="Medium"/>
+     <ComboBoxItem Content="Minimum"/>
+     <ComboBoxItem Content="Custom"/>
+    </ComboBox>
+    <Button x:Name="MicrosoftImportBlockedButton" Content="Import Microsoft" AutomationProperties.Name="Import Microsoft baseline (pending qualification)" IsEnabled="False" ToolTip="Disabled until the Microsoft baseline parser and source mapping are independently qualified."/>
+    <Button x:Name="CisImportBlockedButton" Content="Import CIS" AutomationProperties.Name="Import CIS baseline (pending qualification)" IsEnabled="False" ToolTip="Disabled until a sourced CIS benchmark and parser are independently qualified."/>
+    <Button x:Name="StigImportBlockedButton" Content="Import STIG" AutomationProperties.Name="Import STIG baseline (pending qualification)" IsEnabled="False" ToolTip="Disabled until the STIG source and parser are independently qualified."/>
+    <Separator Margin="15,0" Width="1"/>
+    <TextBlock Text="Search settings" Foreground="{DynamicResource Indigo.TextPrimary}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="4,0,12,0"/>
+    <Grid Width="350" Height="34">
+     <TextBox x:Name="FilterBox" Padding="32,5,8,5" AutomationProperties.Name="Search settings" TextChanged="FilterChanged"/>
+     <TextBlock x:Name="SearchGlyph" FontFamily="Segoe MDL2 Assets" Text="&#xE721;" FontSize="15" Foreground="{DynamicResource Indigo.TextSecondary}" Margin="9,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
+     <TextBlock x:Name="FilterHint" Text="Enter keyword (e.g. defender, asr, firewall)" Foreground="{DynamicResource Indigo.TextSecondary}" Margin="32,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False">
+      <TextBlock.Style>
+       <Style TargetType="TextBlock">
+        <Setter Property="Visibility" Value="Collapsed"/>
+        <Style.Triggers>
+         <DataTrigger Binding="{Binding Text,ElementName=FilterBox}" Value="">
+          <Setter Property="Visibility" Value="Visible"/>
+         </DataTrigger>
+        </Style.Triggers>
+       </Style>
+      </TextBlock.Style>
+     </TextBlock>
+    </Grid>
+    <Button Content="Select visible" Click="SelectVisibleClick"/><Button Content="Remove visible" Click="ClearVisibleClick"/>
+    <Button Content="Host readiness" Click="ReadinessClick"/><Button Content="Exploit XML (Custom)" Click="InspectExploitXmlClick" BorderBrush="{DynamicResource Indigo.PanelOutline}" Background="{DynamicResource Indigo.PanelRaisedBackground}" FontWeight="SemiBold"/><Button Content="Help" Click="HelpClick"/>
+   </StackPanel>
+  </ScrollViewer>
+  <Grid Grid.Row="2">
+   <Grid.ColumnDefinitions><ColumnDefinition Width="305" MinWidth="220"/><ColumnDefinition Width="8"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+   <TreeView x:Name="NavigationTree" Background="{DynamicResource Indigo.PanelBackground}" Foreground="{DynamicResource Indigo.TextPrimary}" BorderBrush="{DynamicResource Indigo.PanelOutline}" AutomationProperties.Name="Settings categories" ItemContainerStyle="{StaticResource NavigationTreeItemStyle}"/>
+   <GridSplitter Grid.Column="1" Width="5" HorizontalAlignment="Center" Background="Transparent"/>
+   <Grid x:Name="PolicySplitLayout" Grid.Column="2">
+    <Grid.ColumnDefinitions><ColumnDefinition Width="2.3*" MinWidth="310"/><ColumnDefinition Width="8"/><ColumnDefinition Width="1.1*" MinWidth="300"/></Grid.ColumnDefinitions>
+    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*" MinHeight="180"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+    <Border Grid.Row="0" Grid.ColumnSpan="3" CornerRadius="11" Margin="0,0,0,10" Padding="10"
+     Background="{DynamicResource Indigo.PanelRaisedBackground}" BorderBrush="{DynamicResource Indigo.PanelOutline}"
+     BorderThickness="1" AutomationProperties.Name="Source-bound policy management summary">
+     <WrapPanel x:Name="PolicyEvidenceSummaryStrip" Orientation="Horizontal" VerticalAlignment="Center">
+      <Border CornerRadius="8" Padding="10,6" Margin="0,0,8,0" Background="{DynamicResource Indigo.PanelBackground}">
+       <TextBlock Text="Original catalog: 342 controls" Foreground="{DynamicResource Indigo.TextPrimary}"
+        FontWeight="SemiBold" AutomationProperties.Name="342 source catalog controls; does not indicate compliance"/>
+      </Border>
+      <Border CornerRadius="8" Padding="10,6" Margin="0,0,8,0" Background="{DynamicResource Indigo.PanelBackground}">
+       <TextBlock x:Name="PolicyComplianceUnknownLabel" Text="Host compliance: Unknown"
+        Foreground="{DynamicResource Indigo.StatusUnknown}" FontWeight="SemiBold"
+        AutomationProperties.Name="Windows effective policy compliance unknown; no measured denominator"/>
+      </Border>
+      <Border CornerRadius="8" Padding="10,6" Background="{DynamicResource Indigo.PanelBackground}">
+       <TextBlock Text="Apply / Windows-default Reset: Not qualified"
+        Foreground="{DynamicResource Indigo.StatusPending}" FontWeight="SemiBold"/>
+      </Border>
+     </WrapPanel>
+    </Border>
+    <DataGrid x:Name="RowsGrid" Grid.Row="1" Grid.Column="0" ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollBarVisibility="Auto" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False" EnableRowVirtualization="True" EnableColumnVirtualization="True" SelectionMode="Extended" SelectionUnit="FullRow" Background="{DynamicResource Indigo.PanelBackground}" Foreground="{DynamicResource Indigo.TextPrimary}" RowBackground="{DynamicResource Indigo.PanelBackground}" AlternatingRowBackground="{DynamicResource Indigo.PanelRaisedBackground}" AlternationCount="2" GridLinesVisibility="All" HorizontalGridLinesBrush="{DynamicResource Indigo.PanelOutline}" VerticalGridLinesBrush="{DynamicResource Indigo.PanelOutline}" HeadersVisibility="Column" AutomationProperties.Name="Security settings">
+     <DataGrid.Columns>
+      <DataGridTemplateColumn Header="Apply" Width="68"><DataGridTemplateColumn.CellTemplate><DataTemplate><CheckBox d:DataContext="{d:DesignInstance Type=local:PreviewRow, IsDesignTimeCreatable=False}" IsChecked="{Binding Selected,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding CanSelect}" HorizontalAlignment="Center" VerticalAlignment="Center" AutomationProperties.Name="{Binding Entry.Label}"/></DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
+      <DataGridTextColumn Header="ID" Binding="{Binding Entry.Id}" Width="75" IsReadOnly="True" ElementStyle="{StaticResource CellText}"/>
+      <DataGridTextColumn Header="Setting" Binding="{Binding Entry.Label}" Width="2.2*" MinWidth="210" IsReadOnly="True" ElementStyle="{StaticResource CellText}"/>
+      <DataGridTextColumn Header="Topic" Binding="{Binding Entry.Topic}" Width="1.1*" MinWidth="135" IsReadOnly="True" ElementStyle="{StaticResource CellText}"/>
+      <DataGridTextColumn Header="Policy value" Binding="{Binding Entry.EffectiveDesired}" Width="1.4*" MinWidth="155" IsReadOnly="True" ElementStyle="{StaticResource CellText}"/>
+      <DataGridTextColumn Header="Legacy tier" Binding="{Binding Entry.Tier}" Width="100" IsReadOnly="True" ElementStyle="{StaticResource CellText}"/>
+      <DataGridTextColumn Header="Status" Binding="{Binding RowStatus}" Width="1*" MinWidth="180" IsReadOnly="True" ElementStyle="{StaticResource CellText}"/>
+       <DataGridTextColumn Header="REV005 qualification" Binding="{Binding QualificationStatus}" Width="1.4*" MinWidth="165" IsReadOnly="True" ElementStyle="{StaticResource CellText}"/>
+     </DataGrid.Columns>
+    </DataGrid>
+    <GridSplitter Grid.Row="1" Grid.Column="1" Width="5" HorizontalAlignment="Center" VerticalAlignment="Stretch"
+     Background="Transparent" ResizeBehavior="PreviousAndNext" AutomationProperties.Name="Resize policy rule table and selected rule details"/>
+    <Border x:Name="PolicySelectedDetailsPane" Grid.Row="1" Grid.Column="2"
+     Background="{DynamicResource Indigo.PanelRaisedBackground}" BorderBrush="{DynamicResource Indigo.PanelOutline}"
+     BorderThickness="1" CornerRadius="12" Padding="12" Margin="5,0,0,0"
+     AutomationProperties.Name="Selected policy detail panel; no compliance implied">
+     <DockPanel LastChildFill="True">
+      <StackPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+       <TextBlock Text="Selected policy · read-only details" FontWeight="SemiBold" FontSize="17"
+        Foreground="{DynamicResource Indigo.TextPrimary}"/>
+       <TextBlock Text="Source identity and preview only. Effective Windows state may be unknown."
+        Style="{DynamicResource Indigo.SubtitleTextStyle}" TextWrapping="Wrap" Margin="0,5,0,0"/>
+      </StackPanel>
+      <TabControl x:Name="PolicyDetailsTabs"
+       DataContext="{Binding SelectedItem,ElementName=RowsGrid}"
+       Background="{DynamicResource Indigo.PanelBackground}"
+       Foreground="{DynamicResource Indigo.TextPrimary}"
+       BorderBrush="{DynamicResource Indigo.PanelOutline}"
+       AutomationProperties.Name="Selected policy Overview, Technical, Impact and References read-only sections">
+       <TabControl.Resources>
+        <Style TargetType="{x:Type TabItem}">
+         <Setter Property="Foreground" Value="{DynamicResource Indigo.TextPrimary}"/>
+         <Setter Property="Background" Value="{DynamicResource Indigo.PanelRaisedBackground}"/>
+         <Setter Property="BorderBrush" Value="{DynamicResource Indigo.PanelOutline}"/>
+         <Setter Property="Padding" Value="9,9"/>
+         <Setter Property="Template">
+          <Setter.Value>
+           <ControlTemplate TargetType="{x:Type TabItem}">
+            <Border x:Name="PolicyDetailsTabHeaderChrome" CornerRadius="8,8,0,0"
+             Margin="0,0,2,0" Padding="{TemplateBinding Padding}"
+             Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+             BorderThickness="1,1,1,0">
+             <ContentPresenter ContentSource="Header" HorizontalAlignment="Center"
+              VerticalAlignment="Center" RecognizesAccessKey="True"/>
+            </Border>
+            <ControlTemplate.Triggers>
+             <Trigger Property="IsSelected" Value="True">
+              <Setter TargetName="PolicyDetailsTabHeaderChrome" Property="Background"
+               Value="{DynamicResource Indigo.PanelBackground}"/>
+              <Setter Property="FontWeight" Value="SemiBold"/>
+             </Trigger>
+             <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="PolicyDetailsTabHeaderChrome" Property="BorderBrush"
+               Value="{DynamicResource Indigo.AccentPrimary}"/>
+             </Trigger>
+            </ControlTemplate.Triggers>
+           </ControlTemplate>
+          </Setter.Value>
+         </Setter>
+        </Style>
+       </TabControl.Resources>
+       <TabControl.Template>
+        <ControlTemplate TargetType="{x:Type TabControl}">
+         <Grid KeyboardNavigation.TabNavigation="Local">
+          <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+          <TabPanel Grid.Row="0" IsItemsHost="True" KeyboardNavigation.TabIndex="1"/>
+          <Border x:Name="PolicyDetailsTabContentBorder" Grid.Row="1"
+           Background="{DynamicResource Indigo.PanelBackground}"
+           BorderBrush="{DynamicResource Indigo.PanelOutline}" BorderThickness="1"
+           CornerRadius="0,10,10,10" Padding="7" SnapsToDevicePixels="True">
+           <ContentPresenter x:Name="PART_SelectedContentHost" ContentSource="SelectedContent"/>
+          </Border>
+         </Grid>
+        </ControlTemplate>
+       </TabControl.Template>
+       <TabItem Header="Overview" AutomationProperties.Name="Selected policy overview and original More Info">
+        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel DataContext="{Binding SelectedItem,ElementName=RowsGrid}" d:DataContext="{d:DesignInstance Type=local:PreviewRow, IsDesignTimeCreatable=False}">
+       <TextBlock FontWeight="Bold" FontSize="16" Foreground="{DynamicResource Indigo.TextPrimary}" TextWrapping="Wrap"><Run Text="{Binding Entry.Id,Mode=OneWay}"/><Run Text=" — "/><Run Text="{Binding Entry.Label,Mode=OneWay}"/></TextBlock>
+       <Grid Margin="0,8,0,0">
+        <Grid.ColumnDefinitions><ColumnDefinition Width="115"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+        <TextBlock Grid.Row="0" Grid.Column="0" Text="Description:" FontWeight="SemiBold"/><StackPanel Grid.Row="0" Grid.Column="1"><TextBlock x:Name="ShortDescription" TextWrapping="Wrap"/><TextBlock><Hyperlink x:Name="MoreInfoLink" Click="MoreInfoClick" IsEnabled="False">(More info)</Hyperlink></TextBlock></StackPanel>
+        <TextBlock Grid.Column="0" Grid.Row="1" Text="Policy path:" FontWeight="SemiBold"/><TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding Entry.Key}" TextWrapping="Wrap"/>
+        <TextBlock Grid.Column="0" Grid.Row="2" Text="Registry / name:" FontWeight="SemiBold"/><TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding Entry.Name}" TextWrapping="Wrap"/>
+        <TextBlock Grid.Column="0" Grid.Row="3" Text="Traceability:" FontWeight="SemiBold"/><TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding Entry.Page}" TextWrapping="Wrap"/>
+        <TextBlock Grid.Column="0" Grid.Row="4" Text="Reference:" FontWeight="SemiBold"/><TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding Entry.Reference,TargetNullValue=Not recorded}" TextWrapping="Wrap"/>
+        <TextBlock Grid.Column="0" Grid.Row="5" Text="Current / live:" FontWeight="SemiBold"/><TextBlock Grid.Row="5" Grid.Column="1" TextWrapping="Wrap"><Run Text="{Binding CurrentPolicy,Mode=OneWay}"/><Run Text=" | "/><Run Text="{Binding Live,Mode=OneWay}"/></TextBlock>
+        <TextBlock Grid.Column="0" Grid.Row="6" Text="Desired:" FontWeight="SemiBold"/><TextBlock Grid.Row="6" Grid.Column="1" Text="{Binding Desired}" TextWrapping="Wrap"/>
+         <TextBlock Grid.Column="0" Grid.Row="7" Text="Qualification:" FontWeight="SemiBold"/><TextBlock Grid.Row="7" Grid.Column="1" Text="{Binding ExclusionReason}" TextWrapping="Wrap"/>
+       </Grid>
+       <Border Background="{DynamicResource Indigo.PanelBackground}" CornerRadius="8" Padding="8" Margin="0,8,0,0"><TextBlock Foreground="{DynamicResource Indigo.TextPrimary}" TextWrapping="Wrap"><Run FontWeight="Bold" Text="Compatibility: "/><Run Text="{Binding Entry.Cons,Mode=OneWay,TargetNullValue=Review prerequisites and recovery before enforcement.}"/></TextBlock></Border>
+        </StackPanel>
+        </ScrollViewer>
+       </TabItem>
+       <TabItem Header="Technical" AutomationProperties.Name="Selected policy source identity and qualification">
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+         <StackPanel Margin="8" TextElement.Foreground="{DynamicResource Indigo.TextPrimary}">
+          <TextBlock Text="Technical source record" FontWeight="SemiBold" FontSize="16" TextWrapping="Wrap"/>
+          <TextBlock Text="Source catalog values only. Local GPO, registry and effective enforcement must be independently verified."
+           Foreground="{DynamicResource Indigo.StatusUnknown}" TextWrapping="Wrap" Margin="0,7,0,12"/>
+          <TextBlock Text="Control ID" FontWeight="SemiBold"/>
+          <TextBlock Text="{Binding Entry.Id,TargetNullValue=No policy selected}" TextWrapping="Wrap" Margin="0,0,0,8"/>
+          <TextBlock Text="Topic" FontWeight="SemiBold"/>
+          <TextBlock Text="{Binding Entry.Topic,TargetNullValue=Not recorded}" TextWrapping="Wrap" Margin="0,0,0,8"/>
+          <TextBlock Text="Policy path" FontWeight="SemiBold"/>
+          <TextBlock Text="{Binding Entry.Key,TargetNullValue=Not recorded}" TextWrapping="Wrap" Margin="0,0,0,8"/>
+          <TextBlock Text="Registry value name" FontWeight="SemiBold"/>
+          <TextBlock Text="{Binding Entry.Name,TargetNullValue=Not recorded}" TextWrapping="Wrap" Margin="0,0,0,8"/>
+          <TextBlock Text="Desired source value" FontWeight="SemiBold"/>
+          <TextBlock Text="{Binding Entry.EffectiveDesired,TargetNullValue=Not recorded}" TextWrapping="Wrap"/>
+         </StackPanel>
+        </ScrollViewer>
+       </TabItem>
+       <TabItem Header="Impact" AutomationProperties.Name="Selected policy compatibility and qualification impact">
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+         <StackPanel Margin="8" TextElement.Foreground="{DynamicResource Indigo.TextPrimary}">
+          <TextBlock Text="Prerequisites and impact" FontWeight="SemiBold" FontSize="16" TextWrapping="Wrap"/>
+          <TextBlock Text="Unqualified: no host-specific risk score or Apply permission can be inferred from this catalog."
+           Foreground="{DynamicResource Indigo.StatusUnknown}" TextWrapping="Wrap" Margin="0,7,0,12"/>
+          <TextBlock Text="Compatibility guidance" FontWeight="SemiBold"/>
+          <TextBlock Text="{Binding Entry.Cons,TargetNullValue=Review prerequisites and recovery before enforcement.}"
+           TextWrapping="Wrap" Margin="0,0,0,11"/>
+          <TextBlock Text="Qualification or exclusion reason" FontWeight="SemiBold"/>
+          <TextBlock Text="{Binding ExclusionReason,TargetNullValue=Pending individual qualification}" TextWrapping="Wrap"/>
+         </StackPanel>
+        </ScrollViewer>
+       </TabItem>
+       <TabItem Header="References" AutomationProperties.Name="Selected policy source reference and traceability">
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+         <StackPanel Margin="8" TextElement.Foreground="{DynamicResource Indigo.TextPrimary}">
+          <TextBlock Text="Source references" FontWeight="SemiBold" FontSize="16" TextWrapping="Wrap"/>
+          <TextBlock Text="Catalog metadata is not proof that ASD, Microsoft, CIS or STIG baselines are independently admitted."
+           Foreground="{DynamicResource Indigo.StatusUnknown}" TextWrapping="Wrap" Margin="0,7,0,12"/>
+          <TextBlock Text="Catalog reference" FontWeight="SemiBold"/>
+          <TextBlock Text="{Binding Entry.Reference,TargetNullValue=Not recorded}" TextWrapping="Wrap" Margin="0,0,0,11"/>
+          <TextBlock Text="Traceability section/page" FontWeight="SemiBold"/>
+          <TextBlock Text="{Binding Entry.Page,TargetNullValue=Not recorded}" TextWrapping="Wrap" Margin="0,0,0,11"/>
+          <TextBlock Text="Original detailed help remains available through the More Info link on Overview."
+           TextWrapping="Wrap" Foreground="{DynamicResource Indigo.TextSecondary}"/>
+         </StackPanel>
+        </ScrollViewer>
+       </TabItem>
+      </TabControl>
+     </DockPanel>
+    </Border>
+    <StackPanel Grid.Row="2" Grid.ColumnSpan="3" Margin="10,6,4,6">
+     <TextBlock x:Name="Status" Foreground="{DynamicResource Indigo.TextPrimary}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+     <DockPanel Margin="0,4,0,0"><Button x:Name="RefreshButton" DockPanel.Dock="Right" Content="Refresh current" Click="RefreshClick" Padding="8,2" MinHeight="26"/><TextBlock Foreground="{DynamicResource Indigo.TextPrimary}" Text="REV008 preview: every rule awaits individual approval. Apply Hardening and Reset to Windows Defaults are blocked. Reset cannot restore previous custom settings." VerticalAlignment="Center" TextWrapping="Wrap"/></DockPanel>
+    </StackPanel>
+   </Grid>
+  </Grid>
+  <ScrollViewer Grid.Row="3" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" Margin="0,10,0,0">
+   <StackPanel Orientation="Horizontal">
+    <Button Content="Remove selected" Width="175" Click="RemoveSelectedClick"/>
+    <Button x:Name="ResetBlockedButton" Content="Reset to Windows Defaults" Width="226" IsEnabled="False" ToolTip="Disabled until native default-reset mappings, isolated Windows tests and trusted UAC broker are qualified. Reset does not recover prior custom settings."/>
+    <Button Content="Reload saved" Width="140" Click="LoadCopiedSelectionClick" ToolTip="Load selection from a copied legacy XML only"/>
+    <Button Content="Preview changes" Width="170" Click="PreviewClick"/>
+    <Button x:Name="ApplyBlockedButton" Content="Apply Hardening" Width="180" Background="{DynamicResource Indigo.PanelRaisedBackground}" BorderBrush="{DynamicResource Indigo.PanelOutline}" FontWeight="SemiBold" IsEnabled="False"/>
+    <Button Content="Open reports" Width="150" Click="ReportsClick"/>
+    <Button Content="Recovery status" Width="160" Click="InspectLegacyClick"/>
+    <Button Content="Close" Width="95" Click="CloseClick"/>
+   </StackPanel>
+  </ScrollViewer>
+ </Grid>
+  <ScrollViewer x:Name="IndigoDashboardSurface" Grid.Column="1" Visibility="Collapsed"
+   VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+   Background="{DynamicResource Indigo.WindowBackground}" Margin="12"
+   AutomationProperties.Name="Refined Indigo read-only security dashboard">
+   <StackPanel Margin="12,12,12,24">
+    <TextBlock Text="Dashboard" Style="{DynamicResource Indigo.HeadingTextStyle}" FontSize="32"/>
+    <TextBlock Text="System security overview — only source-bound and observed results may be shown."
+     Style="{DynamicResource Indigo.SubtitleTextStyle}" Margin="0,3,0,12"/>
+    <Grid>
+     <Grid.ColumnDefinitions><ColumnDefinition Width="1*"/><ColumnDefinition Width="1*"/></Grid.ColumnDefinitions>
+     <Border Grid.Column="0" Style="{DynamicResource Indigo.PanelStyle}" Margin="0,0,8,0">
+      <StackPanel Margin="4">
+       <TextBlock Text="Security assessment" Foreground="{DynamicResource Indigo.TextPrimary}" FontSize="20" FontWeight="SemiBold"/>
+       <TextBlock Text="Unknown" Foreground="{DynamicResource Indigo.StatusUnknown}" FontSize="34" FontWeight="Bold"
+        AutomationProperties.Name="Security compliance result unknown; no assessment completed" Margin="0,8,0,0"/>
+       <TextBlock Text="No measured compliance score is available. Rules, baselines, and actual effective policies require independent qualification."
+        Style="{DynamicResource Indigo.SubtitleTextStyle}" Margin="0,5,0,0"/>
+       <Button x:Name="DashboardReadinessButton" Content="Inspect read-only host readiness"
+        Click="ReadinessClick" Style="{DynamicResource Indigo.PrimaryActionButtonStyle}"
+        HorizontalAlignment="Left" Margin="0,14,0,0"
+        AutomationProperties.Name="Inspect current system readiness without applying security policies"/>
+      </StackPanel>
+     </Border>
+     <Border Grid.Column="1" Style="{DynamicResource Indigo.PanelStyle}" Margin="8,0,0,0">
+      <StackPanel Margin="4">
+       <TextBlock Text="System and selected profile" FontSize="20" FontWeight="SemiBold"
+        Foreground="{DynamicResource Indigo.TextPrimary}"/>
+       <TextBlock Text="Host status: Not assessed" Foreground="{DynamicResource Indigo.StatusUnknown}" Margin="0,14,0,5"/>
+       <TextBlock Text="Effective profile: Unknown" Foreground="{DynamicResource Indigo.TextPrimary}" Margin="0,5,0,5"/>
+       <TextBlock Text="Windows edition, build, source admission and recovery readiness must be observed separately. A preview selection is not an applied profile."
+        Style="{DynamicResource Indigo.SubtitleTextStyle}" Margin="0,8,0,0"/>
+      </StackPanel>
+     </Border>
+    </Grid>
+    <Border Style="{DynamicResource Indigo.PanelStyle}" Margin="0,14,0,0">
+     <StackPanel>
+      <TextBlock Text="Baseline coverage" FontSize="20" FontWeight="SemiBold"
+       Foreground="{DynamicResource Indigo.TextPrimary}" Margin="0,0,0,8"/>
+      <Grid>
+       <Grid.ColumnDefinitions><ColumnDefinition Width="1*"/><ColumnDefinition Width="1*"/><ColumnDefinition Width="1*"/><ColumnDefinition Width="1*"/></Grid.ColumnDefinitions>
+       <Border Grid.Column="0" Background="{DynamicResource Indigo.PanelRaisedBackground}" CornerRadius="7" Padding="12" Margin="0,0,5,0">
+        <StackPanel><TextBlock Text="ASD" Foreground="{DynamicResource Indigo.TextPrimary}" FontWeight="Bold" FontSize="16"/>
+         <TextBlock Text="Not assessed" Foreground="{DynamicResource Indigo.StatusUnknown}" TextWrapping="Wrap" Margin="0,8,0,0"/>
+         <TextBlock Text="Verified baseline import pending" Style="{DynamicResource Indigo.SubtitleTextStyle}"/></StackPanel>
+       </Border>
+       <Border Grid.Column="1" Background="{DynamicResource Indigo.PanelRaisedBackground}" CornerRadius="7" Padding="12" Margin="5,0">
+        <StackPanel><TextBlock Text="Microsoft" Foreground="{DynamicResource Indigo.TextPrimary}" FontWeight="Bold" FontSize="16"/>
+         <TextBlock Text="Not assessed" Foreground="{DynamicResource Indigo.StatusUnknown}" TextWrapping="Wrap" Margin="0,8,0,0"/>
+         <TextBlock Text="Verified baseline import pending" Style="{DynamicResource Indigo.SubtitleTextStyle}"/></StackPanel>
+       </Border>
+       <Border Grid.Column="2" Background="{DynamicResource Indigo.PanelRaisedBackground}" CornerRadius="7" Padding="12" Margin="5,0">
+        <StackPanel><TextBlock Text="CIS" Foreground="{DynamicResource Indigo.TextPrimary}" FontWeight="Bold" FontSize="16"/>
+         <TextBlock Text="Not assessed" Foreground="{DynamicResource Indigo.StatusUnknown}" TextWrapping="Wrap" Margin="0,8,0,0"/>
+         <TextBlock Text="Licensed source and mapping pending" Style="{DynamicResource Indigo.SubtitleTextStyle}"/></StackPanel>
+       </Border>
+       <Border Grid.Column="3" Background="{DynamicResource Indigo.PanelRaisedBackground}" CornerRadius="7" Padding="12" Margin="5,0,0,0">
+        <StackPanel><TextBlock Text="STIG" Foreground="{DynamicResource Indigo.TextPrimary}" FontWeight="Bold" FontSize="16"/>
+         <TextBlock Text="Not assessed" Foreground="{DynamicResource Indigo.StatusUnknown}" TextWrapping="Wrap" Margin="0,8,0,0"/>
+         <TextBlock Text="Verified baseline mapping pending" Style="{DynamicResource Indigo.SubtitleTextStyle}"/></StackPanel>
+       </Border>
+      </Grid>
+      <TextBlock Margin="0,10,0,0" Text="Coverage is not compliance. No percentage or passing status is displayed without a measured denominator."
+       Style="{DynamicResource Indigo.SubtitleTextStyle}"/>
+     </StackPanel>
+    </Border>
+    <Grid Margin="0,14,0,0">
+     <Grid.ColumnDefinitions><ColumnDefinition Width="3*"/><ColumnDefinition Width="2*"/></Grid.ColumnDefinitions>
+     <Border Grid.Column="0" Style="{DynamicResource Indigo.PanelStyle}" Margin="0,0,8,0">
+      <StackPanel>
+       <TextBlock Text="Recent findings" Foreground="{DynamicResource Indigo.TextPrimary}" FontSize="20" FontWeight="SemiBold"/>
+       <TextBlock Text="Unknown — no qualified host assessment is available." Foreground="{DynamicResource Indigo.StatusUnknown}" Margin="0,12,0,6" TextWrapping="Wrap"/>
+       <TextBlock Text="Missing observations must not be reported as zero findings or successful enforcement."
+        Style="{DynamicResource Indigo.SubtitleTextStyle}"/>
+      </StackPanel>
+     </Border>
+     <Border Grid.Column="1" Style="{DynamicResource Indigo.PanelStyle}" Margin="8,0,0,0">
+      <StackPanel>
+       <TextBlock Text="Actions" Foreground="{DynamicResource Indigo.TextPrimary}" FontSize="20" FontWeight="SemiBold" Margin="0,0,0,9"/>
+       <Button Content="Open read-only policy management" Click="OpenPolicyPageClick"
+        Style="{DynamicResource Indigo.PrimaryActionButtonStyle}" Margin="0,0,0,7"
+        AutomationProperties.Name="Navigate to read-only policy management"/>
+       <Button Content="Apply Profile — not qualified"
+        Style="{DynamicResource Indigo.BlockedActionButtonStyle}" Margin="0,0,0,6"/>
+       <Button Content="Reset to Windows Defaults — not qualified"
+        Style="{DynamicResource Indigo.BlockedActionButtonStyle}"/>
+      </StackPanel>
+     </Border>
+    </Grid>
+    <TextBlock Text="Engineering preview: protected broker authorization, actual reset and recovery, interactive display qualification, and independent release gates are still pending."
+     Style="{DynamicResource Indigo.SubtitleTextStyle}" Margin="2,16,0,0"/>
+   </StackPanel>
+  </ScrollViewer>
+  <Border x:Name="IndigoSecurityInspectionSurface" Grid.Column="1" Visibility="Collapsed"
+   Margin="12" Style="{DynamicResource Indigo.PanelStyle}" VerticalAlignment="Stretch">
+   <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+    AutomationProperties.Name="Scroll through source-bound security inspection controls">
+   <StackPanel Margin="16">
+    <TextBlock x:Name="SecurityInspectionPageName" Text="Read-only security inspection"
+     Style="{DynamicResource Indigo.HeadingTextStyle}" AutomationProperties.Name="Native security inspection page"/>
+    <Border x:Name="AppControlReadOnlyWorkspace" CornerRadius="14" Padding="16"
+     Background="{DynamicResource Indigo.PanelRaisedBackground}"
+     BorderBrush="{DynamicResource Indigo.PanelOutline}" BorderThickness="1" Margin="0,14,0,8"
+     AutomationProperties.Name="Application Control read-only evidence workspace">
+     <Border.Style>
+      <Style TargetType="Border">
+       <Setter Property="Visibility" Value="Collapsed"/>
+       <Style.Triggers>
+        <DataTrigger Binding="{Binding ElementName=IndigoNavigation, Path=SelectedIndex}" Value="4">
+         <Setter Property="Visibility" Value="Visible"/>
+        </DataTrigger>
+       </Style.Triggers>
+      </Style>
+     </Border.Style>
+     <StackPanel>
+      <TextBlock Text="Application Control" FontSize="24" FontWeight="SemiBold"
+       Foreground="{DynamicResource Indigo.TextPrimary}"/>
+      <TextBlock Text="Evidence-first workspace | WDAC · AppLocker · auditing · simulation"
+       Style="{DynamicResource Indigo.SubtitleTextStyle}" Margin="0,4,0,14"/>
+      <Grid>
+       <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="1*"/><ColumnDefinition Width="1*"/><ColumnDefinition Width="1*"/>
+       </Grid.ColumnDefinitions>
+       <Border Grid.Column="0" CornerRadius="11" Background="{DynamicResource Indigo.WindowBackground}" Margin="0,0,6,0" Padding="13"
+        BorderBrush="{DynamicResource Indigo.PanelOutline}" BorderThickness="1">
+        <StackPanel>
+         <TextBlock Text="WDAC policy" FontWeight="SemiBold" Foreground="{DynamicResource Indigo.TextPrimary}"/>
+         <TextBlock x:Name="AppControlSourceStatusText" Text="Unknown — not inspected"
+          Foreground="{DynamicResource Indigo.StatusUnknown}" FontSize="16" FontWeight="Bold" Margin="0,8,0,4"
+          AutomationProperties.Name="WDAC status unknown; effective host policy not verified"/>
+         <TextBlock Text="Copied XML is not active-policy proof" TextWrapping="Wrap" Style="{DynamicResource Indigo.SubtitleTextStyle}"/>
+        </StackPanel>
+       </Border>
+       <Border Grid.Column="1" CornerRadius="11" Background="{DynamicResource Indigo.WindowBackground}" Margin="6,0" Padding="13"
+        BorderBrush="{DynamicResource Indigo.PanelOutline}" BorderThickness="1">
+        <StackPanel>
+         <TextBlock Text="AppLocker" FontWeight="SemiBold" Foreground="{DynamicResource Indigo.TextPrimary}"/>
+         <TextBlock Text="Unknown — not inspected" Foreground="{DynamicResource Indigo.StatusUnknown}"
+          FontSize="16" FontWeight="Bold" Margin="0,8,0,4"/>
+         <TextBlock Text="Effective enforcement not verified" TextWrapping="Wrap" Style="{DynamicResource Indigo.SubtitleTextStyle}"/>
+        </StackPanel>
+       </Border>
+       <Border Grid.Column="2" CornerRadius="11" Background="{DynamicResource Indigo.WindowBackground}" Margin="6,0,0,0" Padding="13"
+        BorderBrush="{DynamicResource Indigo.PanelOutline}" BorderThickness="1">
+        <StackPanel>
+         <TextBlock Text="Audit evidence" FontWeight="SemiBold" Foreground="{DynamicResource Indigo.TextPrimary}"/>
+         <TextBlock Text="Unknown — not measured" Foreground="{DynamicResource Indigo.StatusUnknown}"
+          FontSize="16" FontWeight="Bold" Margin="0,8,0,4" TextWrapping="Wrap"/>
+         <TextBlock Text="No admitted event count or time window" TextWrapping="Wrap" Style="{DynamicResource Indigo.SubtitleTextStyle}"/>
+        </StackPanel>
+       </Border>
+      </Grid>
+      <TabControl x:Name="AppControlEvidenceTabs" Margin="0,16,0,0" MinHeight="250"
+       Background="{DynamicResource Indigo.PanelBackground}"
+       Foreground="{DynamicResource Indigo.TextPrimary}"
+       BorderBrush="{DynamicResource Indigo.PanelOutline}"
+       AutomationProperties.Name="Application Control evidence categories; read-only">
+       <TabControl.Resources>
+        <Style TargetType="{x:Type TabItem}">
+         <Setter Property="Foreground" Value="{DynamicResource Indigo.TextPrimary}"/>
+         <Setter Property="Background" Value="{DynamicResource Indigo.PanelRaisedBackground}"/>
+         <Setter Property="BorderBrush" Value="{DynamicResource Indigo.PanelOutline}"/>
+         <Setter Property="Padding" Value="14,9"/>
+         <Setter Property="Template">
+          <Setter.Value>
+           <ControlTemplate TargetType="{x:Type TabItem}">
+            <Border x:Name="AppControlHeaderChrome" CornerRadius="9,9,0,0" Margin="0,0,4,0"
+             Padding="{TemplateBinding Padding}" Background="{TemplateBinding Background}"
+             BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1,1,1,0">
+             <ContentPresenter ContentSource="Header" HorizontalAlignment="Center"
+              VerticalAlignment="Center" RecognizesAccessKey="True"/>
+            </Border>
+            <ControlTemplate.Triggers>
+             <Trigger Property="IsSelected" Value="True">
+              <Setter TargetName="AppControlHeaderChrome" Property="Background" Value="{DynamicResource Indigo.PanelBackground}"/>
+              <Setter Property="FontWeight" Value="SemiBold"/>
+             </Trigger>
+             <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="AppControlHeaderChrome" Property="BorderBrush" Value="{DynamicResource Indigo.AccentPrimary}"/>
+             </Trigger>
+             <Trigger Property="IsEnabled" Value="False">
+              <Setter Property="Opacity" Value="0.55"/>
+             </Trigger>
+            </ControlTemplate.Triggers>
+           </ControlTemplate>
+          </Setter.Value>
+         </Setter>
+        </Style>
+       </TabControl.Resources>
+       <TabControl.Template>
+        <ControlTemplate TargetType="{x:Type TabControl}">
+         <Grid KeyboardNavigation.TabNavigation="Local">
+          <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+          <TabPanel Grid.Row="0" IsItemsHost="True" KeyboardNavigation.TabIndex="1"/>
+          <Border x:Name="AppControlTabContentBorder" Grid.Row="1"
+           Background="{DynamicResource Indigo.PanelBackground}"
+           BorderBrush="{DynamicResource Indigo.PanelOutline}" BorderThickness="1"
+           CornerRadius="0,10,10,10" Padding="8" SnapsToDevicePixels="True">
+           <ContentPresenter x:Name="PART_SelectedContentHost" ContentSource="SelectedContent"/>
+          </Border>
+         </Grid>
+        </ControlTemplate>
+       </TabControl.Template>
+       <TabItem Header="WDAC">
+        <Grid Margin="12">
+         <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+         <TextBlock Text="Windows Defender Application Control" FontWeight="SemiBold" FontSize="17"
+          Foreground="{DynamicResource Indigo.TextPrimary}"/>
+         <TextBlock Grid.Row="1" Text="No verified effective policy records. Use the original copied-XML inspector below."
+          TextWrapping="Wrap" Margin="0,8,0,12" Foreground="{DynamicResource Indigo.StatusUnknown}"/>
+         <DataGrid x:Name="AppControlEmptyWdacRuleGrid" Grid.Row="2" IsReadOnly="True" CanUserAddRows="False" CanUserDeleteRows="False"
+          AutoGenerateColumns="False" HeadersVisibility="Column" Height="105"
+          Background="{DynamicResource Indigo.PanelBackground}"
+          Foreground="{DynamicResource Indigo.TextPrimary}"
+          RowBackground="{DynamicResource Indigo.PanelBackground}"
+          BorderBrush="{DynamicResource Indigo.PanelOutline}"
+          AutomationProperties.Name="Empty WDAC rule table; no verified policy records">
+          <DataGrid.ColumnHeaderStyle>
+           <Style TargetType="{x:Type DataGridColumnHeader}">
+            <Setter Property="Background" Value="{DynamicResource Indigo.PanelRaisedBackground}"/>
+            <Setter Property="Foreground" Value="{DynamicResource Indigo.TextPrimary}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource Indigo.PanelOutline}"/>
+            <Setter Property="BorderThickness" Value="0,0,1,1"/>
+            <Setter Property="Padding" Value="8,7"/>
+           </Style>
+          </DataGrid.ColumnHeaderStyle>
+          <DataGrid.Columns>
+           <DataGridTextColumn Header="Rule ID" Binding="{Binding Id}" Width="145" MinWidth="135"/>
+           <DataGridTextColumn Header="Publisher / File" Binding="{Binding Label}" Width="325" MinWidth="250"/>
+           <DataGridTextColumn Header="Effective state" Binding="{Binding State}" Width="190" MinWidth="160"/>
+          </DataGrid.Columns>
+         </DataGrid>
+        </Grid>
+       </TabItem>
+       <TabItem Header="AppLocker">
+        <StackPanel Margin="14">
+         <TextBlock Text="AppLocker policy inspection" FontWeight="SemiBold" Foreground="{DynamicResource Indigo.TextPrimary}" FontSize="17"/>
+         <TextBlock Text="Copied XML can be inspected without import. Effective EXE, MSI, script, DLL and packaged-app enforcement remains unknown."
+          TextWrapping="Wrap" Margin="0,12,0,0" Foreground="{DynamicResource Indigo.StatusUnknown}"/>
+        </StackPanel>
+       </TabItem>
+       <TabItem Header="Audit Events">
+        <StackPanel Margin="14">
+         <TextBlock Text="Audit event evidence" FontWeight="SemiBold" Foreground="{DynamicResource Indigo.TextPrimary}" FontSize="17"/>
+         <TextBlock Text="Unknown. No authenticated event source or time window is admitted. This does not imply zero blocked executions."
+          TextWrapping="Wrap" Margin="0,12,0,0" Foreground="{DynamicResource Indigo.StatusUnknown}"/>
+        </StackPanel>
+       </TabItem>
+       <TabItem Header="Simulation">
+        <StackPanel Margin="14">
+         <TextBlock Text="Policy simulation" FontWeight="SemiBold" Foreground="{DynamicResource Indigo.TextPrimary}" FontSize="17"/>
+         <TextBlock Text="Not qualified. Predicted allow/deny results are not evidence of effective Windows enforcement."
+          TextWrapping="Wrap" Margin="0,12,0,0" Foreground="{DynamicResource Indigo.StatusUnknown}"/>
+        </StackPanel>
+       </TabItem>
+       <TabItem Header="Supplemental Policies">
+        <StackPanel Margin="14">
+         <TextBlock Text="Supplemental policy inventory and merge" FontWeight="SemiBold" Foreground="{DynamicResource Indigo.TextPrimary}" FontSize="17"/>
+         <TextBlock Text="No verified deployed supplemental policy. Merge, publish, rollback and privileged enforcement are disabled."
+          TextWrapping="Wrap" Margin="0,12,0,0" Foreground="{DynamicResource Indigo.StatusUnknown}"/>
+        </StackPanel>
+       </TabItem>
+      </TabControl>
+      <TextBlock Text="READ ONLY · Unknown means unmeasured, not compliant. Inspect copied sources using the controls below."
+       Style="{DynamicResource Indigo.SubtitleTextStyle}" TextWrapping="Wrap" Margin="0,12,0,0"/>
+     </StackPanel>
+    </Border>
+    <TextBlock Margin="0,14,0,0" TextWrapping="Wrap" Foreground="{DynamicResource Indigo.TextPrimary}"
+     Text="Inspect native Windows indicators or verified original-catalog admission counts. Baselines and reports do not establish actual effective security compliance."/>
+    <WrapPanel x:Name="SecurityInspectionActionTray" Margin="0,7,0,5"
+     AutomationProperties.Name="Existing source-bound security inspection actions">
+    <Button x:Name="SecurityInspectionButton" Content="Inspect read-only security state"
+     Click="InspectSecurityFeatureClick" HorizontalAlignment="Left" Margin="0,16,0,0"
+     AutomationProperties.Name="Inspect security state without modification"/>
+    <Button x:Name="WdacXmlPreviewButton" Content="Inspect copied WDAC policy XML (read-only)"
+     Click="InspectWdacXmlClick" HorizontalAlignment="Left" Margin="0,10,0,0"
+     IsEnabled="False" AutomationProperties.Name="Inspect copied WDAC XML source without deploying a policy"/>
+    <Button x:Name="AppLockerXmlPreviewButton" Content="Inspect copied AppLocker XML (read-only)"
+     Click="InspectAppLockerXmlClick" HorizontalAlignment="Left" Margin="0,10,0,0"
+     IsEnabled="False" AutomationProperties.Name="Inspect copied AppLocker XML source without deploying a policy"/>
+    <Button x:Name="CodeIntegrityCopiedEventButton" Content="Inspect copied Code Integrity event XML"
+     Click="InspectCopiedCodeIntegrityEventClick" HorizontalAlignment="Left" Margin="0,10,0,0"
+     IsEnabled="False" Style="{DynamicResource Indigo.RoundedButtonBaseStyle}"
+     AutomationProperties.Name="Inspect copied Code Integrity event identifiers read-only; no policy apply"/>
+    <Button x:Name="CodeIntegrityCopiedEventCompareButton"
+     Content="Compare two copied Code Integrity XML event sources (read-only)"
+     Click="CompareCopiedCodeIntegrityEventClick" HorizontalAlignment="Left" Margin="0,10,0,0"
+     IsEnabled="False" Visibility="Collapsed" Style="{DynamicResource Indigo.RoundedButtonBaseStyle}"
+     AutomationProperties.Name="Compare two copied Code Integrity event ID-count sources without policy apply"/>
+    <Button x:Name="DisaStigXccdfPreviewButton" Content="Inspect copied official DISA STIG XCCDF (read-only)"
+     Click="InspectDisaStigXccdfClick" HorizontalAlignment="Left" Margin="0,10,0,0"
+     IsEnabled="False" AutomationProperties.Name="Inspect DISA STIG XCCDF without applying policy"/>
+    <Button x:Name="MicrosoftAuditSourceCompareButton"
+     Content="Compare two copied Microsoft audit CSV sources (read-only)"
+     Click="CompareMicrosoftAuditSourcesClick" HorizontalAlignment="Left" Margin="0,10,0,0"
+     Style="{DynamicResource Indigo.RoundedButtonBaseStyle}"
+     AutomationProperties.Name="Compare two copied Microsoft audit CSV source files; no policy import"/>
+    <Button x:Name="MicrosoftRegistrySourceInspectButton"
+     Content="Inspect copied Microsoft GPO Registry.pol (read-only)"
+     Click="InspectMicrosoftRegistrySourceClick" HorizontalAlignment="Left" Margin="0,10,0,0"
+     IsEnabled="False" Style="{DynamicResource Indigo.RoundedButtonBaseStyle}"
+     AutomationProperties.Name="Inspect copied Microsoft Registry.pol source with explicitly selected Computer or User scope"/>
+    <Button x:Name="MicrosoftSecurityInfInspectButton"
+     Content="Inspect copied Microsoft GPO security INF (read-only)"
+     Click="InspectMicrosoftSecurityInfClick" HorizontalAlignment="Left" Margin="0,10,0,0"
+     IsEnabled="False" Style="{DynamicResource Indigo.RoundedButtonBaseStyle}"
+     AutomationProperties.Name="Inspect copied Microsoft GPO GptTmpl.inf source without importing or applying policies"/>
+    </WrapPanel>
+    <TextBlock x:Name="SecurityInspectionStatus" Margin="0,12,0,0"
+     Text="Read-only evidence inspection available. No policy changes are permitted."
+     TextWrapping="Wrap" Foreground="{DynamicResource Indigo.TextSecondary}"/>
+    <TextBlock Margin="0,16,0,0" TextWrapping="Wrap" Foreground="{DynamicResource Indigo.StatusPending}"
+     Text="Unqualified: baseline imports and per-rule evidence, effective Firewall, BitLocker, ASR and exploit mitigation, certificate trust, event audit coverage, service ACLs, compliance scoring, Apply and Windows-default Reset."/>
+   </StackPanel>
+   </ScrollViewer>
+  </Border>
+  <Border x:Name="IndigoSupportSurface" Grid.Column="1" Visibility="Collapsed"
+   Margin="24" Style="{DynamicResource Indigo.PanelStyle}" VerticalAlignment="Top">
+   <StackPanel Margin="16">
+    <TextBlock x:Name="SupportPageName" Text="Read-only help and recovery"
+     Style="{DynamicResource Indigo.HeadingTextStyle}" AutomationProperties.Name="Native help or copied-state page"/>
+    <TextBlock x:Name="SupportPageDescription" Margin="0,14,0,0" TextWrapping="Wrap"
+     Foreground="{DynamicResource Indigo.TextPrimary}"
+     Text="These source-bound workflows cannot authorize privileged restore or policy changes."/>
+    <Button x:Name="SupportGuideButton" Content="Open offline guide" Click="HelpClick"
+     IsEnabled="False" HorizontalAlignment="Left" Margin="0,16,0,0"
+     AutomationProperties.Name="Open offline rule guide"/>
+    <Button x:Name="SupportLegacyInspectionButton" Content="Inspect copied legacy state" Click="InspectLegacyClick"
+     IsEnabled="False" HorizontalAlignment="Left" Margin="0,10,0,0"
+     AutomationProperties.Name="Read copied legacy XML metadata without restoring security policy"/>
+    <TextBlock Margin="0,18,0,0" TextWrapping="Wrap" Foreground="{DynamicResource Indigo.StatusPending}"
+     Text="Individual help approvals, protected native recovery, Apply and Reset are still unqualified."/>
+   </StackPanel>
+  </Border>
+  <Border x:Name="IndigoProfilesSettingsSurface" Grid.Column="1" Visibility="Collapsed"
+   Margin="24" Style="{DynamicResource Indigo.PanelStyle}" VerticalAlignment="Top">
+   <StackPanel Margin="16">
+    <TextBlock x:Name="ProfilesSettingsPageName" Text="Read-only application overview"
+     Style="{DynamicResource Indigo.HeadingTextStyle}" AutomationProperties.Name="Native profile or settings overview"/>
+    <TextBlock x:Name="ProfilesSettingsPageDescription" Margin="0,14,0,0" TextWrapping="Wrap"
+     Foreground="{DynamicResource Indigo.TextPrimary}"
+     Text="Only exact original-catalog admissions and safe local application status are available. No Windows policy is modified."/>
+    <Button x:Name="ProfilesSummaryButton" Content="Inspect admitted profile members" Click="InspectProfilesClick"
+     IsEnabled="False" HorizontalAlignment="Left" Margin="0,16,0,0"
+     AutomationProperties.Name="Show read-only qualified profile counts"/>
+    <Button x:Name="ProfilesPolicyPageButton" Content="Open policy management preview" Click="OpenPolicyPageClick"
+     IsEnabled="False" HorizontalAlignment="Left" Margin="0,10,0,0"
+     AutomationProperties.Name="Navigate to existing read-only policy management"/>
+    <Button x:Name="SettingsStatusButton" Content="Inspect application status" Click="InspectSettingsClick"
+     IsEnabled="False" HorizontalAlignment="Left" Margin="0,10,0,0"
+     AutomationProperties.Name="Show read-only application status and qualification coverage"/>
+    <TextBlock Margin="0,18,0,0" TextWrapping="Wrap" Foreground="{DynamicResource Indigo.StatusPending}"
+     Text="Profile admission is not host compliance. Persistent settings, privileges, Apply, Windows-default Reset and unverified imports remain blocked."/>
+   </StackPanel>
+  </Border>
+  <Border x:Name="IndigoFavoritesExchangeSurface" Grid.Column="1" Visibility="Collapsed"
+   Margin="24" Style="{DynamicResource Indigo.PanelStyle}" VerticalAlignment="Top">
+   <StackPanel Margin="16">
+    <TextBlock x:Name="FavoritesExchangePageName" Text="Offline catalog preview"
+     Style="{DynamicResource Indigo.HeadingTextStyle}" AutomationProperties.Name="Session favorites or offline catalog evidence"/>
+    <TextBlock x:Name="FavoritesExchangePageDescription" TextWrapping="Wrap"
+     Foreground="{DynamicResource Indigo.TextPrimary}" Margin="0,14,0,0"
+     Text="Reference-only workflows. No Windows policy changes, saved profile imports, recovery permits or authorization."/>
+    <Button x:Name="FavoritesTierButton" Content="Inspect historical tier templates" Click="InspectTemplatesClick"
+     HorizontalAlignment="Left" Margin="0,16,0,0" IsEnabled="False"
+     AutomationProperties.Name="Inspect built-in historic tier membership without applying"/>
+    <Button x:Name="FavoritesToggleButton" Content="Pin or unpin previously highlighted catalog rule" Click="ToggleFavoriteClick"
+     HorizontalAlignment="Left" Margin="0,10,0,0" IsEnabled="False"
+     AutomationProperties.Name="Toggle session-only favorite from policy management selection"/>
+    <Button x:Name="FavoritesPolicyButton" Content="Highlight a rule in Policy Management" Click="OpenPolicyPageClick"
+     HorizontalAlignment="Left" Margin="0,10,0,0" IsEnabled="False"/>
+    <TextBlock x:Name="FavoritesSessionStatus" Margin="0,12,0,0" TextWrapping="Wrap"
+     Foreground="{DynamicResource Indigo.TextSecondary}" Text="Session favorites: 0. Nothing is saved or applied."/>
+    <Button x:Name="ExchangeExportButton" Content="Export inert catalog evidence (JSON)" Click="ExportCatalogEvidenceClick"
+     HorizontalAlignment="Left" Margin="0,16,0,0" IsEnabled="False"
+     AutomationProperties.Name="Export nonauthorizing original catalog evidence to a new file"/>
+    <Button x:Name="ExchangeExcelExportButton" Content="Export original catalog (.xlsx; no policies imported)" Click="ExportCatalogWorkbookClick"
+     HorizontalAlignment="Left" Margin="0,10,0,0" IsEnabled="False"
+     AutomationProperties.Name="Export nonauthorizing original catalog workbook to new Excel file"/>
+    <Button x:Name="ExchangeInspectButton" Content="Inspect copied catalog evidence (JSON)" Click="InspectCatalogEvidenceClick"
+     HorizontalAlignment="Left" Margin="0,10,0,0" IsEnabled="False"
+     AutomationProperties.Name="Validate copied catalog evidence without importing Windows policy"/>
+    <TextBlock Margin="0,18,0,0" TextWrapping="Wrap" Foreground="{DynamicResource Indigo.StatusPending}"
+     Text="Favorites are session-only. This JSON evidence cannot import selections. Full profile imports, template persistence, privileged Apply and Reset remain blocked."/>
+   </StackPanel>
+  </Border>
+  <Border x:Name="IndigoFeaturePendingSurface" Grid.Column="1" Visibility="Collapsed"
+   Margin="24" Style="{DynamicResource Indigo.PanelStyle}" VerticalAlignment="Top">
+   <StackPanel Margin="16">
+    <TextBlock x:Name="IndigoPendingPageName" Text="Dashboard" Style="{DynamicResource Indigo.HeadingTextStyle}"
+     AutomationProperties.Name="Selected security feature page"/>
+    <TextBlock Style="{DynamicResource Indigo.SubtitleTextStyle}" Margin="0,16,0,0"
+     Text="This feature is visible in the final application navigation, but its native controls and measurements are not independently qualified."/>
+    <TextBlock Margin="0,16,0,0" TextWrapping="Wrap" Foreground="{DynamicResource Indigo.StatusPending}"
+     Text="Not qualified. No Apply, Reset, compliance score, audit outcome or privileged action is available."/>
+    <TextBlock Margin="0,12,0,0" TextWrapping="Wrap" Foreground="{DynamicResource Indigo.TextSecondary}"
+     Text="Policy Management remains available for read-only inspection of the original controls."/>
+   </StackPanel>
+  </Border>
+ </Grid>
+</Window>

@@ -1,0 +1,1974 @@
+{
+  "change_summary": "Read-only, source-bound registry observation for canonical Computer-scope Microsoft GPO Registry.pol candidates only. Enforces exact archived source record identity, unique policy/GPO and canonical catalog identity, native Windows minimum build, only original exact unqualified source candidates; rejects user scope, unmapped/duplicate or forged catalog IDs. Compares using existing RegistryReader.Observe with 64-bit read-only Windows registry; hashes observed policy values and explicitly does not establish effective compliance or Apply/Reset authority. Includes independent offline negative tests.",
+  "changed_existing_CI": [
+    ".github/ci/qualify.py",
+    ".github/ci/test_qualify_coverage_pathmap.py"
+  ],
+  "changed_existing_GUI": [
+    "NativeDotNet/src/Hardening.Desktop/MainWindow.xaml.cs"
+  ],
+  "changed_existing_files": [
+    "NativeDotNet/src/Hardening.Windows/ReadOnlyWdacXmlPreview.cs",
+    "NativeDotNet/tests/Hardening.Framework.Tests/ReadOnlyWdacXmlContracts.cs",
+    "NativeDotNet/src/Hardening.Desktop/MainWindow.xaml.cs"
+  ],
+  "changed_existing_native": [
+    "NativeDotNet/src/Hardening.Windows/ReadOnlyAppLockerXmlPreview.cs",
+    "NativeDotNet/tests/Hardening.Framework.Tests/ReadOnlyAppLockerXmlContracts.cs"
+  ],
+  "changed_existing_source_files": [
+    "NativeDotNet/tests/Hardening.Windows.Checks/Program.cs"
+  ],
+  "changed_source_files": [
+    "NativeDotNet/src/Hardening.Desktop/MainWindow.xaml.cs",
+    "NativeDotNet/src/Hardening.Desktop/WdacFileRuleSourceWindow.cs"
+  ],
+  "compatibility_patch_sha256": "0c99eff44cbfb886f1aed8c168707fc1f37fcc2f107f31168561bcc2d6e662d0",
+  "cosmetic_scope": "Policy Management light-on-dark resource normalization; no policy or privileged logic modified",
+  "expected_framework_tests": 2122,
+  "host_policy_writes": false,
+  "modified_existing_files": [
+    "NativeDotNet/src/Hardening.Desktop/MainWindow.xaml.cs",
+    "NativeDotNet/src/Hardening.Desktop/WdacSourceDeltaWindow.cs",
+    "NativeDotNet/src/Hardening.Windows/ReadOnlyWdacSourceDelta.cs",
+    "NativeDotNet/src/Hardening.Windows/ReadOnlyWdacXmlPreview.cs",
+    "NativeDotNet/tests/Hardening.Framework.Tests/ReadOnlyWdacSourceDeltaContracts.cs"
+  ],
+  "new_files": [
+    "NativeDotNet/src/Hardening.Desktop/WdacFileRuleSourceWindow.cs"
+  ],
+  "new_source_files": [
+    "NativeDotNet/src/Hardening.Windows/ReadOnlyMicrosoftBaselineRegistryObservation.cs",
+    "NativeDotNet/tests/Hardening.Framework.Tests/ReadOnlyMicrosoftBaselineRegistryObservationContracts.cs"
+  ],
+  "official_DISA_XCCDF_fixture_SHA256": "97680465c4cf44a9be234292f8414f0fe8f4ca8ee8915a2e3f23d840684afde6",
+  "parent_sha256": "8afe570ce816cd4344f9c6f7940d9586c42970af0b96d359496eb17aea1c0e57",
+  "parent_source_SHA256": "c739e6e88cb418aa34989d8a1d81417b5910303d45ec420e2bcdd187ca360323",
+  "parent_source_sha256": "d027351cc1ad8d77712fa6f36ad81c30f3c994a3559dc8144dd69ec1b4abce28",
+  "parent_zip_sha256": "0a23dd707f7d88faeff0b2c2c64294cb6cdf78f978ac49cdaf432309e1e62de1",
+  "patch_W1652_sha256": "f3fa7c72f989c8775d19ceb691c38d2f529abc364fcba4b6b6c851bfe4116c53",
+  "patch_workstreams": [
+    "WDAC_GUI_READONLY_ACTION",
+    "WDAC_RULES_FORMAT"
+  ],
+  "privileged_Apply_Reset": "DENY_ONLY",
+  "privileged_apply_reset": "DENY_ONLY",
+  "production_release_authorized": false,
+  "rev018_plan_sha256": "d701985dcba7987c501c4426475e5445b3c5d56734eb1de7e5107987d0693219",
+  "root_verified_source_sha256": "6089e24261234cd93177d996db77c7533acd1055b7d85e8eb7647ae36149d219",
+  "schema": "REV018_GPT6_W2353_COMPUTER_REGISTRY_UNAPPROVED_BASELINE_SOURCE_OBSERVATION",
+  "source_count": 477,
+  "source_members": [
+    {
+      "path": ".github/ci/lease_controller.py",
+      "sha256": "94e60e3e19d152c902f3e2db3d9bfef8cba995be00e6548715babb098f093a02"
+    },
+    {
+      "path": ".github/ci/qualify.py",
+      "sha256": "a62f139c946615eae0717a3cd9d9d0dda63fe913c483c563de6aa0fc674d5115"
+    },
+    {
+      "path": ".github/ci/result_reconciler.py",
+      "sha256": "f19c5a0ae94d4c8284cd3952980555d6a69bf5c52db0741e2ef4f03ad9fabd63"
+    },
+    {
+      "path": ".github/ci/test_lease_controller.py",
+      "sha256": "ff2f003f07519c2e8e7f7e8b4cc07a0c6218013a394f154cd05a7f9760ce6b3c"
+    },
+    {
+      "path": ".github/ci/test_qualify_broker_cli.py",
+      "sha256": "f9e030d00acbc9508f7dc8da8ac1afa3e300c5f7ca05c0705b268f49b023b9a1"
+    },
+    {
+      "path": ".github/ci/test_qualify_coverage_pathmap.py",
+      "sha256": "d00b5d9d489e869b8f5593b16d0d117a5b4cc8378a5981a65b69107f5578fdc4"
+    },
+    {
+      "path": ".github/ci/test_qualify_coyote_admission.py",
+      "sha256": "f2ef0ca0ea94b95bccdf29b11df763d97ce4740c7cd1aa60d0dad0962a2b2339"
+    },
+    {
+      "path": ".github/ci/test_qualify_inspect_levels.py",
+      "sha256": "33883b70e38d954835925184a41d540f43c7f2add6fa3be149a8d5695c67fe2f"
+    },
+    {
+      "path": ".github/ci/test_qualify_mutation_admission.py",
+      "sha256": "d6e0b3b9d99043f1d7859e230965bcea04035a771d921e5326183c46c6b70e6d"
+    },
+    {
+      "path": ".github/ci/test_qualify_nuget_audit.py",
+      "sha256": "5f587052bffa552eb21ce16942c558e53849b36551db7d927c5a8b378e645e94"
+    },
+    {
+      "path": ".github/ci/test_qualify_pinned_inspect.py",
+      "sha256": "61c743aa2cdba768cae5a6bbd47a221e7d765cf898d28ea8d128b437b0ac7c25"
+    },
+    {
+      "path": ".github/ci/test_qualify_preview.py",
+      "sha256": "3e0acc479bc3dba5abfeba435c821b31e093daae0e9a1ffaf3ac820d3cfdbc37"
+    },
+    {
+      "path": ".github/ci/test_result_reconciler.py",
+      "sha256": "84631802fed82cf7acc81dcde9b1acec41e14af3c18963446f073b3e4828c4b8"
+    },
+    {
+      "path": ".github/dependabot.yml",
+      "sha256": "af09b3d36c9691bd73ea219c94558254e7a2feba1b76226fd0b7c93c57ca4b12"
+    },
+    {
+      "path": ".github/workflows/dotnet-qualification.yml",
+      "sha256": "276c576c245e3dcd03f9ad2a8e7cbce071d58312e7091e614c00a19012526e34"
+    },
+    {
+      "path": "NativeDotNet/.editorconfig",
+      "sha256": "46547adca314b932e2f0f8534eef442ea918c24e68b26decc86fab53c45d61e4"
+    },
+    {
+      "path": "NativeDotNet/Directory.Build.props",
+      "sha256": "42353b554edba836c9da192fdd04faf32e1ad22bff553570bc2effdff9a19981"
+    },
+    {
+      "path": "NativeDotNet/Directory.Build.targets",
+      "sha256": "4b99a52b0aec5941f25458aacf8a00696d3a9fdc90a2683c079c97c5530d97e7"
+    },
+    {
+      "path": "NativeDotNet/Hardening.sln",
+      "sha256": "31942adffa0bf2659b8d048f64083f67835e2d492edfa94eb32b9b1803faa55e"
+    },
+    {
+      "path": "NativeDotNet/Hardening.slnx",
+      "sha256": "cbed604779a282bca477788fadb622e33b7a7ec77b022f9273f4b13352c6cf95"
+    },
+    {
+      "path": "NativeDotNet/THIRD_PARTY_NOTICES.md",
+      "sha256": "bc5a20b7f424846a0ae04b16e4f695959e9b2e4c28ca07e1bc8eebbb036497d7"
+    },
+    {
+      "path": "NativeDotNet/docs/Guide.html",
+      "sha256": "561a1a0d260b6b7ea76bd150cc582ce0756920a03c717ee08cb995d53f53f400"
+    },
+    {
+      "path": "NativeDotNet/global.json",
+      "sha256": "a27cd4b347238e946565f27e3ebffd1ebc8f7ecbf35a38feab1dae1e8a7ef7d2"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Application/Hardening.Application.csproj",
+      "sha256": "7518f4724eb147561599682521f8efa7282d48670a769ce0c5ab4f2cdecb6a4e"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Application/ReadOnlyScanCoordinator.cs",
+      "sha256": "874a1256724e44ff546638d243eee68081adbe19f98a96b53c574d714654ee25"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Application/ReadOnlyScanItem.cs",
+      "sha256": "c615851f76910b063ad6827885fedf6e4e869d5e6b49251c73985ac74dc09f54"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Application/ReadOnlyScanReport.cs",
+      "sha256": "7921d7589802ad2806fe5135ed29838314a17fbe1f61a6cf981a6c406c527aee"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Application/RegistryPolEvidenceChainInspector.cs",
+      "sha256": "30dcc1924cf6188c4c9a2bbfea358c5db24e723b96cb1765eeea21c276933757"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Application/RegistryPolObservedState.cs",
+      "sha256": "670f18b1d03415db1f06635788489fba654d7498daa5c30b22bc08875339601c"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Application/RegistryPolReconciliationDiagnostic.cs",
+      "sha256": "7a7baa3ab2f528392c58fb7846b8a88adc243f47a4cb065cdc52e47daa76f3cf"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Application/RegistryPolReconciliationStatus.cs",
+      "sha256": "b01119c96a5b0a51a0b4cc759cefb7f5a9fca12372f8284823e95c41c5ca585a"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Application/RegistryPolRecoveryReconciler.cs",
+      "sha256": "05c28a8e4daa6de3631f0f62af1410a1adbb7bdc9865d45d83152ba6ba25f17f"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Application/RegistryPolRecoverySnapshotInspector.cs",
+      "sha256": "e44c3f4bbd9a34dc17dc33d94ee702b77bb94771b7f31c9e2f8ebb59fb0ec040"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Application/RegistryPolTransactionRehearsal.cs",
+      "sha256": "69834743aab7bb09b44be5d3a9b682786e8b8557e708b28470388784cccdb9c1"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Application/packages.lock.json",
+      "sha256": "c6ac92e72d6ea318c496f787409903d06ce17bb19c491e64e75347871a84418c"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Application/packages.publish.lock.json",
+      "sha256": "8cb072729fd6d9adbc088d78e0957e6b507d8629ef92cba6e07059a7b8c7164f"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Application/packages.win-x64.lock.json",
+      "sha256": "8e652ec337ed3478783835d1f48b1767ba2f10a50177c71211afd2fbe441cc7a"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Broker/Hardening.Broker.csproj",
+      "sha256": "05ae4ca5f70b7995ede300d60ff200daf7a3d26f7a295f64eba12d56b4ae7c9e"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Broker/Messages.resx",
+      "sha256": "256cb273a54e0e572f67e7bc053b80a3f49f80cc9cab6d302e1b088eba9bbf80"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Broker/Program.cs",
+      "sha256": "fb965ddcc74f5d901b5ed7405f312e6f160ee743a0e63bc27325b68f2929dbec"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Broker/app.manifest",
+      "sha256": "6e8b32fd16f69d9be624c692d4ef01beb8b1dfdedb6daf3dd81d5d12af965096"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Broker/packages.lock.json",
+      "sha256": "fc736e465ca4e60023f3fd5eb4568f8269a86113d4410635a1b49773436a6b04"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Broker/packages.win-x64.lock.json",
+      "sha256": "da6eaa5cdb979d600bd97b352fbccf1cab0735c2ceca38649ed35f88c7c03536"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Desktop/App.xaml",
+      "sha256": "6413ce0e1b7049371ebfc1a59261a68a7102e9e1b74229bf088207a31436d864"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Desktop/App.xaml.cs",
+      "sha256": "3506ac3898c816ea9560e6a1d730956662d8807234bd863596f8402323f1e0b7"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Desktop/AppLockerSourceWindow.cs",
+      "sha256": "fafde19b75485f4e4c96f750b26046e4430d61ef01f38f450755a7ee312e22dd"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Desktop/ApplicationSettingsDraftWindow.cs",
+      "sha256": "af324bd290920a5b0c4e9fa3952f16c1ec7ebca4919372877f7f8cb2dc412f88"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Desktop/CatalogNavigation.cs",
+      "sha256": "b2d660fb9c97fc3db535802043efc92f2efcb61624e0d7cc6e1fe3b00e9dd27d"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Desktop/DialogDisplayBounds.cs",
+      "sha256": "eaca82ac6c16da0ceb5506c0c4c34b1c877f84ca85a231c9a93329a7eca83b3d"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Desktop/DisaStigSourceWindow.cs",
+      "sha256": "cd12e02b338e3a26d5fcbe66e94f4212501c2eb8acfdcd01f27c8f1c5896b85f"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Desktop/ExploitXmlWindow.xaml",
+      "sha256": "fb512f8ce85b2c1cebfe16e822f101096b2dd7cc5c08cb1a5deea461080f8880"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Desktop/ExploitXmlWindow.xaml.cs",
+      "sha256": "f1d2af6ff487f484e101cb2c207587aea3b66c8de3c2e1b9b7748846bd6bd030"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Desktop/GuideWindow.cs",
+      "sha256": "acc719eab61836ef133a4396a6e1c7b9ec2e51c7d75c89daebc6fc2723211397"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Desktop/Hardening.Desktop.csproj",
+      "sha256": "9671ea6bce677fd506a48a19b3330ef8c6dc579e9557b923dcde6a2f6d6da6e1"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Desktop/HelpTextWindow.cs",
+      "sha256": "daa00b605520b0c16edd07da1aa62354b97b0d80ef413665407493409e45e472"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Desktop/MainWindow.VisualProof.cs",
+      "sha256": "8f9d0335443dcd7d62c3c6d762781f4791f0288c48113489e715be54258f4a17"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Desktop/MainWindow.xaml",
+      "sha256": "cd9c65a728266df953e1a96b6601af4feda7002651964ad2d53d020fee723d41"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Desktop/MainWindow.xaml.cs",
+      "sha256": "2e58a3e569ac8e0d58cf4c2ab4da4ef1b8ec1ee43730b9b577e4c85d175343d2"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Desktop/MicrosoftAuditSourceDeltaWindow.cs",
+      "sha256": "7096d3e774e1bebbd4da5d3b88df4bdcfd1ac50025447379fbb36d1617abc909"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Desktop/MicrosoftGpoSourceInventoryWindow.cs",
+      "sha256": "6fae16d16f1c09dd652b2b5586ff6e2155e7d002230ce0b050b437fc26be022a"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Desktop/PreviewRow.cs",
+      "sha256": "ee83dc903d3111a4fdc9ed8eaa7db93ade442bd41201390a86f4ff9d265534f6"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Desktop/ThemePalette.cs",
+      "sha256": "2b561a9070a062f5191a8400de658aa3d61f7a4733c27202ce9a40ed9bac0086"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Desktop/Themes/EnterpriseLight.xaml",
+      "sha256": "8a0694c7ebdfe4d1cdde22cbd350571e97837a179a3bd2148529cbc3b36d7671"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Desktop/Themes/RefinedIndigo.xaml",
+      "sha256": "e5f331ad2851188b9875ec2db5e9b9ffbf87d6c095f46e3fdaaecd928be548bf"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Desktop/Themes/RoundedSelectionControls.xaml",
+      "sha256": "3df8c08d37a1a9530a7d33c59381a8d3448a92b27dafa1b14ed15e94df2f0ac0"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Desktop/Themes/RoundedTextInput.xaml",
+      "sha256": "c4750b576411470a26fab5f9fcbecaa98c1429915e71da3a59804ae6f7139bc0"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Desktop/UiEventBoundary.cs",
+      "sha256": "390f0b31628bec0cf6913ee9f9de429d159f1479a2308a3bf5038f09e6e15b0f"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Desktop/WdacFileRuleSourceWindow.cs",
+      "sha256": "88749b7b5a4b0c721afd4fcca8aacaacd288f3b36b4a23fd431e53eafc309095"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Desktop/WdacRuleOptionSourceWindow.cs",
+      "sha256": "d215fbc9fd8fa2aa790a4559c1504cc564c25845575d7a424c0695374f16cd50"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Desktop/WdacSignerSourceWindow.cs",
+      "sha256": "59d573e736c69035caa8dfcf0a6521c563b8d2d611f261d6603795c41b6d927b"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Desktop/WdacSourceDeltaWindow.cs",
+      "sha256": "60a62c3386c0d058478706708919b866d254348db026e3d94b1f82ec36597846"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Desktop/app.manifest",
+      "sha256": "dac1261565859d24fccdfa76989734cbcf54099de8d6de6cb4060b34699cc397"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Desktop/packages.lock.json",
+      "sha256": "3a144a93138b5b2e088f4dee021d8422374bd080d274a30018cdd550b28d3b43"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Desktop/packages.publish.lock.json",
+      "sha256": "fafc0c02e94284a1b9eaed4e878b4c2b328bb1f56621626de97f42ed12d913d3"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Desktop/packages.win-x64.lock.json",
+      "sha256": "17cd414be1ddd7beeee498ecf2480cbff2cf7e21f70e799426da1f9d69f134e8"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Domain/ApplicationPreferenceDraftFileStore.cs",
+      "sha256": "48307d8b8de1d769d5938b2016bc49fd574de0f40044751c99c1ccd0a2b817a5"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Domain/ApplicationPreferencePreviewCodec.cs",
+      "sha256": "e86175d1b139d854fe792d9a3ec04c197ab92dffb4813455c295b9998efe2fed"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Domain/BaselineImportPreview.cs",
+      "sha256": "480ab5abef31094d9a8e24dc3dc97df74c9e8add2ce993c2424546236f2efbbb"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Domain/BaselineImportRule.cs",
+      "sha256": "44763728a41e559d208f8e2c10fb37c4dc3a69940189b27e3693d697e639095f"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Domain/BaselinePreviewNormalizer.cs",
+      "sha256": "740653df22eee5bbb7ca03f5fc825370e46ce362e12dca9d891691ff11611a5e"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Domain/BoundedSelectionInputs.cs",
+      "sha256": "cddede7d7f9a54e2fbb622df1b876edf3d9527084bc7f34e1043f09871417a02"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Domain/Catalog.cs",
+      "sha256": "a18cbae1d9363ad7e746b03eb10bf8c42035d344244a91c41e1685505ed391cd"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Domain/CatalogEntry.cs",
+      "sha256": "8396a7a89edc78434110eda52eb0cea24d75c30380e445566ebcb288387bc3c1"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Domain/CatalogExpansionIntake.cs",
+      "sha256": "50260211ce0fb861fcf6d6213538af669e565d3e2aff685f3c5708515d9483c5"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Domain/CatalogWorkbookExport.cs",
+      "sha256": "a38dc600a7229a786ff804ff6f02b72c95d25db70fd57a45a7225e0357e8e4ba"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Domain/DefaultResetDisposition.cs",
+      "sha256": "9ecc6bd0379c9176dc3d7249f338580f369d14e5f103237f7bf79d67a75cc8f2"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Domain/DefaultResetMapping.cs",
+      "sha256": "728cc42ae68adc9bb27b49e6255bd1898e3611a0f17c8c1f22532b7877326d0f"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Domain/Hardening.Domain.csproj",
+      "sha256": "2068b8d626a178656d76bcd9659ae3b03600462abd9611b5d64864ebfd7e4dc3"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Domain/PlannedControl.cs",
+      "sha256": "ef9f9a45782899c299493f8bcd8c89c1a09c6baad89cf3d26a79474ceb36ffff"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Domain/PlannedDisposition.cs",
+      "sha256": "6f4bd3d04ed776b01add437c02ef15c63b5b129212e1d2dd1a51018b48ad0e8e"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Domain/PolicyComparison.cs",
+      "sha256": "d91efc6a5f6fbe0993f144379e5d2fa04e6d4777d5688f4489137cb568695d8f"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Domain/Preset.cs",
+      "sha256": "707998da22ef1d9af86419d518d146723430d159c4ace5b8bc58ed38d18684df"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Domain/PreviewItem.cs",
+      "sha256": "ad510971148fe4b67516bbec1c3c0cbd308cd70e423575fbd4b9384a75aeb9f7"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Domain/ReadOnlyApplicationSettingsEvidence.cs",
+      "sha256": "c69704d86f7b25e73d1f61b65af5dc8c816b27edd849e6743f498cb5d937beec"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Domain/ReadOnlyAssessmentReportFormatter.cs",
+      "sha256": "f913df9b64affaf08ec8b49113d3d6dddc500653721b3f740c5a494ba56e7f6d"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Domain/ReadOnlyCatalogEvidence.cs",
+      "sha256": "10281efc744f2d3aff5557990800c2a8cad321ecce759b6ce07a81b9e7457ad6"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Domain/ReadOnlyCatalogInterchange.cs",
+      "sha256": "d24d1a04c24e3e774c5767bb934c544804fa97347023f9e4c0befa6ce089ef39"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Domain/ReadOnlyCatalogInventorySearch.cs",
+      "sha256": "9c8a4aedc97cc8c2acf7e2abb602ebc81f321ef052b7dace5c8271010dd6ac1d"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Domain/RegistryPolicyScalar.cs",
+      "sha256": "9850f8ba78d33c13a833609d6199a8ab4c59c87b9d992eab8394e673a9e2cf4f"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Domain/RegistryPolicySelectionSnapshot.cs",
+      "sha256": "3311647ed80508db8c22ae64b35080e4c7666041d5a7c0a80a82facc9d5de128"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Domain/Resources/Catalog.json",
+      "sha256": "2072a5b4a00838d8cdafcaa5694edb03925450e13f284ceadcf4742e832cfe88"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Domain/Resources/Guide.txt",
+      "sha256": "f63977df168a376cc3ddd96001bc16025f6a69d6b73800719048a0b0ed9a0ada"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Domain/Resources/RuleHelp.json",
+      "sha256": "8e7110df5ea89cebcc9de0ce5c23ee83d17b370a93ef5a5dd2689d9131c4a255"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Domain/RuleArticle.cs",
+      "sha256": "1b1f8363a1a049be15ea8648efdb9f637665f9ab95067d1b8f36b8746419fbdf"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Domain/RuleHelp.cs",
+      "sha256": "6f856f93fe8b40f970f431b940950411aabba71065fd22bb4306c40f91314ece"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Domain/RuleQualificationRegistry.cs",
+      "sha256": "73f4adc085330e0e0bf320a8b17ef02b45b714ba2454a822d53907ddb99f0d58"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Domain/RuleQualificationResult.cs",
+      "sha256": "2952faa96bd77ef9b1dbbff31496ef5926c3f16c2a93374accafaa55cc97134a"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Domain/Selection.cs",
+      "sha256": "dd0ae152c2521f620c9b4de83c2895009fc326b65df1ad924c965ba8a1c9aa5c"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Domain/SelectionPreview.cs",
+      "sha256": "a248fbc0099b01bebd88370e59763bb731fa3de3df77a210f6c258f5255ac426"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Domain/SelectionReconciliation.cs",
+      "sha256": "12f36ab3cf7b823730212dbc2a19fa2d532c85a89c7518097308c4763862f3ff"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Domain/packages.lock.json",
+      "sha256": "a4364d81a6de2707d66fbced18fbbc926c882ab96e1d1aebbb17e871285b9d75"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Domain/packages.publish.lock.json",
+      "sha256": "d78c56c9b5a5534ea0145b493eea40ab5cd53a7ed534055f9c5ee13b79e895ec"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Domain/packages.win-x64.lock.json",
+      "sha256": "cd97f644c24bb2cd8c96d92c519036a65133ab22cafc294d07b527626ad20e84"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Persistence/AdapterPrior.cs",
+      "sha256": "c50b544ab096aa37046370ae364515ef5e3500a2a53a8ce1ad5dd4cc2bb37d6b"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Persistence/AuthenticatedJournal.cs",
+      "sha256": "92803e865a339337298b2e6257c5caacaff0d7ef952a540021261730d330d28e"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Persistence/AuthenticatedPolicySnapshot.cs",
+      "sha256": "f970924ee1a42154e4fe91db11f4aa4187e4d40bc97f4607876b100ce610cf02"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Persistence/CapturedStep.cs",
+      "sha256": "3cfc6bb194222611570b9cb03ccf7c143d86f00eae208e1e8313aec372fb2413"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Persistence/ComplexPrior.cs",
+      "sha256": "822b6b93def94beadff7fa159fec0a119817bf2790021bf96b5209d5476d374d"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Persistence/ExploitXmlInspection.cs",
+      "sha256": "2bc0dc34e7af6b0e43f25a8c6eb0abe1bd0b843b382c74ef5ed5bd39f49129db"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Persistence/ExploitXmlSummary.cs",
+      "sha256": "7e7b5d656a431d7b25b0ee99670e888a536b324471f1703b27584ae8e29aefcc"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Persistence/Hardening.Persistence.csproj",
+      "sha256": "0925dcd86ba918d9a559529a8821fddf40e4505be053fb33f7fff8b26565f46b"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Persistence/JournalAnchor.cs",
+      "sha256": "6a5a908b159781fa331556c7aa87487185c93fe139d2b2efe0faf396daeb59f3"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Persistence/JournalAnchorValidation.cs",
+      "sha256": "41aa4aacf1b39945234fcde606d80346c9a0554b3dba21053ccf0d9e53e58162"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Persistence/JournalCodec.cs",
+      "sha256": "6f83d7475ec6c47058f659aa6cab2672d7b4f1542c20056efb7caadbf399c205"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Persistence/JournalFileStore.cs",
+      "sha256": "5b7438364a574f10780dc6e8155a86a37940292846cc2a0d2bcfc405c4188289"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Persistence/LegacyComplexPrior.cs",
+      "sha256": "a048a74de096a4e11ce141527a0a87539096a3e8d895258ed4eae11e193ae4dc"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Persistence/LegacyOperationJournalHistoryBundleInspection.cs",
+      "sha256": "066465e18f3875b273964707239cc113027c7d269003b91ecc13f798a237b800"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Persistence/LegacyOperationJournalHistoryInspection.cs",
+      "sha256": "18ed9ae50ee655c632cc22a1ab7d737ac5bb4c22d63f94de7064c581e4b69a2f"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Persistence/LegacyOperationJournalInspection.cs",
+      "sha256": "d668e27b27ef9fa3511d1a51b4f4bd4a4474eb5a0d81a7149d39909b0d61b0d3"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Persistence/LegacyPriorReport.cs",
+      "sha256": "40fc18647400f105708865176692c6bb9093495c884afb520b0e3d7e7705e35d"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Persistence/LegacyRegistryPrior.cs",
+      "sha256": "b12a4449734dc38bd8cdcfbe84a2c32c6bade869d7b67d82f755c4e7b819f661"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Persistence/LegacyScalarPrior.cs",
+      "sha256": "c78c8b8a755eea8396780786260acc59e8cd0dd34e439b7b452d3ef0ad02779f"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Persistence/LegacyStateHeader.cs",
+      "sha256": "9b7cdfec80bb9942163db9c97374dd584beb56765f914dbc71d4dcb39d9ad540"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Persistence/LegacyStateInspection.cs",
+      "sha256": "d71bbead40540a92bd139e2694cc0b940d385b2f356e0954112af0f101dcfdf4"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Persistence/LegacyXmlShape.cs",
+      "sha256": "60dca1ba876d7106b93156a096a86069d8a31c18d1789e2aba3cd2f9b308dd0c"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Persistence/ManagedIdJournal.cs",
+      "sha256": "1980b5f4ae744e5d3f9d207fb43809d7dac7449a4cdd4c8d427835497fd57a58"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Persistence/ManagedIdJournalCodec.cs",
+      "sha256": "a5125927288d472c174e7b46e97b31ad91f1671b059358528a31af3367ed6520"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Persistence/OriginalPolicySnapshotAnchor.cs",
+      "sha256": "8a077a7ba68fd87e7fce1ca79ea2d5d2b9ef1a1f4572e30322a9d09a2db5c65e"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Persistence/OriginalRequirementMarker.cs",
+      "sha256": "735a1ca9451f5668c1b736b5606c18698408267100a8eee101b00c3f6b0de1fb"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Persistence/PriorInspectionItem.cs",
+      "sha256": "ef9e9534e4529da8166bf80aea73edf6353e30dad13671ada80d822095463ed8"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Persistence/PriorStatus.cs",
+      "sha256": "fb117c74b21794d8013fe18377d9483bab7bfe5a4c1a83536b2316d1ec2339ca"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Persistence/RecoveryAssessment.cs",
+      "sha256": "33bf3ece93af3579c8963994cdb511fbaf4cca740d77edbf15a1fb2fbd7c5696"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Persistence/RecoveryAssessmentRow.cs",
+      "sha256": "30a2d3ba6885bdd7f61c59aa221db1e8fa5eabcbdcedfe2ea97bbcb8d4afacc8"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Persistence/RecoveryDisposition.cs",
+      "sha256": "b5c3a94439ce712e36e827e47b45c233cf808430fa49484cfc35a335638ac5a2"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Persistence/RecoveryJournal.cs",
+      "sha256": "208836541c5db76c2b403de22befb61a56f3d072cb615dc7c1ec6a0c5a976b0d"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Persistence/RegistryPrior.cs",
+      "sha256": "c5e564dc444bb8c62ac536b24efb194757e033bee3f4c6b539353a225315ab5a"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Persistence/RegistrySnapshotDecoder.cs",
+      "sha256": "a5078886ac4915103939d0af9f2d6c983be9a74ccfe68fe674c34f920c321314"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Persistence/RegistrySnapshotValue.cs",
+      "sha256": "f7232dc42314a470832938d7eee5fa7d9af391b4e21479b555f86d4d1778a670"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Persistence/ScalarPrior.cs",
+      "sha256": "144869d784198bc242d2c9da2b5b0653eaaf981fa0de359bbb14dbb554e9cea9"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Persistence/SecurityPrincipalPrior.cs",
+      "sha256": "d4910e026b3d6eff03a24b3b777f0e29a31b3280b791dc43c9b98a135b6ac010"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Persistence/StepPhase.cs",
+      "sha256": "e1a10ef85d671ea82c17307d4fa6906cb2afb7c6a2d5244dc19efe6195d24e7a"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Persistence/packages.lock.json",
+      "sha256": "ee9af75c32dd4ddcd626fc12be60d7fd83e1128296efc0c6fd3c6bf546010b66"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Persistence/packages.publish.lock.json",
+      "sha256": "7004af9a68f327d1fb0d686c7cf28178550f5fa21527afa58e2ae476557aaf72"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Persistence/packages.win-x64.lock.json",
+      "sha256": "31c3f09b67f0875b42f6457c37c3dc5ce97144abae425519aa0aaaf3a5cc1119"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Privileged/BrokerAdmissionGate.cs",
+      "sha256": "6e07cbdedde0579859fcd78cf0c21b49e8b147b3b283db52b50888c16f56a827"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Privileged/BrokerAdmissionResult.cs",
+      "sha256": "f3b1fcebd3bb5e390b06cc34b15825f86b2de7fb52466b498de0c16e5698c0c2"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Privileged/BrokerRequestIngress.cs",
+      "sha256": "8e84385d02f18f4807cf28b00ba3f3e4b2f4476ba9c1861ec4a9611dbea194bb"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Privileged/Hardening.Privileged.csproj",
+      "sha256": "e1eb696071e9d60005076d0c41d85f046cf2842db3b7eb8451f2f0b50a0d12e4"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Privileged/MutationEnvelope.cs",
+      "sha256": "b888ba3c7056cbe3096bbdc5c3e424f9fa83a93eee77ae79c3a08357e7c964f3"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Privileged/MutationEnvelopeInspector.cs",
+      "sha256": "bac5e23561cb40fa47000db37f95d1c251bc31783b95bb484e25763d9d29726f"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Privileged/MutationEnvelopeWireParser.cs",
+      "sha256": "c571cbba26dc8a849bf9b62dd000e54afff7c10341a42a408a1b6489be043887"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Privileged/MutationInspection.cs",
+      "sha256": "07d7b4ee3790afa2f40a1fdc1a9c60f33deab7e9aece515cfa9140b36d5ad202"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Privileged/packages.lock.json",
+      "sha256": "96e1ecbb25a1e77d76ac8c88107ff8669c72370dd0b993540db484416f8dc088"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Privileged/packages.win-x64.lock.json",
+      "sha256": "21b3332443e2bd98793b89df8e00097fe6cdc57c8664f9696841ae584f872fde"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Recovery/Hardening.Recovery.csproj",
+      "sha256": "29e71a7290aafd418d74d137710f60cac1ed379e7e2117c4d52b4c042520f14e"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Recovery/Messages.resx",
+      "sha256": "9a19a773ae442759bf8ef7c88674138c8350356300d5a4f3eb32f5a9d2b9b05f"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Recovery/Program.cs",
+      "sha256": "687de09a753569cdc89b97b1be61871d2b458d5c60bf2a4338fe03c1af69472a"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Recovery/packages.lock.json",
+      "sha256": "c6ac92e72d6ea318c496f787409903d06ce17bb19c491e64e75347871a84418c"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Recovery/packages.publish.lock.json",
+      "sha256": "8cb072729fd6d9adbc088d78e0957e6b507d8629ef92cba6e07059a7b8c7164f"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Windows/AccountObservation.cs",
+      "sha256": "53319ec250aa45c0b4633bd62908889eb186111692a9bb4260514e5d835dc08a"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Windows/AclAssessment.cs",
+      "sha256": "4a7101ae864e27fb3939b7b705a0fabf3c078e763ae53e6e008162b416af0cd7"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Windows/AdapterOption.cs",
+      "sha256": "bb7c087a7e34e4d70628ea51e893576bed787473a27b4e0cfcbaa73b127cb274"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Windows/AuditPolicyReader.cs",
+      "sha256": "45a0200ab2874f8b7ca43943b65888602a00ed6539b9c5636f81490c38ddee3d"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Windows/AuditReportReader.cs",
+      "sha256": "8ded8bbe35151a0864d63e7417bff02fc823516aa8a811fba10a3380c995f12d"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Windows/BoundedReadOnlyObservationSequence.cs",
+      "sha256": "74c92c4cdd56dc3c1dfc5c09efc74c9f755593b3284261982e9e35980e6eef5b"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Windows/DirectoryReadPin.cs",
+      "sha256": "e460588533e85a78beacc4d36c9ad3a07ea330a8fe3b4dae22aa981815fb1931"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Windows/GuestAccountReader.cs",
+      "sha256": "d8d56f0e614697c3088e4931dc0c39d53134e6f3f7c7d001b39a7c95eff0de5b"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Windows/HandleFileEvidence.cs",
+      "sha256": "eaa8779d955cf0f7570b994b1e6900b1e4d88bcbcc632262f8e376418534d821"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Windows/HandleFileInspection.cs",
+      "sha256": "18baacc48c7ca8dece099ea54935b33966b7fbf2775fa748df4ad3ae6d63ef49"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Windows/Hardening.Windows.csproj",
+      "sha256": "4cff2f0c29a1b558ca32b2b82f764cc7aa832897f8f9f44caaf8348bce3e00e8"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Windows/HostsObservation.cs",
+      "sha256": "f940f5cf50fb24601f703d5f7a5067e428abc8f7d65db826a8a45b891d7d6a84"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Windows/IsolatedLegacyPreferenceMigration.cs",
+      "sha256": "1b40347b340efd90f71c8c6d3b612be7294c0aa691a9d6c108ff6506972d818d"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Windows/IsolatedPreferenceOrphanInventory.cs",
+      "sha256": "36daea106edaffa9f56b1b492fd547b0f653bc39635c41a64ee423ed6e776481"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Windows/IsolatedProtectedPreferenceDraftStore.cs",
+      "sha256": "d8c50cf9ad978dcd5674d12c9c1a9d0740d0063cf910bc24b134ad8888cc358e"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Windows/JournalKeyProtection.cs",
+      "sha256": "208e05e125b693d4ffa864f89532563007c5b94f6ac6cc7a204445d30c54729e"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Windows/LocalFeatureReader.cs",
+      "sha256": "1b13f639a870248c79b10c389d25b37ecaad504f19acba80fc5f43004b3bf1e3"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Windows/LocalPolicyReader.cs",
+      "sha256": "2a1352b19940a3f7624af3bdf7bc10d43d57c6359e6d6a479369c8dea8b03aeb"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Windows/PolicyObservation.cs",
+      "sha256": "700dd2572a8726499f23f8ad0d364ff6b688df32c321db5114453d8b235335d5"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Windows/Properties/AssemblyInfo.cs",
+      "sha256": "d9d6c50dd9ee02403cb570812aedef69f5af72d52ee96f83538c1e87c3eec52d"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Windows/ProtectedAclInspection.cs",
+      "sha256": "b311b96dfae9075ff3c3d4f2592f2775da6d5912eca67ae6010510f0bb4fd88a"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Windows/ReadOnlyAppLockerXmlPreview.cs",
+      "sha256": "87cd2500f5540e37e5d61fe8372bbcce0bfecde85e6f4d910741014d9d3f5a89"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Windows/ReadOnlyApplicationControlInventory.cs",
+      "sha256": "98f421a00473ab4b8ca915532bd21f4d2fe0f1705f9d9ad3c25ffa3b22c6e71f"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Windows/ReadOnlyApplicationControlReport.cs",
+      "sha256": "b3156c3e4cdb8f3f5c593ecc407870425a8198ec6f05a501ac598ca7726c50f4"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Windows/ReadOnlyCodeIntegrityLogCapacity.cs",
+      "sha256": "d7f00eca7c88c252d447988ea4566ba31df7fdc75a822d8b2c72d80e011118c0"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Windows/ReadOnlyDefenderAsrObservations.cs",
+      "sha256": "a175afa0c8917ef7de0b52b3b5830f9d172730c02b299174592cf424ed544faf"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Windows/ReadOnlyDisaStigXccdfPreview.cs",
+      "sha256": "3a388b37d996afa961f8c730d01f1bc69c6725ffa04fa3d2b24f852fc3931ce2"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Windows/ReadOnlyEventServiceObservations.cs",
+      "sha256": "bd0640200e5ee132bbe5ea592873796f3498b0028a94fa775c10528e7204f964"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Windows/ReadOnlyExploitCertificateObservations.cs",
+      "sha256": "00179c89266d50968bc880fbaaba292f6b025b5c865d28c2d4fa1f595eadadee"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Windows/ReadOnlyHandleBoundAclAdmission.cs",
+      "sha256": "5917978ca52028a69f2bdd6b45404dd52d7c32a7278dcde20cd815e6bd6636ea"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Windows/ReadOnlyHandleBoundDirectoryAclAdmission.cs",
+      "sha256": "049680db0a46d6245a0184c5936aa1f51c892a02f3bdc57d9a0c8746567bc676"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Windows/ReadOnlyHeldLegacyFileIdentity.cs",
+      "sha256": "fe0edc53299e93664f273b23f29a78b507937f7ca0c38e2319486de0716f78dd"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Windows/ReadOnlyMicrosoftAuditCsvBytes.cs",
+      "sha256": "395073a2b984f70aa872c00e81ec9afabb5030adcfe704dd453b61918d4579de"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Windows/ReadOnlyMicrosoftBaselineRegistryObservation.cs",
+      "sha256": "dc5a09e42b13cd5425bacec286bc92470d237b519ba5f42f4262c1b8962546a5"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Windows/ReadOnlyMicrosoftBaselineRuleLedger.cs",
+      "sha256": "c2303bcd0f154e509cae097c654a604157d666e00c864c9c966a3072d5534ae2"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Windows/ReadOnlyMicrosoftBaselineZipPreview.cs",
+      "sha256": "99f079c0baeacc5780010e95c9c9b4da5de95589012e2b5f59bfd8dcfa1b0fe3"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Windows/ReadOnlyMicrosoftGpoAuditDelta.cs",
+      "sha256": "7884163106b126c73a8b88a32b9f58d11583e5a1dc4583dc4c0388a247782690"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Windows/ReadOnlyMicrosoftGpoAuditPreview.cs",
+      "sha256": "c1b225f3c590ef010e8c24a509eb7f5fb289f2e8a3fe866ceaab1e90153274b6"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Windows/ReadOnlyMicrosoftGpoRegistryPreview.cs",
+      "sha256": "2a2ce8687c0d026bcc674eeb6d3dc8c16c507e9420795133b6fba85bdb414af0"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Windows/ReadOnlyMicrosoftGpoSecurityInfPreview.cs",
+      "sha256": "f3483ff4c40e51ac1136d793f12efb5f2ff0a99eb6e936cf3a6b72db5bc91123"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Windows/ReadOnlyNetworkStorageObservations.cs",
+      "sha256": "bc421abf800dd53429890b2cc909d6d2df71d96f5ecdaf76ca3680781dce34be"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Windows/ReadOnlyOpenedFileIdentity.cs",
+      "sha256": "33e02fac91c17de10f6b7b82dd9b760fd50168b950fc9ffcede919991702949e"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Windows/ReadOnlyPreferenceCryptoDiagnostic.cs",
+      "sha256": "669e486c8a7b02eb3fc57f0d1b88431f2d279bd692510054f90cf7ea91a93e39"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Windows/ReadOnlyPreferenceStorageStatus.cs",
+      "sha256": "bffcfbbb7f5f65eed5cd688a05b568c1109c5b2b12e8c46a42bc379634890b9b"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Windows/ReadOnlySecureBootFirmwareObservation.cs",
+      "sha256": "84be4d6441e26e086381cea08595d0a9832bf09506410eb69a74f58e6a74428a"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Windows/ReadOnlyWdacSchemaAssessment.cs",
+      "sha256": "51bc84aaded3466faa0283b7e66b06633503dd2f27997352910ae8830f9af771"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Windows/ReadOnlyWdacSourceDelta.cs",
+      "sha256": "9271a72625a7462889494d90fde1942ad75a2948165d287fc5cfbf4a368a8b91"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Windows/ReadOnlyWdacXmlPreview.cs",
+      "sha256": "edf6df1173b7b362c9b944761bc006d5874fff23fffd7be2f1953e8d88b25e76"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Windows/ReadinessProbes.cs",
+      "sha256": "ccd96abe889f9cb4be1da5f09f2b9bb12cb3ad68f6844aacc6984bf666e5ea92"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Windows/ReadinessReport.cs",
+      "sha256": "c2502a3338db600c6ad2b73542f8f1b7f7d66198ae1fcc8caf9588a60b6142d8"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Windows/RegistryObservation.cs",
+      "sha256": "26384488b98bc6dac2a1a0ef40c51d51aec913c6e58fc59b91743e1b403bf4a9"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Windows/RegistryPolCandidateEncoder.cs",
+      "sha256": "a3a05b83e378a4c14e826b5c4748d6d88e838792a7a1125b8579ee874564c676"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Windows/RegistryPolPreservationAssessment.cs",
+      "sha256": "6c39b604e6c499c51fc8ffad0275efa52242efc27a4dc4deb78484ce6734ad2b"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Windows/RegistryPolPreservationInspector.cs",
+      "sha256": "f2df5ff3940e1aa03ff22c901242f446b06131ebdad8c84540c901d3f0c57475"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Windows/RegistryPolicy.cs",
+      "sha256": "c946f745b968748ebcdfe908d633efaa491e36d68e2e831c4e8e693b3c486714"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Windows/RegistryReader.cs",
+      "sha256": "3ff090ad071e6c266407542e2639a4b846dae431ad16cccd5d8f27cd2afce0ea"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Windows/SecurityExportReader.cs",
+      "sha256": "bf1c3f3053e24076ed617e146af99c6218bcf2456b565e4dd1c8673dbdb77ca3"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Windows/SecurityInf.cs",
+      "sha256": "baf5318f22ee425ddd5bfbc16d4b48e9d2d594de92ece4142a5767c01898b0ec"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Windows/SecurityPolicyReader.cs",
+      "sha256": "782febff561c1a1f5ea74ae3eb79fb2269fb0fa6560f8e51f568874b4b1c238d"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Windows/UserBoundPreferenceEnvelope.cs",
+      "sha256": "6926fe09661a6af3d4f1e3cc2621fc1c280fb2de86a02ebf1a4d5cde6a0929b7"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Windows/UserPreferenceArtifactAclAdmission.cs",
+      "sha256": "eeaee5497f3619e9fe945c22024108cb25eb67672f92729125170e9a8f6234bb"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Windows/UserPreferenceDirectoryAclAdmission.cs",
+      "sha256": "9f5d88bc7c51e562319d5371dde3d7ca8fef2f6937ff62bd6dc3bd07f545cec5"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Windows/UserPreferenceKnownFolderAdmission.cs",
+      "sha256": "6b22dd362c5084c91ad23a4a7086fe5692b67fbbd07f5868a3ba69d6497467bd"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Windows/UserPreferenceStorageReadiness.cs",
+      "sha256": "8abd858ec1f704de94c48c60d18fe7795d93290a9f3028574f7ed607dcfa5eb4"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Windows/packages.lock.json",
+      "sha256": "ae1eebfd83da08a1b637694efa73f34186985c2a14d51f935be4b35670ca51f1"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Windows/packages.publish.lock.json",
+      "sha256": "6f1031d830ad2b571782b90cb12937f9b8b948defd296998068a9cb58d750f95"
+    },
+    {
+      "path": "NativeDotNet/src/Hardening.Windows/packages.win-x64.lock.json",
+      "sha256": "f6fad5e5087bb3af5e4f43a17aba0fcb6b151ea893ebcfee2dfc5474faeffff4"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.BenchmarkWorkloads/Hardening.BenchmarkWorkloads.csproj",
+      "sha256": "ac895c49eaaa194ae00e819324bbac82099a73b900d7ef2d1799973962b53f28"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.BenchmarkWorkloads/NativeBenchmarks.cs",
+      "sha256": "ba3925f5803a279e51e5038274878d05014f41a6ba14e66d879fcd42d3f66b91"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.BenchmarkWorkloads/packages.lock.json",
+      "sha256": "90a72cd0c83a541029d64e88435704f9ce945798b35d888a18bc6ae4c2c7b89a"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Benchmarks/Hardening.Benchmarks.csproj",
+      "sha256": "f78bbaab4cb9c029ab3e26a3dddaacd0dc008d3975ab38b5dc5292ce48c7f09f"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Benchmarks/Program.cs",
+      "sha256": "0dff0517f75f2935dd0791e94af6e15f18661f4437431bbd44dfc2ec17e625a3"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Benchmarks/packages.lock.json",
+      "sha256": "739bf8438bfb32133397b91afd4504aa75709d58a4b18f7912c67a43b32df79b"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Concurrency/GlobalDomainImports.cs",
+      "sha256": "cb0a2c8883cb14adbfba3ed6b21664644eb736ac3b7cd3c5e790e04873690a8a"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Concurrency/Hardening.Concurrency.csproj",
+      "sha256": "e12b443304ae7c42bdbd73824c24b6c00109573cf346037155da47de37174c18"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Concurrency/JournalCoordinator.cs",
+      "sha256": "1290a50beef1b278ecc2a775b3e9d24e29cd840b5cf00575caa04d73f2420d1f"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Concurrency/JournalFixture.cs",
+      "sha256": "d0b962ff94eb3133ce26be568d48cc3fc387e683fe300b8fda1bd23bd6fdcff6"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Concurrency/JournalStartCase.cs",
+      "sha256": "6e83ce0b7d04571bfbb4ca8b36fbc50010d17768879b1814ce75f6cf961d7f4d"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Concurrency/JournalTransitionResult.cs",
+      "sha256": "fe7a99ea69a06d8afce7ecabd94dd726a2755381710edffbea303bd5274539d7"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Concurrency/JournalTransitionWork.cs",
+      "sha256": "d94a83f3618309ed04eebcfa0ce7e81a4a326266d781f89a2eda56ac6bca6197"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Concurrency/JournalTransitionWorker.cs",
+      "sha256": "4e69a5539d4cd40eddd33d65158358a42f4b0556c88f1dc72e13599c5789aed3"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Concurrency/PresetCoordinator.cs",
+      "sha256": "1c5c10ec82226e95807bcf50cade00c7b7960f46cdf09e8efb9c41897b97a268"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Concurrency/PresetResult.cs",
+      "sha256": "a21cc166c423caa61a726bbb7f020e40fefb6deaa1e9c4576fdf69f4cbb29fd5"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Concurrency/PresetWork.cs",
+      "sha256": "742b23b65c12fb82484de91fb182a8b62b3d4a32f288c80e4b0d8f7f819d26c3"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Concurrency/PresetWorker.cs",
+      "sha256": "5b990364f8cfd045b4678a8e02ba04fd3be9a0db69c15616292bd784c2dc876e"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Concurrency/Program.cs",
+      "sha256": "a0f301966061d245b41969ae6694030c7520c64844f10b8591fe36b65b91cbc3"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Concurrency/StartCase.cs",
+      "sha256": "53808172d9478c6807c58f787efc88de18ec8eb4930796dba98e1e7a14b869ec"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Concurrency/packages.lock.json",
+      "sha256": "1694b94c5d0169ae0d9036c512bf8e6d2eebadced7ce74ffa22f2bf8fdd7702e"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Domain.Checks/Hardening.Domain.Checks.csproj",
+      "sha256": "4d6656fbd1a2f4be8ec0c4b41f4e6873cce9cafab5749243906ffacf69f21a5b"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Domain.Checks/Messages.resx",
+      "sha256": "6915db4f890602e776e2c899302552732a0d9d7c09b75e82ec541f80c07eee53"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Domain.Checks/Program.cs",
+      "sha256": "5919243079ef3a56711bd61f0ac1883caf96a670a5487730991099ff909d00ab"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Domain.Checks/RegistryNumericChecks.cs",
+      "sha256": "e3f306a2928bee4337dcbf8b414d5a6ec3cffd29b2138f87b2efd3cb5c9cc3db"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Domain.Checks/SelectionReconciliationChecks.cs",
+      "sha256": "56d9a700cb1ed266d8e94e271fdd425c9523a199bc625c651a5f6fc30ec995cd"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Domain.Checks/packages.lock.json",
+      "sha256": "ee9af75c32dd4ddcd626fc12be60d7fd83e1128296efc0c6fd3c6bf546010b66"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/AllCatalogBrokerBoundaryContracts.cs",
+      "sha256": "83a1d53f31e726689c52231f46c2d120fc4c233577b8b7bfccf8fc85fed4c170"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/AllControlsFailClosedContracts.cs",
+      "sha256": "917f1315a82bee172022d85f1be521e770f00a797829c94b797dd4359dfa252f"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/ApplicationControlIteratorFaultContracts.cs",
+      "sha256": "facb3d5f1a235959f12ac8209b5fc38fa70c9a07f9fd77e56d6f7b5948ac4007"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/ApplicationControlReportContracts.cs",
+      "sha256": "20af9cdfa8f5f3256b4be0a10c94ac71d28fb7fbd1923b6f9c17e7fb97dce675"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/ApplicationPreferenceDraftFileStoreContracts.cs",
+      "sha256": "3a70042a1884ebaa2936b75c740612f2ab2b58915a28280e4a6479b0ff1b3551"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/ApplicationPreferencePreviewCodecContracts.cs",
+      "sha256": "217ada8013eb6284922ea855612788321e800d168b1a443cb85ada75824df973"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/ApplicationSettingsEvidenceContracts.cs",
+      "sha256": "d78147048ac923d5a3f32ce490cdb728221e5ec846a82f873c78775bbb660983"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/AuditCatalogSnapshotBoundaryContracts.cs",
+      "sha256": "1e0a092195058c8c49717d72aa58302c9426b7acfb4e3d2bbb1866ab6286cf6b"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/AuditEvidenceAdmissionContracts.cs",
+      "sha256": "be71ce287dc14d3c6f39579b2be898d76a5e8d166412e8dca9afdeba7115c95f"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/AuthenticatedPolicySnapshotContracts.cs",
+      "sha256": "1e314c5889060b1d7c378c4c50502169eefa820b3777ee508457e0ad3f9d4eff"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/BaselineImportPreviewContracts.cs",
+      "sha256": "b0c1565a81f8fd76248f91afe21df85cc4d73608ec02a7d775a86e6b46691c46"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/BrokerAdmissionContracts.cs",
+      "sha256": "a00d0ee70caf7167e8f1588fcb01a4ea4b5c9857e78210ef216a6f1511dfa4f7"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/BrokerRequestContextCaptureContracts.cs",
+      "sha256": "a576f8d3b55f768ecd89f4ba18683fafb1eff1010014a6fb9bf7dffd6f58dc4e"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/BrokerRequestIngressContracts.cs",
+      "sha256": "6d34155fc155e0bcb561fb04f9b470315121561879c1d89f23632eb9c00b6139"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/BrokerUnauthorizedTransportContracts.cs",
+      "sha256": "f48bceafa53995c28bc8cdb72d68510b8e89cffaf261d0ab263ae2992d08d453"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/BrokerUntrustedTimeoutFaultContracts.cs",
+      "sha256": "2a16be7f11e8b43082bc4a1951014f812a37698a913bf7b4003230da633d010f"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/CatalogAdversarialAdmissionContracts.cs",
+      "sha256": "95455711e01db7373248e0bce3646ec98a4f79ea80cdacd5cf7e241a5eefd98b"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/CatalogContracts.cs",
+      "sha256": "6dc6921c1f966de08012e3437a917a6c7fd173bc23f8ec82fcbcfb90ad68254b"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/CatalogEntryAdversarialContracts.cs",
+      "sha256": "6ef3c3e2ff6aef47a14eff9606717cbe56cedc29a594ed3f504f92df01e2b5ae"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/CatalogEvidenceContracts.cs",
+      "sha256": "0947544d29a391e6d00b3e214e29e3cf07d41346d041a99c598f685f40aa6f19"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/CatalogExpansionIntakeContracts.cs",
+      "sha256": "345e852e868d6c48d5ebebf8882dad62ba1ba5e696024d744376a84616aea7af"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/CatalogExpansionPreviewAuthorityShapeContracts.cs",
+      "sha256": "72ce56b46330ccf9a52afc5ecde26c0e5b8ce8a8f307b362186231ef71ab4571"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/CodeIntegrityLogCapacityContracts.cs",
+      "sha256": "8250e0ca73bfb1d047da138254e2dcc376f00e8b5d718675399ad0bcce0569dd"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/ConcurrentJournalAdmissionContracts.cs",
+      "sha256": "a992e75f33013f2b1d8fcfe16bb8bc0f95696ffab4e571665fc4f6cfe3429a4a"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/DefaultResetContracts.cs",
+      "sha256": "fa522d84d0a98efd1e330e051400f4e10532334bc2d3124eff1ba55652522e1a"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/DefaultResetDiagnosticContracts.cs",
+      "sha256": "a9cf3f3e6e9a5370f7a3af300d20b5e99c97a43c11c2d986290a741b5d14c20f"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/DefenderAsrObservationContracts.cs",
+      "sha256": "ecd46e261572e0a38705896a8a8d898e61fb46222aae0d3e707e5b2b828086f5"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/DisposedReadOnlyReaderContracts.cs",
+      "sha256": "cbfa6309b730d17a4657886b2a859f50f57566c5ff978b9ce820798e413c7ffa"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/EventServiceObservationContracts.cs",
+      "sha256": "2772a5e096bd8bdfe8000adfaebed4842ef9c4f648debad111fa2f3517ab1d6d"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/ExploitCertificateObservationContracts.cs",
+      "sha256": "521a2cad976d56f26b25c06265e1bcc82dd834040122db6bf3d6f6fdc2096552"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/ExploitXmlInspectionLegacyBoundaryContracts.cs",
+      "sha256": "f5d54f1d3182d66780d98080a8132015397a921d5db8dadfca4440fd6329a3dd"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/ExploitXmlMutationBoundaryContracts.cs",
+      "sha256": "ad0372d4f419d0923a7894a2b3d1f7305d5918083194b0138ab383732ccfa6c4"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/FaultingDisposalSequence.cs",
+      "sha256": "80e13d105d26b9db0c975ff303d6bd4ff20e60168004cb477e8e7e8c48d5c6d5"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/Fixtures/DISA_Win11_V2R11.xccdf.xml",
+      "sha256": "97680465c4cf44a9be234292f8414f0fe8f4ca8ee8915a2e3f23d840684afde6"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/GuestAccountBoundedObservationContracts.cs",
+      "sha256": "f1e451438f87a0682985d09cd5e3b773ec902ebf8c811eb984b08549c71ec0dd"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/GuestAccountNullInputContracts.cs",
+      "sha256": "34791d92038015aa47a9fd468b354fed1ce4faeb3318d0503071d1f7fd355140"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/GuestIdentityMutationCoverageContracts.cs",
+      "sha256": "c3058fba91d34ecc2bf21ddb4bc700cd8c2de8eac499a8770256425a663f2ac0"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/GuestNativeRowMaterializationContracts.cs",
+      "sha256": "07dc2787cddcd6a59d20063c3012b003199791c30b85b6ab8be97b1334cf7e6f"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/GuestWmiProviderBoundaryContracts.cs",
+      "sha256": "43b8e12a9f7d11933ff5717c0bcee0b5b70b95070795704da756a18a4b9b9078"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/Hardening.Framework.Tests.csproj",
+      "sha256": "0f76c941563376fed047a8cb31342569ecb9b03c668abca90bee60521215230f"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/HelpContracts.cs",
+      "sha256": "a98bfcd3d4f63cac4ac8dc320b77f063fb759531265130073341f11475574372"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/HelpIntegrityContracts.cs",
+      "sha256": "44636900e3263980498a062b2fde1efac83d214e589acc5a25ab61b4afd6dcc3"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/IncompatibleNativeImageReadOnlyContracts.cs",
+      "sha256": "4a85b2ac13328a819cb3b2dc709e01796dcf18942f46abef4e6d7adfefd81218"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/IndependentDigestReceiptNullContracts.cs",
+      "sha256": "29701b417c8ef2aa3a011f459d3a800b1e50926c02e70dd7057adb98b1d87c3a"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/Ipv6AndFontProfileBoundaryContracts.cs",
+      "sha256": "c4f86635eb973ff7d4e6c5e39cc128a7644794bfab8677a25ad0c64bb88fe9e6"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/IsolatedLegacyPreferenceMigrationContracts.cs",
+      "sha256": "b1da1b66e18f1ffa997306aaf24fce4213f94a6d8de8a669b762b7c7fe8a91f4"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/IsolatedPreferenceOrphanInventoryContracts.cs",
+      "sha256": "9111dda3f8a26a04a79b52f86927dcb629ee0f91caefbf0fafc638e20dea7ffd"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/IsolatedProtectedPreferenceDraftStoreContracts.cs",
+      "sha256": "618a396430ac234a646a48d6b3b0d0fb1cbcf33d89fbe5bb49ae79928be57d36"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/JournalBoundedStreamContracts.cs",
+      "sha256": "eca1ba6b8d677564ba230d6e36efe6cad9bddfd18816cc77b44095f5f568f09d"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/JournalContracts.cs",
+      "sha256": "27d2759bfd835b0a7bb80661d5dc7008de94a3d89c47241f4ef80bd1a06f3fc1"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/JournalFaultFixture.cs",
+      "sha256": "a6979efd7659e3c954c709303069dc287fffb65b53fcd520803ac23ce2f79bb4"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/JournalRestorationFaultContracts.cs",
+      "sha256": "2415d0acfb1d6a37d9410e54d72dcd682168818400a63600f4b6f608b062f8a8"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/JournalStateMachineOracleContracts.cs",
+      "sha256": "7c7324cf2540c2400de15a41e53fd0ac069a06c22f04aff3194007c7bf4e8c45"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/JournalStoreReadAndInitializationContracts.cs",
+      "sha256": "963f0694c01a0717d97f6b5b13f596460773836564c04f7333cafd8cd7e1b4d1"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/JournalZeroizationIlContracts.cs",
+      "sha256": "5cc29072d5f6c278aa071788ed4f8cc2716c039f583aabaeb23c37dabb04e4cd"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/LegacyDefaultResetAdmissionCrosswalkContracts.cs",
+      "sha256": "5c265fa5fac748a7825827955eed2d4ee49817a1342499301179f35e0f1800a3"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/LegacyExploitXmlStructuralCrosswalkContracts.cs",
+      "sha256": "3b4d2ae5c7fe280aaf5126e44575de5994bb60c9b7d35e2bf510f2fc363a6438"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/LegacyHistoryMutationBoundaryContracts.cs",
+      "sha256": "c287e7ac6fd9d7698945c5889da95d3deeba0d3e2929b9635200fa24511e65bb"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/LegacyJournalDenyMatrixContracts.cs",
+      "sha256": "0c1a141ae137ea6b2beddbd6b77a53bbaa4ba0bb2eb2f543c01db34e36f3a6ea"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/LegacyOperationJournalHistoryBundleInspectionContracts.cs",
+      "sha256": "279b3e3f50522dd6f562484d3aa548fa8e16164abffaae1fef810ee9dbbf8374"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/LegacyOperationJournalHistoryInspectionContracts.cs",
+      "sha256": "cb86e19950de959356d7c3cfdcc56cca44ae21fe1b84b7c6b3064651d96a39b7"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/LegacyOperationJournalInspectionContracts.cs",
+      "sha256": "06682ce1cad6d57e98bb4a62f1780b403fdeac36b1bf46a50a9424e64f176d84"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/LegacyRequestAdmissionCrosswalkContracts.cs",
+      "sha256": "9c84323ce182f7b363709362ad94c89d03eb42da41a5e1d8d472eda692cf472c"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/LegacyShapeContracts.cs",
+      "sha256": "fc524f783de6431a3731b9f6f6ef9505e3ce71a187e012e57f95fdad9dcfafd9"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/LegacyStateAdmissionOrderContracts.cs",
+      "sha256": "1a590c29e826006e774befa5fdb97f8529e00ea7e3d2e73366ac8be5a506b44a"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/LegacyStateCatalogSnapshotContracts.cs",
+      "sha256": "f9eafcea685bff3953762cc647322f75eeab2520af117f68a66a1c240f3ab67d"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/LegacyStateMutationGapContracts.cs",
+      "sha256": "cef688d17fa2c6639178abb975b8c1da463223fd9a447d6aa76bf171ed5b60b9"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/LegacyStateMutationRegression.cs",
+      "sha256": "870e021fe1cbb862a9c1c50316e5b4b7ee51de45689a500bfa1d24737867a2a4"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/LegacyXmlGrammarStressContracts.cs",
+      "sha256": "f447a4352e6e5f04ff8ec23861378541e0c01e88a8898e117e4513157f8714ba"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/ManagedIdJournalBoundedSnapshotContracts.cs",
+      "sha256": "02691549e35efb7f061e6a6b10e094f6b36610a925f5462903f3364e0fd868cd"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/ManagedIdJournalCapacityContracts.cs",
+      "sha256": "99b885288875ad438916714f1734c6ab29f8cd192f93c94f7c97ecab6ad9c550"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/ManagedIdJournalCodecContracts.cs",
+      "sha256": "82b24072d16a94cb57f369849139f3e7048ed36e1b0dd20fd330af62329cc168"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/ManagedIdJournalDiagnosticContracts.cs",
+      "sha256": "2e2dd8ecbc9ab968749406a62e90626d27afcf618d83c294b58ae078be2b1192"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/ManagedIdJournalDishonestCountContracts.cs",
+      "sha256": "7e73bb23b6c3a568dd1227688929eaadde5a29c2c706920bd13b527c1d66281b"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/ManagedIdJournalMalformedTypeContracts.cs",
+      "sha256": "692fc4f15ff42b5192e86bbf3542e2a3eb289178009c57ef58e8a0c5b37497f6"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/ManagedIdJournalMutatingCollectionContracts.cs",
+      "sha256": "80321402f18974d74a451a73ca0fc72685611b6baef94344710ca05af78e7f2c"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/ManagedIdJournalWireAdversarialContracts.cs",
+      "sha256": "5cad50990fe15a9f64ee5df3bb7fb51b0a9815074b2d8d84d3ef2252da7603b5"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/ManagedResetAdversarialScopeContracts.cs",
+      "sha256": "31c722079330716de2ba5b2ffec2b7afbe203a58b63d928ee9354b538b587950"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/ManagedResetSelectionContracts.cs",
+      "sha256": "91d3e56de08942081dff8d85971c00581a5b98803a6e4a1bdabd53da37eb0816"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/ManagedResetSnapshotContracts.cs",
+      "sha256": "ef8d2256a863cbfcc354201b25acda86a608c9d4e5eab868e20e6768e9731c20"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/MissingNativeApiReadOnlyContracts.cs",
+      "sha256": "5df3359c4b8dcbd9431bb4a23944727879fb901e9d13ee9169279648a77a8b44"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/MutationDiagnosticMessageContracts.cs",
+      "sha256": "36de4079d36490e86f4242939a44da0c75cde58e4e9e5715dc91a2939ce66ac7"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/MutationDishonestControlPopulationContracts.cs",
+      "sha256": "b32123793b5fff3a96b321758b616c2873428f164917a9734f5f2f1b363aab99"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/MutationEnvelopeContracts.cs",
+      "sha256": "d3d677d665b012ca00d77f2a64638085e073de8d2579528d1f34075fa6c27836"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/MutationEnvelopeCountBoundaryCanaryContracts.cs",
+      "sha256": "5b31e1a877b6a458c59b771cadc263e6892f923a4201ea19b953355bafe48769"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/MutationStreamContracts.cs",
+      "sha256": "9f83afef21b8a220a858e3ec94c2e46720bd9c6c748314da9e53338da7516f6d"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/MutationWireAsyncContextContracts.cs",
+      "sha256": "377b9851b79f6be71f15acd9d7eab29d0f032b0f1b687b848fa996e17443d31a"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/MutationWireBoundaryContracts.cs",
+      "sha256": "f86ff60ea64c8100db40c224c177286a61bd314806859a5928a382415a628f55"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/MutationWireContracts.cs",
+      "sha256": "e3e77a1b54088d3e7e7b72f8a418f94b3a166f801d4f6da34aa8ddc497e767d0"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/MutationWireDiagnosticContracts.cs",
+      "sha256": "2b8ca5d5e7ee2dd813ce5f4dd0c420e8186354d22fddcd0517b33a49523140c5"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/MutationWireFuzzContracts.cs",
+      "sha256": "5f93f816f79933a0c48437f1975ee5f0e3170098c1033cb4fe4e4642e8f66cd4"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/NativeObservationNullContractTests.cs",
+      "sha256": "9d8b1b552c0470a5a13f98a154d3e1f33e0de4587bdd0dec22c6795f4d9a8e57"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/NetbiosBoundedObservationContracts.cs",
+      "sha256": "bbbbaa75e058272a3da125205433b7d9f6384d7f773178397fc229af7946d3ef"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/NetworkStorageObservationContracts.cs",
+      "sha256": "6290c385370e4c4271359964588711a2be8e3ac00d194717bad9dd95e287b7ba"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/NonAuthorizingDiagnosticsContracts.cs",
+      "sha256": "b9172a531b5ee018428a5974cf49fa865feee6cd27e6f9e7defa49ab48002d24"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/NullCatalogAndRecoveryCollectionsContracts.cs",
+      "sha256": "c09e84b159f12543d0c69e551752e2da4866ca1a0eb879ca58b58148c91f51fa"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/NullableJournalWireStepContracts.cs",
+      "sha256": "3d5afb60e3bf58c211a2147d68bd7c2593ed4eba9ad2917df5bf2055493a65d0"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/OriginalPolicySnapshotStoreContracts.cs",
+      "sha256": "0c4f18f4b8fd91b02b018c3a1d9fddca28e9760a3ce2002773af4cd01150ec75"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/PolicyComparisonAdversarialContracts.cs",
+      "sha256": "809cc000b428b6ac6fc098e5f6337e5df7e61b0ce89051429ecb07076479702a"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/QualificationCatalogBoundedEnumerationContracts.cs",
+      "sha256": "49c93f0ec6c9a8d61571e6d4daacd954fd669b5389b77ade7405897ec94474f6"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/ReadOnlyAppLockerXmlContracts.cs",
+      "sha256": "0f9bc7162fa6f2a652f78d7e37a34844e283271be211fbc4ee0d997ac2b7733a"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/ReadOnlyAssessmentReportFormatterContracts.cs",
+      "sha256": "b5bb62722951956f61103bd54e97d7d10bea7f85ddb8d16c00fdccc847a2530d"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/ReadOnlyCatalogInterchangeContracts.cs",
+      "sha256": "4366bb4ad950d99292639ea191a91beeb3bf0d79833f403cdcd220ed1b3f1f51"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/ReadOnlyCatalogInventorySearchContracts.cs",
+      "sha256": "19fc8c57f68c02e59990c20ce61804887f5b333ab59ac7381dfbedf8f704adf2"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/ReadOnlyCatalogNullAdmissionContracts.cs",
+      "sha256": "c28affe34251ac646c305c0af6f5e7c7fc89c8c685cfcb5177eccaef0544b0bb"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/ReadOnlyDisaStigXccdfContracts.cs",
+      "sha256": "e3b2e61b3a0978a3d279ddb47af577d8f94408e4c38f15a6c8ebadcf35162983"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/ReadOnlyHandleBoundAclAdmissionContracts.cs",
+      "sha256": "4503f897a61f6078d149dd104c9bc1b93e42abd2d205b33a84b2abeff7a5c1f0"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/ReadOnlyHandleBoundDirectoryAclAdmissionContracts.cs",
+      "sha256": "cc1f05da840c6f792aa163001f862d1e06bef95985def16e4180ee91b0254e48"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/ReadOnlyHeldLegacyFileIdentityContracts.cs",
+      "sha256": "f2b6a4d79a736ff90d5beb843169142581ce8e2720387147d842c478508902cb"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/ReadOnlyIdentityAdmissionContracts.cs",
+      "sha256": "8013c69f0220692285f5f6adbd7a73daefcce10bb4ab23e0b62e1b81b9703a09"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/ReadOnlyMicrosoftAuditCsvBytesContracts.cs",
+      "sha256": "54388a5ba5e37b6a54b062c7b5779552e03684a101d369f4665c224445438c04"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/ReadOnlyMicrosoftBaselineRegistryObservationContracts.cs",
+      "sha256": "c0392101c4366d38b93c982016547b39af7b828632b0322add3fd6e63fe1e0c8"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/ReadOnlyMicrosoftBaselineRuleLedgerContracts.cs",
+      "sha256": "96a033308e56e96a4297ccc2b8d904d67d891bae3cafea6f4422dc46e6ab15ac"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/ReadOnlyMicrosoftBaselineZipContracts.cs",
+      "sha256": "1cb3b091764493799bbcd55e26909c8bedbcc97d214c3a876ee35093f5c25958"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/ReadOnlyMicrosoftGpoAuditContracts.cs",
+      "sha256": "92879260d2b6fc537b0ad002f715a3eccae709171c8b83c6e3555c6355acd79a"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/ReadOnlyMicrosoftGpoAuditDeltaContracts.cs",
+      "sha256": "63a125d8cdf70ff5e739542941432608c0a5691d1ccb7731781bdb8ea4477c5f"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/ReadOnlyMicrosoftGpoRegistryContracts.cs",
+      "sha256": "1dd5427f9d2ba076394a16606bf0905662a9d001d3e63d5a83b74c56a44f510b"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/ReadOnlyMicrosoftGpoSecurityInfContracts.cs",
+      "sha256": "d1e9b52e0465b4ce0479153c6850cd0d82a4d56b5f0abb59fd5e3b47dac7a28a"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/ReadOnlyObservationIteratorFaultContracts.cs",
+      "sha256": "d41af1dff2b9ce1f4b6ff18a341e1478c91c657362c677c4ba14e602a8cecf5a"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/ReadOnlyOpenedFileIdentityContracts.cs",
+      "sha256": "20c960b9f107d0fbdf0ec4a1e70c9ba3871bec662ea7f5f2040a0c45deda1b2c"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/ReadOnlyOpenedHandleContinuityContracts.cs",
+      "sha256": "b756bfd7e1160247a82e2ab8e53767e5aa23d0092687ba2d489682fbbb87e20e"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/ReadOnlyParserContracts.cs",
+      "sha256": "df0fe6dcc5dc623b3b0fba76aa5b1a5f6eecd5bf1a9c7bf042ae667f44d31746"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/ReadOnlyPreferenceCryptoDiagnosticContracts.cs",
+      "sha256": "4433758d4dd2528372245287e2e8d15ebc57e454dcc05873db480e5edfab364b"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/ReadOnlyPreferenceStorageStatusContracts.cs",
+      "sha256": "3f513c047fb2708ce8a00372c669ff3dce42e38269eb8d2c5c191cb0c5aa0f90"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/ReadOnlyScanCatalogSnapshotContracts.cs",
+      "sha256": "ef37741d0aefccb159f7c727898404f408864dc33eb708ac74b4b70d9cdbf9c4"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/ReadOnlyScanContracts.cs",
+      "sha256": "0c5ae0badd74b6039ca7973020bff0e8377bad3e8196a6bcdd64075d4ec0d515"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/ReadOnlySecureBootFirmwareObservationContracts.cs",
+      "sha256": "0bc2f3c5f385dd640d9f67e364896e41d136d8f974298eb270f260d5b9e401b6"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/ReadOnlySecurityFeatureContracts.cs",
+      "sha256": "9bcfc80e054231e9be2b2c8b82a9147db92e89e872d7d04c6d82259e235bc595"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/ReadOnlyWdacSchemaAssessmentContracts.cs",
+      "sha256": "b0249495c0567f24f58d088e845f743a80f434b5ac4c8078c5a78b6f19ff11c8"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/ReadOnlyWdacSourceDeltaContracts.cs",
+      "sha256": "769b7af9e7f20c01d7bb4d11ac76691d522edcb285224943ec7ec7a268d66b00"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/ReadOnlyWdacXmlContracts.cs",
+      "sha256": "7ebd8f397158c5f06510fabbb76fa00cc8e2d49927ad7511593bcf4333dca415"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/RecoveryJournalBoundedCaptureContracts.cs",
+      "sha256": "908f466d6d52578f6d42bf579975f6711a22fe4c9c93a0f1f08cb2a417830491"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/RecoveryJournalMutationDiagnosticContracts.cs",
+      "sha256": "37c8c357e6efc6b84db536719a80991b488b47b9540101ec2555b937b587acb1"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/RecoveryJournalUnknownKindFallbackContracts.cs",
+      "sha256": "055df983ec80b4293f69addd7b707f8f9d7022659b28811be5ac0228ef5a8892"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/RegistryAdmissionContracts.cs",
+      "sha256": "4976f01a634a31c216f1f1f64ded63b5bf89ece64af63180e84f793da14c8567"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/RegistryPolBoundedSelectionContracts.cs",
+      "sha256": "a9e6722391fd5b881526a3745e3a126e540f09aafbdb7a1d4c872de90150d0a3"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/RegistryPolEncodingContracts.cs",
+      "sha256": "7411057f11ec177a25e0c28dbf8b5d0b8128065af073b4380f34a48a5dea644f"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/RegistryPolEvidenceChainInspectorContracts.cs",
+      "sha256": "079b8a7875cbf469f7b5b595bfe5cb086fb69a5f7c09b005a66e33e83aa4d526"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/RegistryPolPreservationContracts.cs",
+      "sha256": "8e411ede113833e6c28b02e9907521a23f9d7a77d4e8103937eef59aa227c93f"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/RegistryPolRecoveryReconcilerContracts.cs",
+      "sha256": "ee87230ee683b52ac8670361d1a33c878aac9230c9838817e751a27f677c7bba"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/RegistryPolRecoverySnapshotInspectorContracts.cs",
+      "sha256": "69fd4d9fc854da6986a9057e5ca255aa346f3bcca918c9139f2128f1d3755208"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/RegistryPolSplitGenerationEvidenceContracts.cs",
+      "sha256": "7a866f23a7ff59383192e6a489e44d25a92bc29c0f6899ec6b8fa7a8664ac324"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/RegistryPolTransactionRehearsalContracts.cs",
+      "sha256": "9a2c9e18c5d1470b37a6cbaab35a6b7dc3846943b5292091221ae721eb09dd37"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/RegistryPolTransactionUntrustedCollectionContracts.cs",
+      "sha256": "178f7c0bd7aebf90c4cf36b12ca6e0d78213c7cf52aaa5e2c99cf5dc2ae29674"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/RegistryPolicyFuzzContracts.cs",
+      "sha256": "074c1dfc2724ef65d599e70116097566a21d7f6839a599067e563e3be0592c70"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/RegistryPolicyMalformedUnicodeContracts.cs",
+      "sha256": "815075698c1d442dfc270dfddbb7734c4ec858901de6ae8006b3b4c3e64292c5"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/RegistryScalarEmptyBoundaryContracts.cs",
+      "sha256": "42c123e86265cdffe479eb3353824b2c0d1396ee7b61a9041fb0d6ec4d6c7249"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/RegistrySelectionSnapshotContracts.cs",
+      "sha256": "8c5f8b6db45b6846d9a8568718101f1f4238911d4707e5789704ea524c357f13"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/ResetCatalogBoundedEnumerationContracts.cs",
+      "sha256": "5069b7603062a877cc3e35054adfba22e37321b5a09af9930c1b24a539e56429"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/ResetCatalogSnapshotContracts.cs",
+      "sha256": "99ff6d99195e53d6c69211f358376bbf70824094ed70b75e8c031bc745926860"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/ResetDefaultsHelpContracts.cs",
+      "sha256": "eb8e7dcb08c7182931b56de57f495bb0202d4e1b6d9945b156a123216e8352fb"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/Rev005QualificationBoundaryContracts.cs",
+      "sha256": "afc4aba9c39b3144ddb78f0247b20b48b1942ecaadfa542c8dc69569249a5bf8"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/RuleHelpExplicitNullContracts.cs",
+      "sha256": "cd469c78b8ea13a8c09958e196c57dce18ab8963e6893f0ab7eb137343de2355"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/RuleHelpParserAdversarialContracts.cs",
+      "sha256": "74eb5fa5738fd51499d3ec1d5eb6f3985c041872ad617913795d4692954cacad"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/RuleQualificationFailClosedAdversarialContracts.cs",
+      "sha256": "b7737072649127742e69c8e4c8992a7cac522c2c617e7c0a594ef303685bf241"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/SecurityEvidenceAdmissionContracts.cs",
+      "sha256": "bc3e74a4264b2f6ec69272e1800fc62479aa838545e4e017de712192962f2a49"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/SecurityExportCatalogSnapshotContracts.cs",
+      "sha256": "ee632b1c76b745708b0366d7cd9649b2200446b8fbaecd329b5a59839a3080b9"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/SecurityPolicyCatalogAdmissionContracts.cs",
+      "sha256": "dc2a4699a881b44b2398eed5efd4aa14686a3ca1e572d3a34505bfcaafafe3dc"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/SecurityRightsIteratorBoundaryContracts.cs",
+      "sha256": "29ac87ffc95ef996305d03953f177a7f9746bdd8e0cb0c3a417e0e7b73018804"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/SelectionBoundedInputContracts.cs",
+      "sha256": "e39007a7c056370cd2c66ac0b97b44e571ff8f55ae0aa75bb87d1da70f6ec7fd"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/SelectionPreviewAdversarialContracts.cs",
+      "sha256": "ff98c245d9011986d2e12bef49c023e8c8a3d558da1423903d801f82a2eacb6a"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/SelectionPreviewMalformedAdmissionContracts.cs",
+      "sha256": "1f73e32c981d94505d7aefd28f9cdbf14facf6cfa9b55570101be8a69b89c77b"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/SelectionReconciliationAdversarialContracts.cs",
+      "sha256": "9cb7ca0d7258dd89b4f33a3b79490e584a308a14bb844b3492e5cabfc108836c"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/SelectionScopeSnapshotContracts.cs",
+      "sha256": "1784c71ea171d025b30711bbf4ebe7d2d7db293b8709e5e271dcef3a71f552e3"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/UntrustedCollectionNullEntryContracts.cs",
+      "sha256": "d6fdfaceaa64f3a019e140742854aabeb12e71a9dcc9b8c4a421b721e614827e"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/UserBoundPreferenceEnvelopeContracts.cs",
+      "sha256": "546011983271ec5c561adb01b012c2eb4d76cd40a85c2052e99b33845555e1cf"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/UserPreferenceArtifactAclAdmissionContracts.cs",
+      "sha256": "12f27e34239b011cffae9ded7c4e51593f6e6cf93809d60f30feb343fb7324c8"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/UserPreferenceDirectoryAclAdmissionContracts.cs",
+      "sha256": "7449f09dd960d8b69d47977c79e2672cec3b2508e7abb621d0b0665a4ebda6e9"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/UserPreferenceKnownFolderAdmissionContracts.cs",
+      "sha256": "7782d29c77228e2c35e7b9caea1778dd46616d55da7f8cd16e06598adf0ec229"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/UserPreferenceStorageReadinessContracts.cs",
+      "sha256": "837d8d8447a76b894eda4db40b6f64162b2cc3442451280df932e464fa1d84fb"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Framework.Tests/packages.lock.json",
+      "sha256": "727f8c39092b1a46c51f19c09e6ed58bcf6eef134ff98533631ff24bf5658f91"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Persistence.Checks/AnchoredStoreChecks.cs",
+      "sha256": "2e4cf484882bd08b11dfa1b05ed1aee6f983e4b74471736afa8c8bb5422dd984"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Persistence.Checks/AuthenticatedJournalChecks.cs",
+      "sha256": "d28c747a1ebc5367d5f3f60011b30e07253d2cf3db53d9ba928a6c75ed7efc93"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Persistence.Checks/ComplexPriorChecks.cs",
+      "sha256": "a46af538ab6806d1ed29444721fc124f4dc1de51b38a6de107a5db670b1618d2"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Persistence.Checks/ExploitXmlChecks.cs",
+      "sha256": "e8f55309e45e613ac10c9e4527294363746b7731bfc477054a71f9fb89ae4f96"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Persistence.Checks/Hardening.Persistence.Checks.csproj",
+      "sha256": "ac65873cedaf8cedc1ea30fcda536466fd63051b4355b488326a9a8973cd07ea"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Persistence.Checks/JournalAnchorChecks.cs",
+      "sha256": "b4a6762a1c689af5484f0e418830b42ab11a0e75b5923b688f91e8b068b2bbff"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Persistence.Checks/JournalChecks.cs",
+      "sha256": "659a0b538394788eb071cf8522b29c1db309f3b4283d25946ae3c71916bde297"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Persistence.Checks/JournalCodecChecks.cs",
+      "sha256": "ba76675c2f475c1fcb5e8a6cc41b7fcdb1d1304e5b892bc79ae95162cce79343"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Persistence.Checks/JournalProcessChecks.cs",
+      "sha256": "7010d1edc433018ddd08342eece48f0a5504bc638f7561929a47464ae5482a6e"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Persistence.Checks/JournalStoreChecks.cs",
+      "sha256": "dda7c996772aa505a3e6a29f7416bab2bdd9d536688c2fc5ade82624dcba9467"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Persistence.Checks/JournalThreadChecks.cs",
+      "sha256": "072225813cd2c9dc86d0a5a63ab82bbddf99b39af463c1e135364317d3dd7519"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Persistence.Checks/Messages.resx",
+      "sha256": "9f35d04bd282939fad521038e91f4f87ed4fbb9cd9beb9ae2ba73191f2ae52a0"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Persistence.Checks/PriorReportChecks.cs",
+      "sha256": "508b9b2dfab23b12533518b07280f010c7df969dda0d2146815272c0c599a566"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Persistence.Checks/Program.cs",
+      "sha256": "ed345551960a4cadfac4fb7ba6b619b2b61689b87b193b42a2bf7b06ab8a3950"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Persistence.Checks/RecoveryAssessmentChecks.cs",
+      "sha256": "cc16f389172df9312fe73f740002ca0a60d230da58923e5865233a2ed27ae00b"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Persistence.Checks/RegistryPriorChecks.cs",
+      "sha256": "c9bd7ab55018dad247b2e2689a90ed2570ab0e8889b308600bb68f95b10005a1"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Persistence.Checks/ScalarPriorChecks.cs",
+      "sha256": "0d275d86bf6ca7da728e7917c050d7da213e06648d2ab7923c2e3c6403871b58"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Persistence.Checks/TypedSnapshotChecks.cs",
+      "sha256": "701983caeaf592cfb85a2827b0854411551102b21474fb24b7f8164f0ed9a14e"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Persistence.Checks/packages.lock.json",
+      "sha256": "e225d4198e11aebcf0ad7b1d753f274f7b9f2476c5039297a6fcaf0caaf6daea"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Qualification/Hardening.Qualification.csproj",
+      "sha256": "7bfdc4a20a1bb600f4317c2b96a059bfa83edb9fb4f476ea18e16a65b4586944"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Qualification/NativeContracts.cs",
+      "sha256": "fb9f7e0c6e1f37688dac2131d6228fd5224a5d8f019e7a38a6f7e99d0273fdaa"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Qualification/PresetOracleProperties.cs",
+      "sha256": "2c75105bcd3b51841f33ac05ed623edad2283bf6953dce9c83724766fed2e8dc"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Qualification/packages.lock.json",
+      "sha256": "57840ee7dca15b7bd4f4b10fd17680bf8e696c930048250af55f9966649ace8f"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Windows.Checks/AclInspectionChecks.cs",
+      "sha256": "9caaf55cd5fc18af5f9b8cdf800878c30920901ab02993104895a1d1c8b5b9a9"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Windows.Checks/ApplicationControlInventoryChecks.cs",
+      "sha256": "67ce76a0b10844d857a9cfb1cf24eab311cd40c3daf027979b97bb8915b9d8ff"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Windows.Checks/AuditHostsChecks.cs",
+      "sha256": "e85715759cfde9a02685619a6b13768bfbf748193214d4a0421161b19107f5e7"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Windows.Checks/AuditReportChecks.cs",
+      "sha256": "5cad0206e23772a1914a8f021bcefac6ce3f9294dca675e1f977776adb5b5326"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Windows.Checks/DirectoryPinChecks.cs",
+      "sha256": "7530d36eb8c0f8ff94afe2026fe697522096b79f7f8a35a7a6e56e0c051d715b"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Windows.Checks/GuestAccountChecks.cs",
+      "sha256": "944ac24af2fc818d7cb8547d1076f7b86d315eeb037c61f93994093009a34c6b"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Windows.Checks/HandleFileChecks.cs",
+      "sha256": "8c0977b5ed2f1c2de0d5b35735e7ed2202e9251152949012ec2d6c40db8b9d81"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Windows.Checks/Hardening.Windows.Checks.csproj",
+      "sha256": "39460761d36bbb37df292d16ea23aa45874e0176f6c6840712a8d5899d0cb55f"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Windows.Checks/JournalKeyChecks.cs",
+      "sha256": "00ff0395ed434701b1483dc893a6218398334ed4931710d8346d9007822ba297"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Windows.Checks/LocalFeatureChecks.cs",
+      "sha256": "12f2b8b1e4951ce8b34dc54cc92ebed98380bad0b2db849596d045aa93f2d84f"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Windows.Checks/Messages.resx",
+      "sha256": "4a23aac432c1d6f8ab83bff7b6600a28aaf641d7acc22819c2414876f7d223da"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Windows.Checks/PolicyChecks.cs",
+      "sha256": "589275f00241b96e795a85b72dc595d84a0c834040029823a9600f6071dc6014"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Windows.Checks/PreferenceCrashProcessChecks.cs",
+      "sha256": "147c66c0e7613c5f45b32da4f87beb8617e7f06f61b4d81c484d2c2376f149c1"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Windows.Checks/Program.cs",
+      "sha256": "07f67758bdac6b4c2810258556772c545b1e4fa294be62faee7cb06c75a70826"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Windows.Checks/ReadComparison.cs",
+      "sha256": "f81fe0b788730532718387fd86f958588a134b87b466299d042f2d9cd82a03cb"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Windows.Checks/ReadinessProbeChecks.cs",
+      "sha256": "edf6437c2c6f78d9d66f150d488ec537aff5ab6660dbc8b9133e67c1a2ae4721"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Windows.Checks/SecurityChecks.cs",
+      "sha256": "1af1d5c5abd458c9dcf04c3e9f3b07bf4ad6a3c7061d240097151d98f8fdbb92"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Windows.Checks/SecurityExportChecks.cs",
+      "sha256": "087c6267ac3c0e671c1fac9f86c0f3883b9f3b9d627f8afd5e6d47d545cdd817"
+    },
+    {
+      "path": "NativeDotNet/tests/Hardening.Windows.Checks/packages.lock.json",
+      "sha256": "a982625e4dbe105f463c2ce1f29bf3ec9036ee1e4769d9ccd9f065577f91b389"
+    },
+    {
+      "path": "README_NOT_PRODUCTION.txt",
+      "sha256": "3957391a1c3ab6f8df1fef17b417cd532636f01eb58a81d666f45bcfe62c268d"
+    }
+  ],
+  "source_patch_parent_sha256": "5f4beb0aeb5246ab5ef4dcc73d978765c141d5232b70326b9a0533662d78d55c",
+  "source_patch_scope": "GUI import and compiled WPF self-check only; all other product and project source byte-identical",
+  "upstream_AppIdPolicy_XSD_sha256": "6cf0ab6bc07f22d2643eff6e5d7ad03348a930984516e02ad838bcf4bf08cade"
+}
