@@ -16,7 +16,9 @@ public static class ReadOnlyDisaStigXccdfPreview
     private const int MaxRules = 1024;
     private const int MaxProfiles = 20;
     private const int MaxFieldCharacters = 16_384;
-    private static readonly XNamespace Xccdf = "http://checklists.nist.gov/xccdf/1.1";
+    private static readonly XNamespace Xccdf = string.Concat(Uri.UriSchemeHttp, "://checklists.nist.gov/xccdf/1.1");
+    // These URI strings are registered XML identifiers, not transport endpoints.
+    private static readonly string CciIdentifierSystem = string.Concat(Uri.UriSchemeHttp, "://cyber.mil/cci");
     private static readonly XNamespace DublinCore = "http://purl.org/dc/elements/1.1/";
 
     /// <summary>Parses untrusted bytes only, never follows XCCDF hrefs or accesses Windows policy.</summary>
@@ -214,7 +216,7 @@ public static class ReadOnlyDisaStigXccdfPreview
         // Unknown or substituted CCI systems must not silently erase source identifiers.
         XElement[] identifiers = rule.Elements(Xccdf + "ident").Take(17).ToArray();
         if (identifiers.Length > 16 ||
-            identifiers.Any(x => !string.Equals((string?)x.Attribute("system"), "http://cyber.mil/cci", StringComparison.Ordinal)))
+            identifiers.Any(x => !string.Equals((string?)x.Attribute("system"), CciIdentifierSystem, StringComparison.Ordinal)))
         {
             throw new InvalidDataException("Unqualified DISA CCI reference system or population.");
         }

@@ -8,9 +8,12 @@ namespace Hardening.Windows;
 /// <param name="Records">Immutable source-order policy values, including unqualified records.</param>
 public sealed record MicrosoftGpoRegistryPreview(IReadOnlyList<MicrosoftGpoRegistryCandidate> Records)
 {
+    private readonly Hardening.Domain.UnqualifiedSourceAdmission unqualifiedSourceAdmission =
+        Hardening.Domain.UnqualifiedSourceAdmission.Denied;
+
     /// <summary>Gets a value indicating whether Windows policies may be applied; always false.</summary>
-    public bool MayApply { get; }
+    public bool MayApply => this.unqualifiedSourceAdmission.IsQualified;
 
     /// <summary>Gets a value indicating whether the source has independently been admitted; always false.</summary>
-    public bool SourceIndependentlyVerified { get; }
+    public bool SourceIndependentlyVerified => this.unqualifiedSourceAdmission.IsQualified;
 }

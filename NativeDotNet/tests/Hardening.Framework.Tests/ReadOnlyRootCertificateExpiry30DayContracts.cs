@@ -29,7 +29,10 @@ public sealed class ReadOnlyRootCertificateExpiry30DayContracts
             [Moment.AddDays(daysFromNow)], Moment);
         Assert.Contains("total=1", summary, StringComparison.Ordinal);
         Assert.Contains(
-            "expiring-within-30-days=" + (withinWindow ? "1" : "0"), summary, StringComparison.Ordinal);
+            "expiring-within-30-days=" + (withinWindow ?"1" :"0" ),
+            summary,
+            StringComparison.Ordinal
+        );
         Assert.Contains("expiry counts, not trust, revocation or compliance", summary, StringComparison.Ordinal);
     }
 
@@ -65,27 +68,35 @@ public sealed class ReadOnlyRootCertificateExpiry30DayContracts
     [Fact]
     public void UnrepresentableReportingHorizonFailsClosed()
     {
-        Assert.Contains("Unknown",
+        Assert.Contains(
+            "Unknown",
             ReadOnlyExploitCertificateObservations.SummarizeCertificateExpiries(OneMoment, DateTimeOffset.MaxValue),
-            StringComparison.Ordinal);
+            StringComparison.Ordinal
+        );
 
         // UTC is still inside the prior horizon but local date + offset cannot add 30 days.
         DateTimeOffset offsetLimit = new(9999, 12, 2, 0, 0, 0, TimeSpan.FromHours(14));
-        Assert.Contains("Unknown",
+        Assert.Contains(
+            "Unknown",
             ReadOnlyExploitCertificateObservations.SummarizeCertificateExpiries(OneMoment, offsetLimit),
-            StringComparison.Ordinal);
+            StringComparison.Ordinal
+        );
 
-        Assert.Contains("Unknown",
-            ReadOnlyExploitCertificateObservations.SummarizeCertificateExpiries(
-                OneMoment, DateTimeOffset.MaxValue.AddDays(-29)), StringComparison.Ordinal);
-        Assert.Contains("Unknown",
-            ReadOnlyExploitCertificateObservations.SummarizeCertificateExpiries(
-                OneMoment, new DateTimeOffset(1899, 12, 31, 0, 0, 0, TimeSpan.Zero)),
-            StringComparison.Ordinal);
-        Assert.Contains("Unknown",
-            ReadOnlyExploitCertificateObservations.SummarizeCertificateExpiries(
-                [new DateTimeOffset(1899, 12, 31, 0, 0, 0, TimeSpan.Zero)], Moment),
-            StringComparison.Ordinal);
+        Assert.Contains(
+            "Unknown",
+            ReadOnlyExploitCertificateObservations.SummarizeCertificateExpiries( OneMoment, DateTimeOffset.MaxValue.AddDays(-29)),
+            StringComparison.Ordinal
+        );
+        Assert.Contains(
+            "Unknown",
+            ReadOnlyExploitCertificateObservations.SummarizeCertificateExpiries( OneMoment, new DateTimeOffset(1899, 12, 31, 0, 0, 0, TimeSpan.Zero)),
+            StringComparison.Ordinal
+        );
+        Assert.Contains(
+            "Unknown",
+            ReadOnlyExploitCertificateObservations.SummarizeCertificateExpiries( [new DateTimeOffset(1899, 12, 31, 0, 0, 0, TimeSpan.Zero)], Moment),
+            StringComparison.Ordinal
+        );
     }
 
     /// <summary>Large but admitted, anonymous populations stay bounded and non-authorizing.</summary>
@@ -105,17 +116,25 @@ public sealed class ReadOnlyRootCertificateExpiry30DayContracts
     [Fact]
     public void UnqualifiedCertificateSetsRemainUnknown()
     {
-        Assert.Contains("Unknown",
+        Assert.Contains(
+            "Unknown",
             ReadOnlyExploitCertificateObservations.SummarizeCertificateExpiries(null, Moment),
-            StringComparison.Ordinal);
-        Assert.Contains("Unknown",
+            StringComparison.Ordinal
+        );
+        Assert.Contains(
+            "Unknown",
             ReadOnlyExploitCertificateObservations.SummarizeCertificateExpiries([], Moment),
-            StringComparison.Ordinal);
-        Assert.Contains("Unknown",
+            StringComparison.Ordinal
+        );
+        Assert.Contains(
+            "Unknown",
             ReadOnlyExploitCertificateObservations.SummarizeCertificateExpiries(OneMissingExpiry, Moment),
-            StringComparison.Ordinal);
-        Assert.Contains("Unknown",
-            ReadOnlyExploitCertificateObservations.SummarizeCertificateExpiries(
-                Enumerable.Repeat<DateTimeOffset?>(Moment, 4097), Moment), StringComparison.Ordinal);
+            StringComparison.Ordinal
+        );
+        Assert.Contains(
+            "Unknown",
+            ReadOnlyExploitCertificateObservations.SummarizeCertificateExpiries( Enumerable.Repeat<DateTimeOffset?>(Moment, 4097), Moment),
+            StringComparison.Ordinal
+        );
     }
 }

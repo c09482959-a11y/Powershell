@@ -9,15 +9,18 @@ namespace Hardening.Windows;
 /// <param name="CollectionModesChanged">Whether copied collection presence or requested mode differs.</param>
 public sealed record AppLockerRuleDeltaPreview(IReadOnlyList<AppLockerRuleDeltaRow> Rows, bool CollectionModesChanged)
 {
+    private readonly Hardening.Domain.UnqualifiedSourceAdmission unqualifiedSourceAdmission =
+        Hardening.Domain.UnqualifiedSourceAdmission.Denied;
+
     /// <summary>Gets a value indicating whether this comparison authorizes policy modification; always false.</summary>
-    public bool MayApply { get; }
+    public bool MayApply => this.unqualifiedSourceAdmission.IsQualified;
 
     /// <summary>Gets a value indicating whether source provenance was independently verified; always false.</summary>
-    public bool SourceIndependentlyVerified { get; }
+    public bool SourceIndependentlyVerified => this.unqualifiedSourceAdmission.IsQualified;
 
     /// <summary>Gets a value indicating whether installed enforcement state was established; always false.</summary>
-    public bool EffectiveEnforcementKnown { get; }
+    public bool EffectiveEnforcementKnown => this.unqualifiedSourceAdmission.IsQualified;
 
     /// <summary>Gets a value indicating whether opaque rule conditions were interpreted; always false.</summary>
-    public bool RuleSemanticsFullyCompared { get; }
+    public bool RuleSemanticsFullyCompared => this.unqualifiedSourceAdmission.IsQualified;
 }

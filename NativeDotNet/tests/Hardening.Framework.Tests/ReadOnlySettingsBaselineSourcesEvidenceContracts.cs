@@ -26,10 +26,16 @@ public sealed class ReadOnlySettingsBaselineSourcesEvidenceContracts
     {
         var original = Catalog.LoadEmbedded();
         var result = ReadOnlySettingsBaselineSourcesEvidence.Read(original);
-        Assert.Contains("Original recorded page references=" +
-            original.Count(x => !string.IsNullOrWhiteSpace(x.Page)), result[2], StringComparison.Ordinal);
-        Assert.Contains("optional source references=" +
-            original.Count(x => !string.IsNullOrWhiteSpace(x.Reference)), result[2], StringComparison.Ordinal);
+        Assert.Contains(
+            "Original recorded page references=" + original.Count(x => !string.IsNullOrWhiteSpace(x.Page)),
+            result[2],
+            StringComparison.Ordinal
+        );
+        Assert.Contains(
+            "optional source references=" + original.Count(x => !string.IsNullOrWhiteSpace(x.Reference)),
+            result[2],
+            StringComparison.Ordinal
+        );
         Assert.Contains("do not authenticate publisher", result[2], StringComparison.Ordinal);
     }
 

@@ -27,8 +27,11 @@ public sealed class ReadOnlyNativeAboutEvidenceContracts
     {
         string expected = Assembly.GetEntryAssembly()?.GetName().Version?.ToString() ??
             "Unknown (assembly version unavailable)";
-        Assert.Contains("assembly version=" + expected,
-            ReadOnlyNativeAboutEvidence.Read(Catalog.LoadEmbedded())[0], StringComparison.Ordinal);
+        Assert.Contains(
+            "assembly version=" + expected,
+            ReadOnlyNativeAboutEvidence.Read(Catalog.LoadEmbedded())[0],
+            StringComparison.Ordinal
+        );
     }
 
     /// <summary>Process architecture comes from the actual running process.</summary>

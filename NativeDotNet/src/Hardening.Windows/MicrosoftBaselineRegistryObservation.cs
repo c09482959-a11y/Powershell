@@ -20,6 +20,9 @@ public sealed record MicrosoftBaselineRegistryObservation(
     int WindowsBuild,
     IReadOnlyList<MicrosoftBaselineRegistryObservationRow> Rows)
 {
+    private readonly Hardening.Domain.UnqualifiedSourceAdmission unqualifiedSourceAdmission =
+        Hardening.Domain.UnqualifiedSourceAdmission.Denied;
+
     /// <summary>Gets immutable, original source candidate matches; not compliance.</summary>
     public int MatchingUnapprovedSourceValues =>
         this.Rows.Count(x => string.Equals(x.Status, "ObservedMatchesUnapprovedSourceCandidate", StringComparison.Ordinal));
@@ -35,11 +38,11 @@ public sealed record MicrosoftBaselineRegistryObservation(
     public int UnreadableValues => this.Rows.Count(x => string.Equals(x.Status, "ObservedUnknown", StringComparison.Ordinal));
 
     /// <summary>Gets a value indicating whether MayApply is true; Even byte-equal registry values do not grant Apply or Reset authority.</summary>
-    public bool MayApply { get; }
+    public bool MayApply => this.unqualifiedSourceAdmission.IsQualified;
 
     /// <summary>Gets a value indicating whether EffectiveHostComplianceMeasured is true; Current registry state alone is not resultant/effective-policy compliance.</summary>
-    public bool EffectiveHostComplianceMeasured { get; }
+    public bool EffectiveHostComplianceMeasured => this.unqualifiedSourceAdmission.IsQualified;
 
     /// <summary>Gets a value indicating whether BaselinePublisherIndependentlyVerified is true; An expected SHA-256 is not authentic Microsoft publisher attestation.</summary>
-    public bool BaselinePublisherIndependentlyVerified { get; }
+    public bool BaselinePublisherIndependentlyVerified => this.unqualifiedSourceAdmission.IsQualified;
 }

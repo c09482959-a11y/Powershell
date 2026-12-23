@@ -23,6 +23,9 @@ internal sealed class ApplicationSettingsDraftWindow : Window
         "Storage", "Integrations", "Advanced", "About", "Help",
     ];
 
+    private readonly Hardening.Domain.UnqualifiedSourceAdmission unqualifiedSourceAdmission =
+        Hardening.Domain.UnqualifiedSourceAdmission.Denied;
+
     private readonly ApplicationPreferencePreview initial;
     private readonly IReadOnlyList<CatalogEntry> reportCatalog;
     private readonly ListBox categories = new();
@@ -193,7 +196,7 @@ internal sealed class ApplicationSettingsDraftWindow : Window
     internal string CryptoReviewStatus => this.cryptoResult.Text;
 
     /// <summary>Gets a value indicating whether persistent Save is enabled; this remains false by policy.</summary>
-    internal bool PersistentSaveEnabled { get; }
+    internal bool PersistentSaveEnabled => this.unqualifiedSourceAdmission.IsQualified;
 
     /// <summary>Gets Preview of preflight status; no filesystem writes or policy operations.</summary>
     internal string StorageReviewStatus => this.storageResult.Text;

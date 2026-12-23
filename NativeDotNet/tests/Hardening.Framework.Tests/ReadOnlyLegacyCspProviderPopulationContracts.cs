@@ -30,8 +30,11 @@ public sealed class ReadOnlyLegacyCspProviderPopulationContracts
             .Select(x => (string?)"Private-Provider-" + x.ToString(System.Globalization.CultureInfo.InvariantCulture))
             .ToArray();
         string summary = ReadOnlyExploitCertificateObservations.SummarizeLegacyCspNames(providers);
-        Assert.Contains("Legacy CSP registered providers: " +
-            population.ToString(System.Globalization.CultureInfo.InvariantCulture), summary, StringComparison.Ordinal);
+        Assert.Contains(
+            "Legacy CSP registered providers: " + population.ToString(System.Globalization.CultureInfo.InvariantCulture),
+            summary,
+            StringComparison.Ordinal
+        );
         Assert.Contains("not CNG availability, usable keys, trust or compliance", summary, StringComparison.Ordinal);
         Assert.DoesNotContain("Private-Provider-", summary, StringComparison.Ordinal);
     }
@@ -40,13 +43,18 @@ public sealed class ReadOnlyLegacyCspProviderPopulationContracts
     [Fact]
     public void NullEmptyWhitespaceAndDuplicateKeysFailClosed()
     {
-        Assert.Contains("Unknown",
-            ReadOnlyExploitCertificateObservations.SummarizeLegacyCspNames(null), StringComparison.Ordinal);
+        Assert.Contains(
+            "Unknown",
+            ReadOnlyExploitCertificateObservations.SummarizeLegacyCspNames(null),
+            StringComparison.Ordinal
+        );
         foreach (string?[] invalid in new[] { MissingName, EmptyName, WhitespaceName, DuplicateNames })
         {
-            Assert.Contains("Unknown",
+            Assert.Contains(
+                "Unknown",
                 ReadOnlyExploitCertificateObservations.SummarizeLegacyCspNames(invalid),
-                StringComparison.Ordinal);
+                StringComparison.Ordinal
+            );
         }
     }
 
@@ -56,31 +64,48 @@ public sealed class ReadOnlyLegacyCspProviderPopulationContracts
     {
         string?[] many = Enumerable.Range(0, 257).Select(i => (string?)"Csp-" + i.ToString(
             System.Globalization.CultureInfo.InvariantCulture)).ToArray();
-        Assert.Contains("Unknown", ReadOnlyExploitCertificateObservations.SummarizeLegacyCspNames(many),
-            StringComparison.Ordinal);
+        Assert.Contains(
+            "Unknown",
+            ReadOnlyExploitCertificateObservations.SummarizeLegacyCspNames(many),
+            StringComparison.Ordinal
+        );
     }
 
     /// <summary>Unreasonably long or path-like registry names cannot enter aggregate evidence.</summary>
     [Fact]
     public void MalformedRegistryNamesFailClosed()
     {
-        Assert.Contains("Unknown", ReadOnlyExploitCertificateObservations.SummarizeLegacyCspNames(
-            [new string('x', 257)]), StringComparison.Ordinal);
-        Assert.Contains("Unknown", ReadOnlyExploitCertificateObservations.SummarizeLegacyCspNames(PathName),
-            StringComparison.Ordinal);
-        Assert.Contains("Unknown", ReadOnlyExploitCertificateObservations.SummarizeLegacyCspNames(SlashName),
-            StringComparison.Ordinal);
-        Assert.Contains("Unknown", ReadOnlyExploitCertificateObservations.SummarizeLegacyCspNames(ControlName),
-            StringComparison.Ordinal);
+        Assert.Contains(
+            "Unknown",
+            ReadOnlyExploitCertificateObservations.SummarizeLegacyCspNames( [new string('x', 257)]),
+            StringComparison.Ordinal
+        );
+        Assert.Contains(
+            "Unknown",
+            ReadOnlyExploitCertificateObservations.SummarizeLegacyCspNames(PathName),
+            StringComparison.Ordinal
+        );
+        Assert.Contains(
+            "Unknown",
+            ReadOnlyExploitCertificateObservations.SummarizeLegacyCspNames(SlashName),
+            StringComparison.Ordinal
+        );
+        Assert.Contains(
+            "Unknown",
+            ReadOnlyExploitCertificateObservations.SummarizeLegacyCspNames(ControlName),
+            StringComparison.Ordinal
+        );
     }
 
     /// <summary>Exceptions midway through a provider listing cannot yield a partial success count.</summary>
     [Fact]
     public void ProviderEnumerationExceptionFailsClosed()
     {
-        Assert.Contains("Unknown",
+        Assert.Contains(
+            "Unknown",
             ReadOnlyExploitCertificateObservations.SummarizeLegacyCspNames(FaultingProviders()),
-            StringComparison.Ordinal);
+            StringComparison.Ordinal
+        );
     }
 
     /// <summary>The actual UI route shows anonymous CSP status alongside the original certificate indicators.</summary>
@@ -102,8 +127,11 @@ public sealed class ReadOnlyLegacyCspProviderPopulationContracts
     [Fact]
     public void CaseInsensitiveDuplicateDetectionDoesNotExaggerateCount()
     {
-        Assert.Contains("Unknown", ReadOnlyExploitCertificateObservations.SummarizeLegacyCspNames(
-            ["CSP-A", "csp-a"]), StringComparison.Ordinal);
+        Assert.Contains(
+            "Unknown",
+            ReadOnlyExploitCertificateObservations.SummarizeLegacyCspNames( ["CSP-A","csp-a" ]),
+            StringComparison.Ordinal
+        );
     }
 
     private static IEnumerable<string?> FaultingProviders()

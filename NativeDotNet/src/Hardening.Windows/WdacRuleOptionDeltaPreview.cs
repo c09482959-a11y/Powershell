@@ -8,15 +8,18 @@ namespace Hardening.Windows;
 /// <param name="Rows">Bounded lexical option count differences.</param>
 public sealed record WdacRuleOptionDeltaPreview(IReadOnlyList<WdacRuleOptionDeltaRow> Rows)
 {
+    private readonly Hardening.Domain.UnqualifiedSourceAdmission unqualifiedSourceAdmission =
+        Hardening.Domain.UnqualifiedSourceAdmission.Denied;
+
     /// <summary>Gets a value indicating whether this comparison may deploy policy; always false.</summary>
-    public bool MayApply { get; }
+    public bool MayApply => this.unqualifiedSourceAdmission.IsQualified;
 
     /// <summary>Gets a value indicating whether source publisher provenance was proven; always false.</summary>
-    public bool SourceIndependentlyVerified { get; }
+    public bool SourceIndependentlyVerified => this.unqualifiedSourceAdmission.IsQualified;
 
     /// <summary>Gets a value indicating whether installed Windows policy was measured; always false.</summary>
-    public bool EffectiveEnforcementKnown { get; }
+    public bool EffectiveEnforcementKnown => this.unqualifiedSourceAdmission.IsQualified;
 
     /// <summary>Gets a value indicating whether WDAC rule semantics were fully compared; always false.</summary>
-    public bool RuleSemanticsFullyCompared { get; }
+    public bool RuleSemanticsFullyCompared => this.unqualifiedSourceAdmission.IsQualified;
 }

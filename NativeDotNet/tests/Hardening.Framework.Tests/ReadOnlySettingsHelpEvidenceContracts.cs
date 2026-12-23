@@ -27,8 +27,11 @@ public sealed class ReadOnlySettingsHelpEvidenceContracts
         RuleHelp help = RuleHelp.LoadEmbedded();
         Assert.Equal(342, help.Count);
         Assert.All(catalog, rule => Assert.NotNull(help.Find(rule.Id)));
-        Assert.Contains("Digest-verified original help articles=342",
-            ReadOnlySettingsHelpEvidence.Read(catalog)[1], StringComparison.Ordinal);
+        Assert.Contains(
+            "Digest-verified original help articles=342",
+            ReadOnlySettingsHelpEvidence.Read(catalog)[1],
+            StringComparison.Ordinal
+        );
     }
 
     /// <summary>Opening Help never turns informational text into a privileged compliance verdict.</summary>

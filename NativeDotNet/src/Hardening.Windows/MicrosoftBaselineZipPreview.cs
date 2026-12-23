@@ -17,15 +17,18 @@ public sealed record MicrosoftBaselineZipPreview(
     int UnclassifiedEntries,
     IReadOnlyList<MicrosoftBaselineZipSource> Sources)
 {
+    private readonly Hardening.Domain.UnqualifiedSourceAdmission unqualifiedSourceAdmission =
+        Hardening.Domain.UnqualifiedSourceAdmission.Denied;
+
     /// <summary>Gets a value indicating whether ClaimedHashMatched is true; Equal hash verifies caller's declared expected bytes, not publisher authenticity.</summary>
     public bool ClaimedHashMatched { get; } = true;
 
     /// <summary>Gets a value indicating whether SourceIndependentlyVerified is true; Hash equality does not independently verify publisher authenticity or applicability.</summary>
-    public bool SourceIndependentlyVerified { get; }
+    public bool SourceIndependentlyVerified => this.unqualifiedSourceAdmission.IsQualified;
 
     /// <summary>Gets a value indicating whether MayApply is true; No baseline ZIP inspection grants Apply/Reset authority.</summary>
-    public bool MayApply { get; }
+    public bool MayApply => this.unqualifiedSourceAdmission.IsQualified;
 
     /// <summary>Gets a value indicating whether EffectiveHostComplianceMeasured is true; Inspection of package source does not measure current/effective Windows policy.</summary>
-    public bool EffectiveHostComplianceMeasured { get; }
+    public bool EffectiveHostComplianceMeasured => this.unqualifiedSourceAdmission.IsQualified;
 }

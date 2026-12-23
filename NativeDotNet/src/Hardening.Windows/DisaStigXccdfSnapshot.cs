@@ -12,12 +12,15 @@ namespace Hardening.Windows;
 /// <param name="Profiles">Copied source-only Profiles value; not effective Windows policy or deployment authority.</param>
 public sealed record DisaStigXccdfSnapshot(string BenchmarkId, string Version, string? SourceStatusDate, IReadOnlyList<DisaStigSourceRule> Rules, IReadOnlyList<DisaStigSourceProfile> Profiles)
 {
+    private readonly Hardening.Domain.UnqualifiedSourceAdmission unqualifiedSourceAdmission =
+        Hardening.Domain.UnqualifiedSourceAdmission.Denied;
+
     /// <summary>Gets a value indicating whether copied DISA source authorizes policy deployment or modification; always false.</summary>
-    public bool MayApply { get; }
+    public bool MayApply => this.unqualifiedSourceAdmission.IsQualified;
 
     /// <summary>Gets a value indicating whether EffectiveEnforcementKnown is true; No copied-source reader establishes live enforcement.</summary>
-    public bool EffectiveEnforcementKnown { get; }
+    public bool EffectiveEnforcementKnown => this.unqualifiedSourceAdmission.IsQualified;
 
     /// <summary>Gets a value indicating whether SourceIndependentlyVerified is true; Source identity and official artifact checks must be independently verified.</summary>
-    public bool SourceIndependentlyVerified { get; }
+    public bool SourceIndependentlyVerified => this.unqualifiedSourceAdmission.IsQualified;
 }

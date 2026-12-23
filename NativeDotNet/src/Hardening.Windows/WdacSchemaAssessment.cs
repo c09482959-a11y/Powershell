@@ -14,12 +14,15 @@ namespace Hardening.Windows;
 public sealed record WdacSchemaAssessment(
     string XmlSha256, string XsdSha256, bool SourceConforms, int Errors, int Warnings)
 {
+    private readonly Hardening.Domain.UnqualifiedSourceAdmission unqualifiedSourceAdmission =
+        Hardening.Domain.UnqualifiedSourceAdmission.Denied;
+
     /// <summary>Gets a value indicating whether the inspected source authorizes policy changes; always false.</summary>
-    public bool MayApply { get; }
+    public bool MayApply => this.unqualifiedSourceAdmission.IsQualified;
 
     /// <summary>Gets a value indicating whether the copied source has authenticated publisher provenance; always false.</summary>
-    public bool SourceAuthenticated { get; }
+    public bool SourceAuthenticated => this.unqualifiedSourceAdmission.IsQualified;
 
     /// <summary>Gets a value indicating whether the effective host App Control policy has been determined; always false.</summary>
-    public bool EffectivePolicyKnown { get; }
+    public bool EffectivePolicyKnown => this.unqualifiedSourceAdmission.IsQualified;
 }

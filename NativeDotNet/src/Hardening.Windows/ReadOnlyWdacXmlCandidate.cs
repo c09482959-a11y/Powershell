@@ -15,14 +15,17 @@ namespace Hardening.Windows;
 /// <param name="RuleOptions">Number of source Rule Option nodes.</param>
 public sealed record ReadOnlyWdacXmlCandidate(string? PolicyId, string? BasePolicyId, string? Version, int AllowRules, int DenyRules, int FileAttributes, int Signers, int RuleOptions)
 {
+    private readonly Hardening.Domain.UnqualifiedSourceAdmission unqualifiedSourceAdmission =
+        Hardening.Domain.UnqualifiedSourceAdmission.Denied;
+
     /// <summary>Gets a value indicating whether copied WDAC source inspection authorizes policy deployment; always false.</summary>
-    public bool MayApply { get; }
+    public bool MayApply => this.unqualifiedSourceAdmission.IsQualified;
 
     /// <summary>Gets a value indicating whether SourceIndependentlyVerified is true; XML parsing does not establish the provenance of an external source.</summary>
-    public bool SourceIndependentlyVerified { get; }
+    public bool SourceIndependentlyVerified => this.unqualifiedSourceAdmission.IsQualified;
 
     /// <summary>Gets a value indicating whether EffectiveEnforcementKnown is true; Inspecting source does not determine effective enforcement.</summary>
-    public bool EffectiveEnforcementKnown { get; }
+    public bool EffectiveEnforcementKnown => this.unqualifiedSourceAdmission.IsQualified;
 
     /// <summary>Gets or initializes SourceFileRules; Bounded source-order WDAC file rule identities, without deployment or live-state authority.</summary>
     public IReadOnlyList<WdacFileRuleSourceEntry> SourceFileRules { get; init; } =

@@ -23,10 +23,16 @@ public sealed class ReadOnlyCertificateStoreCountGuardContracts
     {
         int? observed = ReadOnlyCertificateStoreCountGuard.TryReadCount(() => count);
         Assert.Equal(count, observed);
-        Assert.Contains("registered=" + count.ToString(System.Globalization.CultureInfo.InvariantCulture),
-            ReadOnlyExploitCertificateObservations.SummarizeIntermediateCaPopulation(observed), StringComparison.Ordinal);
-        Assert.Contains("registered=" + count.ToString(System.Globalization.CultureInfo.InvariantCulture),
-            ReadOnlyExploitCertificateObservations.SummarizeDisallowedCertificatePopulation(observed), StringComparison.Ordinal);
+        Assert.Contains(
+            "registered=" + count.ToString(System.Globalization.CultureInfo.InvariantCulture),
+            ReadOnlyExploitCertificateObservations.SummarizeIntermediateCaPopulation(observed),
+            StringComparison.Ordinal
+        );
+        Assert.Contains(
+            "registered=" + count.ToString(System.Globalization.CultureInfo.InvariantCulture),
+            ReadOnlyExploitCertificateObservations.SummarizeDisallowedCertificatePopulation(observed),
+            StringComparison.Ordinal
+        );
     }
 
     /// <summary>Negative and oversized values must never appear as success.</summary>

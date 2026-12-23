@@ -10,14 +10,17 @@ namespace Hardening.Windows;
 /// <param name="UnreviewedPolicyExtensions">Opaque top-level source extension containers.</param>
 public sealed record AppLockerXmlPreview(string SourceVersion, IReadOnlyList<AppLockerXmlCollectionPreview> Collections, int UnreviewedPolicyExtensions)
 {
+    private readonly Hardening.Domain.UnqualifiedSourceAdmission unqualifiedSourceAdmission =
+        Hardening.Domain.UnqualifiedSourceAdmission.Denied;
+
     /// <summary>Gets a value indicating whether copied AppLocker source authorizes policy deployment; always false.</summary>
-    public bool MayApply { get; }
+    public bool MayApply => this.unqualifiedSourceAdmission.IsQualified;
 
     /// <summary>Gets a value indicating whether EffectiveEnforcementKnown is true; No copied XML parser establishes effective policy enforcement.</summary>
-    public bool EffectiveEnforcementKnown { get; }
+    public bool EffectiveEnforcementKnown => this.unqualifiedSourceAdmission.IsQualified;
 
     /// <summary>Gets a value indicating whether SourceIndependentlyVerified is true; Source trust and signature are independent of XML structure.</summary>
-    public bool SourceIndependentlyVerified { get; }
+    public bool SourceIndependentlyVerified => this.unqualifiedSourceAdmission.IsQualified;
 
     /// <summary>Gets or initializes SourceRules; Bounded source-order copied rule identities; never applied or effective host rules.</summary>
     public IReadOnlyList<AppLockerXmlRuleSourceEntry> SourceRules { get; init; } =

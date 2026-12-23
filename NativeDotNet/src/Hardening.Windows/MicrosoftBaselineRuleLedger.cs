@@ -15,14 +15,17 @@ public sealed record MicrosoftBaselineRuleLedger(
     IReadOnlyList<MicrosoftBaselineZipSource> Files,
     IReadOnlyList<MicrosoftBaselineSourceRule> Rules)
 {
+    private readonly Hardening.Domain.UnqualifiedSourceAdmission unqualifiedSourceAdmission =
+        Hardening.Domain.UnqualifiedSourceAdmission.Denied;
+
     /// <summary>Gets a value indicating whether SourceIndependentlyVerified is true; Parsing and a matching expected hash cannot authenticate Microsoft's publisher.</summary>
-    public bool SourceIndependentlyVerified { get; }
+    public bool SourceIndependentlyVerified => this.unqualifiedSourceAdmission.IsQualified;
 
     /// <summary>Gets a value indicating whether MayApply is true; The typed ledger is not a host Apply/Reset transaction.</summary>
-    public bool MayApply { get; }
+    public bool MayApply => this.unqualifiedSourceAdmission.IsQualified;
 
     /// <summary>Gets a value indicating whether EffectiveHostComplianceMeasured is true; Copied baseline source records cannot determine effective host compliance.</summary>
-    public bool EffectiveHostComplianceMeasured { get; }
+    public bool EffectiveHostComplianceMeasured => this.unqualifiedSourceAdmission.IsQualified;
 
     /// <summary>Gets original INF headers retained as evidence, excluded from security-policy counts.</summary>
     public int SourceMetadataRecords => this.Rules.Count(x => x.IsSourceMetadata);

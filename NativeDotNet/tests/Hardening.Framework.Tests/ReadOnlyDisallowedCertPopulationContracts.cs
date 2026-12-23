@@ -19,8 +19,11 @@ public sealed class ReadOnlyDisallowedCertPopulationContracts
     public void BoundedDisallowedCountsStayAnonymousAndNonAuthorizing(int count)
     {
         string summary = ReadOnlyExploitCertificateObservations.SummarizeDisallowedCertificatePopulation(count);
-        Assert.Contains("registered=" + count.ToString(System.Globalization.CultureInfo.InvariantCulture),
-            summary, StringComparison.Ordinal);
+        Assert.Contains(
+            "registered=" + count.ToString(System.Globalization.CultureInfo.InvariantCulture),
+            summary,
+            StringComparison.Ordinal
+        );
         Assert.Contains("not effective rejection, trust, chain or compliance", summary, StringComparison.Ordinal);
         Assert.DoesNotContain("thumbprint", summary, StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotContain("Unknown", summary, StringComparison.Ordinal);

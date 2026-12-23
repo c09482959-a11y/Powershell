@@ -13,12 +13,15 @@ public sealed record MicrosoftBaselineRuleDelta(
     string CurrentArchiveSha256,
     IReadOnlyList<MicrosoftBaselineRuleDeltaRow> Rows)
 {
+    private readonly Hardening.Domain.UnqualifiedSourceAdmission unqualifiedSourceAdmission =
+        Hardening.Domain.UnqualifiedSourceAdmission.Denied;
+
     /// <summary>Gets a value indicating whether MayApply is true; Never a permission to change Windows security controls.</summary>
-    public bool MayApply { get; }
+    public bool MayApply => this.unqualifiedSourceAdmission.IsQualified;
 
     /// <summary>Gets a value indicating whether SourceIndependentlyVerified is true; A comparison of unverified copied sources cannot authorize a baseline.</summary>
-    public bool SourceIndependentlyVerified { get; }
+    public bool SourceIndependentlyVerified => this.unqualifiedSourceAdmission.IsQualified;
 
     /// <summary>Gets a value indicating whether EffectiveHostComplianceMeasured is true; The source delta does not observe the effective host policy state.</summary>
-    public bool EffectiveHostComplianceMeasured { get; }
+    public bool EffectiveHostComplianceMeasured => this.unqualifiedSourceAdmission.IsQualified;
 }

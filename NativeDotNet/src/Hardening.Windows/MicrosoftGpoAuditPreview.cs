@@ -8,9 +8,12 @@ namespace Hardening.Windows;
 /// <param name="Records">Bounded source-order audit rules.</param>
 public sealed record MicrosoftGpoAuditPreview(IReadOnlyList<MicrosoftGpoAuditCandidate> Records)
 {
+    private readonly Hardening.Domain.UnqualifiedSourceAdmission unqualifiedSourceAdmission =
+        Hardening.Domain.UnqualifiedSourceAdmission.Denied;
+
     /// <summary>Gets a value indicating whether SourceIndependentlyVerified is true; Gets immutable source admission state; never verified by parsing alone.</summary>
-    public bool SourceIndependentlyVerified { get; }
+    public bool SourceIndependentlyVerified => this.unqualifiedSourceAdmission.IsQualified;
 
     /// <summary>Gets a value indicating whether MayApply is true; Gets immutable authority state; audit import cannot apply policy.</summary>
-    public bool MayApply { get; }
+    public bool MayApply => this.unqualifiedSourceAdmission.IsQualified;
 }
