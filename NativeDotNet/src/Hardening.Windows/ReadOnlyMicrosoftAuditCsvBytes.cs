@@ -24,15 +24,15 @@ public static class ReadOnlyMicrosoftAuditCsvBytes
 
         ReadOnlySpan<byte> bytes = copied.Span;
         string text;
-        if (bytes.StartsWith(new byte[] { 0xEF, 0xBB, 0xBF }))
+        if (bytes.Length >= 3 && bytes[0] == 0xEF && bytes[1] == 0xBB && bytes[2] == 0xBF)
         {
             text = new UTF8Encoding(false, true).GetString(bytes[3..]);
         }
-        else if (bytes.StartsWith(new byte[] { 0xFF, 0xFE }))
+        else if (bytes.Length >= 2 && bytes[0] == 0xFF && bytes[1] == 0xFE)
         {
             text = new UnicodeEncoding(false, false, true).GetString(bytes[2..]);
         }
-        else if (bytes.StartsWith(new byte[] { 0xFE, 0xFF }))
+        else if (bytes.Length >= 2 && bytes[0] == 0xFE && bytes[1] == 0xFF)
         {
             text = new UnicodeEncoding(true, false, true).GetString(bytes[2..]);
         }

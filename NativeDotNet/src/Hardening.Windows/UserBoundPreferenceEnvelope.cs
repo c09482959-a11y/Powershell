@@ -27,7 +27,7 @@ public static class UserBoundPreferenceEnvelope
     private const int TagLength = 16;
     private const int NonceLength = 12;
     private const byte Version = 1;
-    private static readonly byte[] Magic = "HPF1"u8.ToArray();
+    private static readonly byte[] Magic = Encoding.ASCII.GetBytes("HPF1");
     private static readonly UTF8Encoding StrictUtf8 = new(false, true);
 
     /// <summary>Protects a validated draft for the current Windows DPAPI user only; no persistence.</summary>

@@ -543,18 +543,43 @@ def compose_ilverify_references(runtime, desktop, assemblies, pinned):
     return refs
 
 
+def resolve_ilverify_product_assembly_graph(native_root):
+    """Pin all five native managed product identities for the three ILVerify targets."""
+    exact = (
+        ("Hardening.Domain", "Hardening.Domain.dll"),
+        ("Hardening.Windows", "Hardening.Windows.dll"),
+        ("Hardening.Desktop", "WindowsSecurityHardening.Preview.dll"),
+        ("Hardening.Application", "Hardening.Application.dll"),
+        ("Hardening.Persistence", "Hardening.Persistence.dll"),
+    )
+    root = native_root.resolve(strict=True)
+    resolved = []
+    for project, filename in exact:
+        directory = native_root / "src" / project / "bin/Release"
+        matches = sorted(directory.rglob(filename)) if directory.is_dir() else []
+        if len(matches) != 1:
+            raise RuntimeError("ILVerify product dependency missing or ambiguous: " + project)
+        path = matches[0].resolve(strict=True)
+        if not path.is_relative_to(root):
+            raise RuntimeError("ILVerify product dependency escaped source root: " + project)
+        if any(path == other for other in resolved):
+            raise RuntimeError("Duplicate ILVerify product assembly path: " + project)
+        resolved.append(path)
+    return resolved[:3], resolved[3:]
+
+
 def verify_il():
     verify = tool("dotnet-ilverify", "10.0.16", "ilverify")
     # Inspect managed domain, Windows and WPF assemblies with real runtime references.
     dotnet = Path(os.environ.get("DOTNET_ROOT", r"C:\Program Files\dotnet"))
     runtime = sorted((dotnet / "shared/Microsoft.NETCore.App").glob("10.0.*"), key=lambda p: tuple(map(int,p.name.split("."))))[-1]
     desktop = sorted((dotnet / "shared/Microsoft.WindowsDesktop.App").glob("10.0.*"), key=lambda p: tuple(map(int,p.name.split("."))))[-1]
-    assemblies = [next((ROOT / "src" / n / "bin/Release").rglob(n+".dll")) for n in ("Hardening.Domain","Hardening.Windows")]
-    assemblies.append(next((ROOT / "src/Hardening.Desktop/bin/Release").rglob("WindowsSecurityHardening.Preview.dll")))
+    assemblies, dependent_assemblies = resolve_ilverify_product_assembly_graph(ROOT)
     package_root = Path(os.environ.get("NUGET_PACKAGES") or (Path.home() / ".nuget/packages"))
     pinned_references = locked_windows_ilverify_references(ROOT, package_root)
     refs = compose_ilverify_references(
-        runtime.glob("*.dll"), desktop.glob("*.dll"), assemblies, pinned_references
+        runtime.glob("*.dll"), desktop.glob("*.dll"),
+        [*assemblies, *dependent_assemblies], pinned_references
     )
     for assembly in assemblies:
         args = []
