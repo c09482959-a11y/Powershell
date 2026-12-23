@@ -93,8 +93,7 @@ public sealed class ReadOnlyMicrosoftBaselineRuleLedgerContracts
     {
         string inf = "[Unicode]\r\nUnicode=yes\r\n" +
             "[Version]\r\nsignature=\"$CHICAGO$\"\r\nRevision=1\r\n";
-        byte[] bytes = [.. Encoding.Unicode.GetPreamble(),
-            .. Encoding.Unicode.GetBytes(inf)];
+        byte[] bytes = [.. Encoding.Unicode.GetPreamble(), .. Encoding.Unicode.GetBytes(inf)];
         string a = Gpo("A") +
             "/DomainSysvol/GPO/Machine/microsoft/windows nt/SecEdit/GptTmpl.inf";
         string b = Gpo("B") +
