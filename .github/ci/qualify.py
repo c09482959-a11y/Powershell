@@ -602,18 +602,18 @@ def concurrency():
 
 def benchmarks():
     base = prepare_baseline()
-    harness = "tests/Hardening.Benchmarks"
-    runner = "tests/Hardening.Benchmarks.Runner"
-    # Refresh the baseline's benchmark harness so an obsolete top-level
-    # executable Program.cs cannot turn the benchmark library into an app.
-    obsolete_program = base / harness / "Program.cs"
-    if obsolete_program.exists():
-        obsolete_program.unlink()
-    for directory in (harness, runner):
+    # Reuse only the executable runner and read-only workload library
+    # actually present in this admitted source tree.
+    workloads = "tests/Hardening.BenchmarkWorkloads"
+    runner = "tests/Hardening.Benchmarks"
+    for directory in (workloads, runner):
         shutil.copytree(ROOT / directory, base / directory, dirs_exist_ok=True,
                         ignore=shutil.ignore_patterns("bin", "obj", "BenchmarkDotNet.Artifacts"))
     for name, path in (("reference", base), ("candidate", ROOT)):
-        project = path / runner / "Hardening.Benchmarks.Runner.csproj"
+        project = path / runner / "Hardening.Benchmarks.csproj"
+        workload = path / workloads / "Hardening.BenchmarkWorkloads.csproj"
+        if not project.is_file() or not workload.is_file() or not (path / runner / "Program.cs").is_file():
+            raise RuntimeError("Missing pinned native BenchmarkDotNet runner or workload source")
         run("dotnet", "restore", project, "-p:RestoreLockedMode=false" if name == "reference" else "--locked-mode", cwd=path)
         run("dotnet", "run", "--project", project, "-c", "Release", "--no-restore", "--", "--filter", "*",
             "--job", "short", "--exporters", "json", "--artifacts", RESULTS / ("bench-" + name), cwd=path)
